@@ -24,11 +24,24 @@
      (snow seen through the glass roof, made by tools/make-post-winter.py); every other season shows the usual ones. -->
 <script src="../assets/season.js"></script>
 <script>window.NRP_ROOM = String(window.NR_SEASON || "").trim().toLowerCase() === "winter" ? "-winter" : "";
-[["room-phone", "(max-aspect-ratio: 9/10)"], ["room-1600", "(min-aspect-ratio: 9/10) and (max-width: 1500px)"],
- ["room-2400", "(min-aspect-ratio: 9/10) and (min-width: 1501px)"]].forEach(([f, m]) => {
-  const l = document.createElement("link"); l.rel = "preload"; l.as = "image"; l.media = m;
-  l.href = "../assets/img/post/room2/" + f + window.NRP_ROOM + ".webp"; document.head.appendChild(l);
-});</script>
+(function () {
+  const R = "../assets/img/post/room2/";
+  const link = (attrs) => { const l = document.createElement("link"); for (const k in attrs) l.setAttribute(k, attrs[k]); document.head.appendChild(l); };
+  if (window.NRP_ROOM === "-winter") {
+    /* (Nov 28) THE HOLIDAY ROOM: the -winter pictures are the holiday room. "nrp-holiday" on the page switches on its
+       extras (PART 1). Its picture comes as AVIF (about a quarter lighter), and the 1600 or 2400 copy is picked by how
+       sharp the screen is (a high-resolution laptop gets the 2400); browsers that can't show AVIF skip these and get
+       the WebP from the <picture> in PART 2. */
+    document.documentElement.classList.add("nrp-holiday");
+    link({ rel: "preload", as: "image", type: "image/avif", media: "(max-aspect-ratio: 9/10)", href: R + "room-phone-winter.avif" });
+    link({ rel: "preload", as: "image", type: "image/avif", media: "(min-aspect-ratio: 9/10)", imagesizes: "100vw",
+           imagesrcset: R + "room-1600-winter.avif 1600w, " + R + "room-2400-winter.avif 2398w" });
+    return;
+  }
+  [["room-phone", "(max-aspect-ratio: 9/10)"], ["room-1600", "(min-aspect-ratio: 9/10) and (max-width: 1500px)"],
+   ["room-2400", "(min-aspect-ratio: 9/10) and (min-width: 1501px)"]].forEach(([f, m]) =>
+    link({ rel: "preload", as: "image", media: m, href: R + f + window.NRP_ROOM + ".webp" }));
+})();</script>
 <!--
   NOT RISING · THE POST, the room inside 777 Daydream St.
   ------------------------------------------------------------------
@@ -42,6 +55,14 @@
   Inside the café, Kathi greets you (hover over her) and every button opens a card first (Buy Me A Cosmo, her
   Substack); only a card's own button leaves the tiny world.
   (The old 3D stage set, assets/post-stage.js and post-final.js, is no longer used by this page.)
+
+  THE HOLIDAY ROOM (Nov 28, winter only: while assets/season.js says "winter")
+  The -winter pictures are the holiday room: red bows, pine garlands, the jukebox and the Bookstand. On top of the
+  picture: snow through the glass (assets/snowfall.js), and see-through sheets where assets/post-lights.js draws the
+  fairy-light canopy, the twinkling bulbs, the candles' flicker and the floor's shimmer (its bulb map:
+  room2/post-lights.json). Two more spots, the Jukebox and the Bookstand, open their popups
+  (assets/post-popups.css and .js; their pictures in img/post/jukebox/ and img/post/bookstand/), and the phone
+  directory gets their two buttons. The sound switch is assets/sound.js. In every other season none of it loads.
 
   THIS FILE HAS THREE PARTS
     PART 1 · THE LOOK       (CSS, in the <style> below): the picture, the buttons, the popups
@@ -111,6 +132,30 @@ html.locked, html.locked body { overflow: hidden; }
 .s-poster    { left: 70.31%; top: 47.87%; width: 4.42%;  height: 18.29%; }
 .s-gallery   { left: 75.48%; top: 34.3%;  width: 22.27%; height: 51.45%; }
 
+/* --- THE HOLIDAY ROOM (Nov 28; only while the page has "nrp-holiday", i.e. in winter: see the head) ---
+   Its picture has the same size, but things sit a little differently, so its spots have their own places; two more
+   spots (the Jukebox, the Bookstand) and their two directory buttons show only here. */
+html:not(.nrp-holiday) :is(.s-jukebox, .s-books), .directory .d-holiday { display: none; }
+html.nrp-holiday .s-newsstand { left: 1.25%;  top: 32.39%; width: 16.43%; height: 58.69%; }
+html.nrp-holiday .s-jukebox   { left: 16.68%; top: 58.31%; width: 7.67%;  height: 22.87%; }
+html.nrp-holiday .s-wall      { left: 24.35%; top: 42.68%; width: 9.42%;  height: 34.30%; }
+html.nrp-holiday .s-cafe      { left: 36.70%; top: 38.87%; width: 26.69%; height: 32.77%; }
+html.nrp-holiday .s-books     { left: 62.72%; top: 44.05%; width: 6.0%;   height: 26.07%; }   /* the Bookstand and its sign */
+html.nrp-holiday .s-poster    { left: 70.56%; top: 45.58%; width: 5.50%;  height: 21.49%; }
+html.nrp-holiday .s-gallery   { left: 78.82%; top: 33.92%; width: 19.60%; height: 41.54%; }
+/* the light (assets/post-lights.js): three see-through sheets over the picture. The canopy covers the roof (the
+   picture's top 1060 of 2624 rows), its stencil hiding it behind the fans, baskets and garlands; the twinkle covers
+   the whole room; the floor's shimmer only the floor (from row 1880 down). Each sheet is only as wide as the part of
+   the room on the screen (the script sets that). */
+.nrp-sheet { display: none; position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; }
+html.nrp-holiday .nrp-sheet { display: block; }
+#canopy { height: 40.396%; -webkit-mask: url("../assets/img/post/room2/roof-canopy-desk.webp") 0 0 / 100% 100% no-repeat;
+                                   mask: url("../assets/img/post/room2/roof-canopy-desk.webp") 0 0 / 100% 100% no-repeat; }
+@media (max-aspect-ratio: 9/10) { #canopy { -webkit-mask-image: url("../assets/img/post/room2/roof-canopy-phone.webp");
+                                                    mask-image: url("../assets/img/post/room2/roof-canopy-phone.webp"); } }
+#sparkle { height: 100%; }
+#floor { top: 71.646%; height: 28.354%; }
+
 /* --- CRYSTAL GLASS: the look of every button and label that floats over the room (the four spots' name tags,
    the way back out, the phone directory, the popups' close buttons). Clear and see-through, like cut crystal:
      - the room behind shows through, blurred and a little brighter (backdrop-filter)
@@ -166,6 +211,8 @@ html.locked, html.locked body { overflow: hidden; }
     font: 700 8px/1 "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif; letter-spacing: .18em; text-transform: uppercase;
     font-variant-emoji: text; }   /* (Nov 1) arrows stay plain white text, never emoji (backs up the &#xFE0E; in the HTML) */
   .directory button:active { background-color: rgba(255,255,255,.3); }
+  html.nrp-holiday .directory .d-holiday { display: block; }               /* the holiday room: three rows of two */
+  html.nrp-holiday .cue { bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 112px); }   /* so the cue sits a row higher */
 }
 
 /* --- THE POPUPS. Each popup is a <dialog>: the browser's own popup box. It covers the screen, keeps the keyboard
@@ -469,16 +516,38 @@ body.leaving::before { opacity: 1; }
       <img id="room-img" data-src="room-2400" width="2398" height="2624" alt="" decoding="async" fetchpriority="high">
     </picture>
     <script>/* the season's copy of the room (see the weather note in the head) */
-    document.querySelectorAll("#room-pic [data-srcset], #room-pic [data-src]").forEach(el => {
-      const url = "../assets/img/post/room2/" + (el.dataset.srcset || el.dataset.src) + window.NRP_ROOM + ".webp";
-      if (el.dataset.srcset) el.srcset = url; else el.src = url;
-    });</script>
+    (function () {
+      const R = "../assets/img/post/room2/", pic = document.getElementById("room-pic"), img = document.getElementById("room-img");
+      if (window.NRP_ROOM === "-winter") {
+        /* the holiday room: AVIF first (WebP for browsers that can't show it); the phone slice for phones held upright;
+           otherwise "1600w, 2398w" tells the browser each copy's width, and it takes the smallest that is sharp on
+           this screen (a 1080p monitor: 1600; a MacBook Air: 2400) */
+        const W = n => R + n + "-winter", P = "(max-aspect-ratio: 9/10)";
+        const add = (media, type, srcset, sizes) => { const s = document.createElement("source");
+          if (media) s.media = media; if (type) s.type = type; if (sizes) s.sizes = sizes; s.srcset = srcset; pic.insertBefore(s, img); };
+        pic.querySelectorAll("source").forEach(s => s.remove());
+        add(P, "image/avif", W("room-phone") + ".avif"); add(P, "", W("room-phone") + ".webp");
+        add("", "image/avif", W("room-1600") + ".avif 1600w, " + W("room-2400") + ".avif 2398w", "100vw");
+        img.sizes = "100vw"; img.srcset = W("room-1600") + ".webp 1600w, " + W("room-2400") + ".webp 2398w"; img.src = W("room-2400") + ".webp";
+        return;
+      }
+      document.querySelectorAll("#room-pic [data-srcset], #room-pic [data-src]").forEach(el => {
+        const url = R + (el.dataset.srcset || el.dataset.src) + window.NRP_ROOM + ".webp";
+        if (el.dataset.srcset) el.srcset = url; else el.src = url;
+      });
+    })();</script>
     <!-- winter: snow falling outside, seen through the glass of the roof (assets/snowfall.js; the mask lets it show only
          through the panes, so it passes behind the frames, the fans and the ivy) -->
     <div class="roof-snow" id="roof-snow" aria-hidden="true"></div>
+    <!-- the holiday room's light (winter): the fairy-light canopy, the twinkle and the candles, the floor's shimmer -->
+    <canvas class="nrp-sheet" id="canopy" aria-hidden="true"></canvas>
+    <canvas class="nrp-sheet" id="sparkle" aria-hidden="true"></canvas>
+    <canvas class="nrp-sheet" id="floor" aria-hidden="true"></canvas>
     <button class="spot s-newsstand" type="button" data-pop="newsstand" data-label="Newsstand" aria-label="Open the Newsstand"></button>
+    <button class="spot s-jukebox" type="button" data-pop="juke" data-label="Jukebox" aria-label="Walk up to the jukebox"></button>
     <button class="spot s-wall" type="button" data-pop="wall" data-label="Wishing Wall" aria-label="Open the Wishing Wall"></button>
     <button class="spot s-cafe" type="button" data-pop="cafe" data-label="Nebula Cafe" aria-label="Open Nebula Cafe"></button>
+    <button class="spot s-books" type="button" data-pop="books" data-label="Bookstand" aria-label="Walk up to the Bookstand"></button>
     <button class="spot s-poster" type="button" data-pop="poster" data-label="Best Storyteller" aria-label="The Best Storyteller poster: open it up close"></button>
     <button class="spot s-gallery" type="button" data-pop="gallery" data-label="Gallery" aria-label="Open the Gallery"></button>
   </div>
@@ -493,10 +562,16 @@ body.leaving::before { opacity: 1; }
      screen:   WISHING WALL | CAFE
                NEWSSTAND    | GALLERY
      The arrows still point to where each place is in the room. "&#xFE0E;" after the ↖ is an invisible marker that
-     says "draw this as a plain text arrow": without it, iPhones draw ↖ as a blue emoji tile. -->
+     says "draw this as a plain text arrow": without it, iPhones draw ↖ as a blue emoji tile.
+     (Nov 28) In the holiday room (winter) the two "d-holiday" buttons show too, making three rows:
+               WISHING WALL | CAFE
+               JUKEBOX      | BOOKSTAND
+               NEWSSTAND    | GALLERY -->
 <nav class="directory crystal" aria-label="Directory">
   <button class="crystal" type="button" data-pop="wall">↖&#xFE0E; Wishing Wall</button>
   <button class="crystal" type="button" data-pop="cafe">↑ Cafe</button>
+  <button class="crystal d-holiday" type="button" data-pop="juke">← Jukebox</button>
+  <button class="crystal d-holiday" type="button" data-pop="books">Bookstand ↗&#xFE0E;</button>
   <button class="crystal" type="button" data-pop="newsstand">← Newsstand</button>
   <button class="crystal" type="button" data-pop="gallery">Gallery →</button>
 </nav>
@@ -683,6 +758,72 @@ body.leaving::before { opacity: 1; }
   </section>
 </dialog>
 
+<!-- THE HOLIDAY ROOM'S TWO POPUPS (Nov 28; winter only): the Jukebox and the Bookstand. Their look is
+     assets/post-popups.css, their behaviour assets/post-popups.js (both loaded only in winter). -->
+<!-- THE JUKEBOX POPUP: walk up to the jukebox, drop a coin, pick a playlist; it plays, and only then does the
+     playlist's card rise with its way out. Its words are in JUKEBOX (in the script below). -->
+<dialog class="pop pop-juke" id="pop-juke" aria-label="The Trading Post Jukebox">
+  <button class="close crystal" type="button" aria-label="Close">×</button>
+  <div class="jb-room">
+    <div class="jb-world" id="jb-world">
+    <div class="jb-stage" id="jb-stage">
+      <div class="jb-set" id="jb-set" role="img" aria-label="A vintage jukebox in polished walnut, its arch and side tubes glowing amber, a record behind the glass, crowned with pine, magnolia leaves and a red velvet bow, against white brick, wrapped in fairy lights."></div>
+      <!-- what you can touch on the jukebox (positions are set by the script, from the picture's own measurements) -->
+      <button class="jb-hot" type="button" id="jb-coin" aria-label="Drop a coin in the jukebox"></button>
+      <button class="jb-hot" type="button" id="jb-strips" aria-label="Pick a playlist" disabled></button>
+      <i class="jb-coin-disc" id="jb-coin-disc" aria-hidden="true"></i>
+      <p class="jb-hint crystal" id="jb-hint" aria-live="polite"></p>
+    </div>
+    </div>
+    <!-- the playlist picker: the jukebox's title strips, up close -->
+    <div class="jb-picker" id="jb-picker" hidden>
+      <div class="jb-picker-in">
+        <p class="jb-picker-h">Pick a playlist</p>
+        <ol class="jb-titles" id="jb-titles"></ol>
+      </div>
+    </div>
+    <!-- the playlist's card: it rises once the record plays -->
+    <div class="jb-card crystal" id="jb-card" aria-live="polite">
+      <p class="jb-kicker" id="j-kicker"></p>
+      <h2 class="jb-title" id="j-title"></h2>
+      <p class="jb-by" id="j-by"></p>
+      <p class="jb-line" id="j-line"></p>
+      <ol class="jb-songs" id="j-songs" hidden></ol>
+      <a class="cta crystal" id="j-play" target="_blank" rel="noopener">Press play →</a>
+      <p class="juke-note" id="j-note"></p>
+    </div>
+  </div>
+</dialog>
+
+<!-- THE BOOKSTAND POPUP: the set designer's Bookstand set, with the bookcase rebuilt in 3D so it turns. Its books
+     are in BOOKSTAND (in the script below), and which side of the bookcase each stands on in FACES. -->
+<dialog class="pop pop-books" id="pop-books" aria-label="The Bookstand">
+  <button class="close crystal" type="button" aria-label="Close">×</button>
+  <div class="bs-room">
+    <div class="bs-stage" id="bs-stage" role="group" aria-label="A tall revolving bookcase in warm oak, wrapped in fairy lights, under a crown of pine and a red bow with a Bookstand sign. Drag it, or use the arrow buttons or keys, to turn it; pick a book to look at it up close.">
+      <div class="bs-set" id="bs-set"></div>
+      <div class="bs-tower" id="bs-tower"></div>
+      <img class="bs-topper" id="bs-topper" alt="" draggable="false">
+    </div>
+    <div class="bt-row">
+      <button class="bt-turn crystal" type="button" id="bt-left" aria-label="Turn the bookcase left">←</button>
+      <p class="bt-hint">Turn the Bookstand · pick a book</p>
+      <button class="bt-turn crystal" type="button" id="bt-right" aria-label="Turn the bookcase right">→</button>
+    </div>
+  </div>
+  <div class="bt-card" id="bt-card" hidden>
+    <div class="bt-card-in">
+      <img id="bt-card-img" alt="">
+      <h3 id="bt-card-title"></h3>
+      <p id="bt-card-author"></p>
+      <div class="row">
+        <button class="cta crystal" type="button" id="bt-back">← Put it back</button>
+        <a class="cta crystal" id="bt-go" target="_blank" rel="noopener"></a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
 <!-- The words and photo lists (data.js), then PART 3 -->
 <script src="../assets/data.js"></script>
 <script src="../assets/snowfall.js"></script>
@@ -691,10 +832,17 @@ body.leaving::before { opacity: 1; }
    on a bigger screen 1200 units, the same as the street. */
 if (window.NRP_ROOM === "-winter" && window.NRSnowfall) {
   const sky = document.getElementById("roof-snow"), phone = () => matchMedia("(max-aspect-ratio: 9/10)").matches;
-  NRSnowfall.start(sky, { unit: () => sky.clientWidth / (phone() ? 400 : 1200), phone, ground: () => 0, roof: true, thick: 2,
+  // (Nov 28) the holiday room: 5 times the street's thickness, the flakes sized to the whole room's width
+  const room = document.getElementById("room");
+  NRSnowfall.start(sky, { unit: () => room.clientWidth / 1200, phone: () => false, ground: () => 0, roof: true, thick: 5,
     still: matchMedia("(prefers-reduced-motion: reduce)").matches });
-  document.getElementById("stage").setAttribute("aria-label", document.getElementById("stage").getAttribute("aria-label")
-    .replace("scattered with red leaves", "with snow falling on the branches outside and red leaves on the glass"));
+  document.getElementById("stage").setAttribute("aria-label", "THE POST at the holidays: snow falling outside the glass roof, " +
+    "fairy lights twinkling under it, gold reflections shimmering on the polished floor, red velvet bows and pine garlands " +
+    "along both walls. On the left, white brick: the Newsstand under its NOW SOARING marquee, a glowing amber jukebox, and " +
+    "the Wishing Wall, a stencilled cowboy with every wish painted around him. Ahead, Nebula Cafe, Kathi behind the bar " +
+    "under the evil eye ringed with fairy lights. In front of it a lounge: a green sofa, a jute rug and pouf, a cowhide and " +
+    "candles. On the right, black brick: the Bookstand, a tall revolving bookcase, the Best Storyteller poster, LIFE " +
+    "painted on the wall, sixteen black-and-white canvas prints and GALLERY below them.");
 }
 </script>
 <script>
@@ -759,8 +907,22 @@ if (window.NRP_ROOM === "-winter" && window.NRSnowfall) {
      While it's open the page underneath stays put (.locked), and every way out (the x, Escape, a click on the dark)
      comes back through the same door: you're returned to the very spot in the room you were standing on. */
   let standingAt = 0;                                       // where you were in the room when you stepped into a popup
+  let walking = false;
   function openPop(name) {
     const pop = $("pop-" + name);
+    if (!pop || pop.open || walking) return;
+    // (Nov 28) the Jukebox and the Bookstand: the room first glides up to them (walkUp, in assets/post-popups.js),
+    // then they open through this same door (until that script has arrived, a tap on them waits)
+    const walk = window.NRP_walkUp;
+    if (name === "juke" || name === "books") {
+      if (!walk) return;
+      walking = true;
+      walk(name).then(() => { walking = false; enter(name, pop); });
+      return;
+    }
+    enter(name, pop);
+  }
+  function enter(name, pop) {
     pop.querySelectorAll("source[data-srcset]").forEach(el => { el.srcset = el.dataset.srcset; el.removeAttribute("data-srcset"); });   // (a <picture>'s choices first)
     pop.querySelectorAll("[data-src]").forEach(el => {
       if (el.dataset.srcset) { el.srcset = el.dataset.srcset; el.removeAttribute("data-srcset"); }   // (a picture with two sizes: set the choice first)
@@ -773,6 +935,7 @@ if (window.NRP_ROOM === "-winter" && window.NRSnowfall) {
     document.documentElement.classList.add("locked");
     pop.showModal();
     pop.scrollTop = 0;                                      // every popup opens at its beginning, however you left it last time
+    pop.dispatchEvent(new Event("opened"));                 // (the Jukebox and the Bookstand set themselves up on this)
   }                                                         // (after it's open: a closed popup has nothing to scroll)
   // (one listener for the whole page: it catches a click on any button with data-pop, in the room or the directory)
   document.addEventListener("click", e => { const b = e.target.closest("[data-pop]"); if (b) openPop(b.dataset.pop); });
@@ -1016,6 +1179,18 @@ if (window.NRP_ROOM === "-winter" && window.NRSnowfall) {
   });
   addEventListener("pageshow", () => document.body.classList.remove("leaving"));   // coming back with the Back button
 })();
+</script>
+<script>/* THE HOLIDAY ROOM'S EXTRAS (winter only, so no other season downloads them): the popups' look, the sound switch,
+   then the Jukebox and the Bookstand; and the light, once its bulb map has arrived. (top: 530 = the roof's 1060 rows of the big
+   picture, in the bulb map's half-size pixels, so the canopy lines up with its stencil) */
+if (window.NRP_ROOM === "-winter") {
+  // the popups' look goes in after this page's own styles (so where both speak, as with the crystal glass, it has the last word)
+  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "../assets/post-popups.css"; document.head.appendChild(css);
+  const load = src => new Promise(done => { const s = document.createElement("script"); s.src = src; s.onload = s.onerror = done; document.body.appendChild(s); });
+  load("../assets/sound.js").then(() => load("../assets/post-popups.js"));
+  fetch("../assets/img/post/room2/post-lights.json").then(r => r.json())
+    .then(d => { d.top = 530; window.NRP_LIGHTS = d; return load("../assets/post-lights.js"); }).catch(() => {});
+}
 </script>
 </body>
 </html>
