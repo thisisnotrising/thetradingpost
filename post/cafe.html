@@ -62,7 +62,7 @@
   fairy-light canopy, the twinkling bulbs, the candles' flicker and the floor's shimmer (its bulb map:
   room2/post-lights.json). Two more spots, the Jukebox and the Bookstand, open their popups
   (assets/post-popups.css and .js; their pictures in img/post/jukebox/ and img/post/bookstand/), and the phone
-  directory gets their two buttons. The sound switch is assets/sound.js. In every other season none of it loads.
+  directory gets their two buttons. (The sound switch, assets/sound.js, is off for now.) In every other season none of it loads.
 
   THIS FILE HAS THREE PARTS
     PART 1 · THE LOOK       (CSS, in the <style> below): the picture, the buttons, the popups
@@ -1180,14 +1180,14 @@ if (window.NRP_ROOM === "-winter" && window.NRSnowfall) {
   addEventListener("pageshow", () => document.body.classList.remove("leaving"));   // coming back with the Back button
 })();
 </script>
-<script>/* THE HOLIDAY ROOM'S EXTRAS (winter only, so no other season downloads them): the popups' look, the sound switch,
-   then the Jukebox and the Bookstand; and the light, once its bulb map has arrived. (top: 530 = the roof's 1060 rows of the big
+<script>/* THE HOLIDAY ROOM'S EXTRAS (winter only, so no other season downloads them): the popups' look, then the
+   Jukebox and the Bookstand; and the light, once its bulb map has arrived. (top: 530 = the roof's 1060 rows of the big
    picture, in the bulb map's half-size pixels, so the canopy lines up with its stencil) */
 if (window.NRP_ROOM === "-winter") {
   // the popups' look goes in after this page's own styles (so where both speak, as with the crystal glass, it has the last word)
   const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "../assets/post-popups.css"; document.head.appendChild(css);
   const load = src => new Promise(done => { const s = document.createElement("script"); s.src = src; s.onload = s.onerror = done; document.body.appendChild(s); });
-  load("../assets/sound.js").then(() => load("../assets/post-popups.js"));
+  load("../assets/post-popups.js");          // (the sound switch, assets/sound.js, is off for now: add it back before this line)
   fetch("../assets/img/post/room2/post-lights.json").then(r => r.json())
     .then(d => { d.top = 530; window.NRP_LIGHTS = d; return load("../assets/post-lights.js"); }).catch(() => {});
 }
