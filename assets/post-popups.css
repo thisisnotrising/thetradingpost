@@ -31,7 +31,8 @@ dialog.pop.arriving, dialog.pop.leaving { opacity: 0; }
   rotate: 45deg; animation: bob-up 1.6s ease-in-out infinite; }
 @keyframes bob-up { 50% { translate: 0 -4px; } }
 .look-cue.gone, .look-cue.none { opacity: 0; }
-.pop-books:has(.bt-shelf:not([hidden]), .bt-card:not([hidden])) .look-cue { opacity: 0; }   /* (not over the shelf or a book) */
+.pop-books:has(.bt-shelf:not([hidden]), .bt-card:not([hidden])) .look-cue { opacity: 0; }
+.pop-juke:has(.jb-picker:not([hidden])) .look-cue { opacity: 0; }   /* (not over the shelf or a book) */
 /* the way out: the same crystal glass as the navigation, with an arrow */
 .cta { display: inline-block; z-index: 2; padding: 12px 20px; border-radius: 4px; text-decoration: none; cursor: pointer; border: 0;
   font: 700 12px/1 "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif; letter-spacing: .2em; text-transform: uppercase; }
@@ -159,6 +160,13 @@ dialog.pop.pop-juke { background: #15120f; }        /* (seen only for a moment, 
 .jb-titles button:disabled { cursor: default; opacity: .55; }
 .jb-titles .no { padding: 3px 6px; border-radius: 2px; background: #b3261e; color: #fff6e6; font-size: 12px; letter-spacing: .08em; }
 .jb-titles small { display: block; font-weight: 400; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .75; }
+/* before Dec 1: A1 shows its date in red under its name (it can't be played yet, but it isn't faded) */
+.jb-titles .soon { display: none; margin-top: 3px; font: 700 11px/1.2 Arimo, Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #b3261e; }
+.jb-titles button.is-soon { opacity: 1; }
+.jb-titles button.is-soon .soon { display: block; }
+.jb-picker-x { display: block; margin: 12px auto 0; padding: 8px 12px; border: 0; background: none; cursor: pointer; color: #f6e7c2;
+  font: 700 11px/1 "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif; letter-spacing: .2em; text-transform: uppercase; }
+.jb-picker-x:hover, .jb-picker-x:focus-visible { text-decoration: underline; outline: none; }
 
 .jb-kicker { margin: 0; font: 700 10px/1.2 "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif; letter-spacing: .24em; text-transform: uppercase; opacity: .85; }
 .jb-title { margin: 2px 0 0; font: 400 clamp(20px, 5vw, 26px)/1.1 "Archivo Black", Arimo, sans-serif; letter-spacing: .02em; }
