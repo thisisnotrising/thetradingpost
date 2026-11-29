@@ -57,6 +57,7 @@ dialog.pop.pop-juke { background: #15120f; }        /* (seen only for a moment, 
 .jb-target { position: absolute; visibility: hidden; pointer-events: none; }   /* its cabinet, for the walk-up to land on */
 /* the wall's lights: its bulbs twinkle, the candles in the lanterns and on the café table flicker, the pendants breathe */
 .wall-lights { position: absolute; inset: 0; pointer-events: none; }
+.wall-lights i[hidden] { display: none; }
 .wall-lights i { position: absolute; width: .34%; aspect-ratio: 1; margin: -.17% 0 0 -.17%; border-radius: 50%;
   background: radial-gradient(circle, #fffdf0, rgba(255,222,150,.9) 35%, rgba(255,180,80,0) 70%);
   opacity: 0; animation: bs-tw var(--t, 3s) ease-in-out infinite; animation-delay: var(--d, 0s); }
