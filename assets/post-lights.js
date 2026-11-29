@@ -19,9 +19,10 @@
       drifts across the floor, so the pools shimmer like light on polished stone. (Drawn on their own small sheet,
       over the floor only.)
 
-   5. THE EVIL EYE'S RING (Nov 28): a string of fairy lights wrapped once round the evil eye over the café's NEBULA
-      sign. Drawn here (so it's sharp at any size), each bulb twinkling on its own timer like the rest, with a faint
-      warm glow on the brick behind the ring.
+   5. THE EVIL EYE'S RING (Nov 28): a string of fairy lights on the copper frame of the evil eye over the café's
+      NEBULA sign: a perfect circle round the eye's centre, one bulb on each of the frame's 12 gold studs and one
+      between each two. Drawn here (so it's sharp at any size), each bulb twinkling on its own timer like the rest,
+      with a faint warm glow on the brick round the frame.
 
    SAFETY RULES BUILT IN
    - Nothing changes faster than 2.4 times a second (the accessibility limit for flashing is 3), and every
@@ -142,26 +143,24 @@
   canopyBulbs.forEach(b => { const d = b.r * 7; bx.globalAlpha = .35; bx.drawImage(HALO, b.x - d / 2, b.y - d / 2, d, d); });   // its glow
   bx.globalAlpha = 1;
 
-  // 5. the evil eye's ring: the wire, its bulbs at rest and the glow on the wall, drawn once (eyeBase), then each
-  //    bulb twinkles on its own timer every frame
+  // 5. the evil eye's ring: a perfect circle of bulbs on the eye's copper frame (its middle, between the blue glass and
+  //    the brick), one on each of the frame's 12 gold studs and one between each two, with a faint glow on the brick
+  //    round it. The wire, the bulbs at rest and the glow are drawn once (eyeBase); then each bulb twinkles on its own timer
   const E = D.eyeRing, eyeBulbs = [];
   const eyeBase = document.createElement("canvas");
   if (E) {
-    const pad = 14, side = (E.r + pad) * 2;
+    const pad = 11, side = (E.r + pad) * 2, c = side / 2;
     eyeBase.width = eyeBase.height = Math.ceil(side * R);
     const ex = eyeBase.getContext("2d"); ex.setTransform(R, 0, 0, R, 0, 0);
-    const at = (a, wob) => [side / 2 + Math.cos(a) * (E.r + wob), side / 2 + Math.sin(a) * (E.r * .97 + wob)];
-    const wobble = a => 1.1 * Math.sin(a * 3 + .7) + .6 * Math.sin(a * 7);      // wrapped by hand: not a perfect circle
-    const g = ex.createRadialGradient(side / 2, side / 2, E.r * .7, side / 2, side / 2, E.r + pad);   // the glow on the brick
-    g.addColorStop(0, "rgba(255,200,120,0)"); g.addColorStop(.55, "rgba(255,196,120,.16)"); g.addColorStop(1, "rgba(255,190,110,0)");
+    const g = ex.createRadialGradient(c, c, E.r * .8, c, c, E.r + pad);              // the glow, just outside the frame
+    g.addColorStop(0, "rgba(255,200,120,0)"); g.addColorStop(.45, "rgba(255,196,120,.14)"); g.addColorStop(1, "rgba(255,190,110,0)");
     ex.fillStyle = g; ex.fillRect(0, 0, side, side);
-    ex.strokeStyle = "rgba(40,48,30,.75)"; ex.lineWidth = .55; ex.beginPath();   // the dark green wire
-    for (let i = 0; i <= 160; i++) { const a = i / 160 * TAU, [x, y] = at(a, wobble(a)); i ? ex.lineTo(x, y) : ex.moveTo(x, y); }
-    ex.stroke();
+    ex.strokeStyle = "rgba(40,48,30,.7)"; ex.lineWidth = .5;                        // the wire, round the frame
+    ex.beginPath(); ex.arc(c, c, E.r, 0, TAU); ex.stroke();
     for (let i = 0; i < E.n; i++) {
-      const a = (i + .5) / E.n * TAU - Math.PI / 2, [x, y] = at(a, wobble(a));
-      const d = 5.2; ex.drawImage(BULB, x - d / 2, y - d / 2, d, d);
-      eyeBulbs.push({ x: E.x - side / 2 + x, y: E.y - side / 2 + y, r: .9, ph: rand(0, TAU), w: TAU / rand(...K.twinkle.period) });
+      const a = i / E.n * TAU - Math.PI / 2, x = c + Math.cos(a) * E.r, y = c + Math.sin(a) * E.r;   // from 12 o'clock, evenly round
+      const d = 4.2; ex.drawImage(BULB, x - d / 2, y - d / 2, d, d);
+      eyeBulbs.push({ x: E.x - c + x, y: E.y - c + y, r: .8, ph: rand(0, TAU), w: TAU / rand(...K.twinkle.period) });
     }
     E.side = side;
   }
@@ -199,7 +198,7 @@
     if (reduce) return;
     sx.globalCompositeOperation = "lighter";
     bulbs.forEach(b => inView(b.x) && glow(sx, HALO, b, tw(b, t) * K.twinkle.peak, (b.r + 1) * K.twinkle.halo * 2));
-    eyeBulbs.forEach(b => glow(sx, HALO, b, tw(b, t) * K.twinkle.peak, 8));
+    eyeBulbs.forEach(b => glow(sx, HALO, b, tw(b, t) * K.twinkle.peak, 6.5));
     pendants.forEach(p => {                            // slow breathing, and now and then a short dip
       if (t > p.next) { p.dip = t; p.next = t + rand(6, 16); }
       const since = t - p.dip, dip = since < .6 ? Math.sin(Math.PI * since / .6) : 0;     // a smooth 0.6 s dip
