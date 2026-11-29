@@ -1208,10 +1208,12 @@ if (window.NRP_ROOM === "-winter" && window.NRSnowfall) {
    picture, in the bulb map's half-size pixels, so the canopy lines up with its stencil) */
 if (window.NRP_ROOM === "-winter") {
   // the popups' look goes in after this page's own styles (so where both speak, as with the crystal glass, it has the last word)
-  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "../assets/post-popups.css"; document.head.appendChild(css);
+  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "../assets/post-popups.css?v=2"; document.head.appendChild(css);
   const load = src => new Promise(done => { const s = document.createElement("script"); s.src = src; s.onload = s.onerror = done; document.body.appendChild(s); });
   window.NRP_HOST = true;                    // (this page's own door opens the two popups: see openPop)
-  load("../assets/post-popups.js");          // (the sound switch, assets/sound.js, is off for now: add it back before this line)
+  // (?v=2 on these two: a new name for their new versions, so a browser that kept the old ones fetches these fresh.
+  //  Bump the number each time post-popups.css or post-popups.js changes.)
+  load("../assets/post-popups.js?v=2");          // (the sound switch, assets/sound.js, is off for now: add it back before this line)
   fetch("../assets/img/post/room2/post-lights.json").then(r => r.json())
     .then(d => { d.top = 530; window.NRP_LIGHTS = d; return load("../assets/post-lights.js"); }).catch(() => {});
 }
