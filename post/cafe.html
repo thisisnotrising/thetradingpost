@@ -764,9 +764,14 @@ body.leaving::before { opacity: 1; }
      playlist's card rise with its way out. Its words are in JUKEBOX (in the script below). -->
 <dialog class="pop pop-juke" id="pop-juke" aria-label="The Trading Post Jukebox">
   <button class="close crystal" type="button" aria-label="Close">×</button>
-  <div class="jb-room">
+  <p class="look-cue" id="jb-cue" aria-hidden="true">Scroll up</p>
+  <div class="jb-room" id="jb-room">
+    <!-- the room's own wall, walked up to: the Newsstand, the jukebox, the Wishing Wall, the café (its picture, its lights) -->
     <div class="jb-world" id="jb-world">
+    <div class="jb-pic" id="jb-pic"></div>
+    <div class="wall-lights" id="jb-lights" aria-hidden="true"></div>
     <div class="jb-stage" id="jb-stage">
+      <i class="jb-target" id="jb-target" aria-hidden="true"></i>
       <div class="jb-set" id="jb-set" role="img" aria-label="A vintage jukebox in polished walnut, its arch and side tubes glowing amber, a record behind the glass, crowned with pine, magnolia leaves and a red velvet bow, against white brick, wrapped in fairy lights."></div>
       <!-- what you can touch on the jukebox (positions are set by the script, from the picture's own measurements) -->
       <button class="jb-hot" type="button" id="jb-coin" aria-label="Drop a coin in the jukebox"></button>
@@ -799,16 +804,32 @@ body.leaving::before { opacity: 1; }
      are in BOOKSTAND (in the script below), and which side of the bookcase each stands on in FACES. -->
 <dialog class="pop pop-books" id="pop-books" aria-label="The Bookstand">
   <button class="close crystal" type="button" aria-label="Close">×</button>
-  <div class="bs-room">
+  <p class="look-cue" id="bs-cue" aria-hidden="true">Scroll up</p>
+  <div class="bs-room" id="bs-room">
+    <!-- the room's own black wall, walked up to: the café's arch, the Bookstand, the poster, LIFE, the Gallery -->
+    <div class="bs-world" id="bs-world">
+    <div class="bs-pic" id="bs-pic"></div>
+    <div class="wall-lights" id="bs-lights" aria-hidden="true"></div>
+    <div class="bs-glow" id="bs-glow" aria-hidden="true"></div>
     <div class="bs-stage" id="bs-stage" role="group" aria-label="A tall revolving bookcase in warm oak, wrapped in fairy lights, under a crown of pine and a red bow with a Bookstand sign. Drag it, or use the arrow buttons or keys, to turn it; pick a book to look at it up close.">
-      <div class="bs-set" id="bs-set"></div>
       <div class="bs-tower" id="bs-tower"></div>
       <img class="bs-topper" id="bs-topper" alt="" draggable="false">
+      <i class="bs-target" id="bs-target" aria-hidden="true"></i>
+    </div>
     </div>
     <div class="bt-row">
       <button class="bt-turn crystal" type="button" id="bt-left" aria-label="Turn the bookcase left">←</button>
       <p class="bt-hint">Turn the Bookstand · pick a book</p>
       <button class="bt-turn crystal" type="button" id="bt-right" aria-label="Turn the bookcase right">→</button>
+      <button class="bt-see crystal" type="button" id="bt-see">See the shelf up close</button>
+    </div>
+  </div>
+  <!-- the shelf up close: every book at once, face-out (the script fills it from BOOKSTAND) -->
+  <div class="bt-shelf" id="bt-shelf" hidden>
+    <div class="bt-shelf-in">
+      <p class="bt-shelf-h">On the Bookstand</p>
+      <ul class="bt-shelf-books" id="bt-shelf-books"></ul>
+      <button class="cta crystal" type="button" id="bt-shelf-back">← Back to the Bookstand</button>
     </div>
   </div>
   <div class="bt-card" id="bt-card" hidden>
@@ -911,13 +932,15 @@ if (window.NRP_ROOM === "-winter" && window.NRSnowfall) {
   function openPop(name) {
     const pop = $("pop-" + name);
     if (!pop || pop.open || walking) return;
-    // (Nov 28) the Jukebox and the Bookstand: the room first glides up to them (walkUp, in assets/post-popups.js),
-    // then they open through this same door (until that script has arrived, a tap on them waits)
+    // (Nov 28) the Jukebox and the Bookstand: they open through this same door, but unseen at first ("arriving"), so
+    // the room can glide up to exactly where their jukebox or Bookstand stands in them, and they fade in over it: one
+    // camera move (walkUp, in assets/post-popups.js). Until that script has arrived, a tap on them waits.
     const walk = window.NRP_walkUp;
     if (name === "juke" || name === "books") {
       if (!walk) return;
-      walking = true;
-      walk(name).then(() => { walking = false; enter(name, pop); });
+      walking = true; pop.classList.add("arriving");
+      enter(name, pop);
+      walk(name, pop).then(() => { walking = false; });
       return;
     }
     enter(name, pop);
@@ -1187,6 +1210,7 @@ if (window.NRP_ROOM === "-winter") {
   // the popups' look goes in after this page's own styles (so where both speak, as with the crystal glass, it has the last word)
   const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "../assets/post-popups.css"; document.head.appendChild(css);
   const load = src => new Promise(done => { const s = document.createElement("script"); s.src = src; s.onload = s.onerror = done; document.body.appendChild(s); });
+  window.NRP_HOST = true;                    // (this page's own door opens the two popups: see openPop)
   load("../assets/post-popups.js");          // (the sound switch, assets/sound.js, is off for now: add it back before this line)
   fetch("../assets/img/post/room2/post-lights.json").then(r => r.json())
     .then(d => { d.top = 530; window.NRP_LIGHTS = d; return load("../assets/post-lights.js"); }).catch(() => {});
