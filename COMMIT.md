@@ -1,17 +1,24 @@
-# One-tap doors in THE SPEAK; no "Scroll up" in the Jukebox and the Bookstand (Dec 1)
+# The Bookstand doesn't go black on iPhones (Dec 1)
 
-THE SPEAK (speakeasy/index.html), commit message: "THE SPEAK: every door opens on one tap, even mid-glide"
-- On an iPhone, a swipe keeps the page gliding for a moment, and a tap during the glide only stops it: Safari never turns
-  it into a click, so the passage's door (and "Open the door") needed a second tap. Every door in THE SPEAK (anything
-  with data-room: the passage's door and button, the hall's spots and panel, the Dollar Bill Bar sign, the way back)
-  now also answers the touch itself: a short, still tap (under 12 px and 0.7 s) that lifts on the same door goes
-  through at once, and the click that would follow is cancelled, so it never goes twice. A swipe that starts on a door
-  doesn't open it. Mouse and keyboard work as before. The doors also skip the iPhone's wait for a double-tap zoom
-  (touch-action: manipulation).
+THE POST, commit messages: "THE POST: the Bookstand light enough for iPhones; John's playlist on now (1/2: code)"
+and "(2/2: page, ?v=9)"
+- What happened: in Brave on an iPhone, opening the Bookstand turned the room black and nothing answered. The popup was
+  open but never drawn. A phone keeps a separate layer for every moving piece on screen, and the Bookstand had 552 of
+  them (the Jukebox has about 230): each of the ~350 fairy-light bulbs on the turning bookcase twinkled on its own timer,
+  and all 150 of the wall's bulbs twinkled even where the phone shows no wall.
+- The bookcase's bulbs (post-popups.js, twinkle): each side's bulbs are dealt round into 4 strings. The bulbs on a
+  string stand still and the whole string fades up and down on its own timer (4 timers drifting apart still read as
+  bulbs twinkling at random). A side is now 4 moving layers, not 90. The same bulbs, in the same places, as bright.
+- The sides turned away from you (render, .away) rest their strings until they come round again, so only the two
+  sides you can see are moving.
+- The wall's bulbs (layoutBooks): held upright, only the ones on the phone's part of the wall twinkle, as the
+  Jukebox's wall has done since Nov 28.
+- Measured in a phone-sized browser: 552 layers down to 136; 517 moving things down to 103. On a computer, 510 down
+  to 164. It looks the same: the before and after pictures match.
+- post/cafe.html loads the popup files as ?v=9.
+- Checked against Brave's own blocking engine (adblock-rust, with Brave's default lists): it blocks none of THE POST's
+  requests and hides none of its elements. With Shields on, Brave just leaves the page less room, and 552 layers
+  didn't fit.
 
-THE POST, commit message: "THE POST: no Scroll up cue in the Jukebox and the Bookstand"
-- Kathi's rule: a navigation hint must lead somewhere. The "Scroll up" cue at the top of the two popups is gone
-  (post/cafe.html, its two <p class="look-cue">; post-popups.js and .css). Looking up to the roof still works (wheel,
-  drag, arrow keys); nothing points to it.
-- post/cafe.html loads the popup files as ?v=8, so browsers fetch the new ones; a page saved from before keeps working
-  (its leftover cue is hidden).
+THE JUKEBOX (same commit): John's playlist switched on early, at Kathi's word (Dec 1, 9:30 AM MT, instead of the
+11:11 AM reveal): A1 plays now, and Press play opens his post (post-popups.js, JUKEBOX.opens).
