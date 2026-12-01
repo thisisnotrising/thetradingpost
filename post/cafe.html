@@ -173,6 +173,45 @@ html.nrp-holiday .nrp-sheet { display: block; }
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); opacity: .7; }
 
+/* --- THE TWO NEW PLACES' SIGNS (Dec 1, holiday room only): crystal signs like THE SPEAK's Dollar Bill Bar sign, part of
+   the navigation. Each is a door: tapping it walks you up to its place, the same way as its spot in the room.
+   They live inside .art, so they move with the room as you scroll (and grow with it as you walk up, fading away).
+     wide screens: each hangs just above its place, pointing down at it ("↓ JUKEBOX" over the jukebox's bow,
+                   "↓ BOOKSTAND" over its crown); placed by its bottom centre, in % of the whole picture.
+     phones:       the room shows only its middle, so the jukebox is off to the left: "← JUKEBOX" is pinned to the
+                   screen's left edge at the jukebox's height (100% x --x0 = the screen's left edge inside .art);
+                   the Bookstand is half in view at the right edge: "BOOKSTAND ↓" is pinned to the right edge, its
+                   arrow over the bookcase.
+   They drop in when the room appears, bob gently, and a glint runs across them now and then; still, for visitors who
+   ask for less motion. --- */
+html:not(.nrp-holiday) .post-sign { display: none; }
+.crystal.post-sign { position: absolute; z-index: 3; transform: translate(-50%, -100%); display: flex; align-items: center; gap: .85em;
+  margin: 0; padding: .95em 1.25em .95em 1.05em; border: 0; border-radius: 3px; cursor: pointer; opacity: 0; white-space: nowrap; overflow: hidden;
+  pointer-events: auto; -webkit-tap-highlight-color: transparent; font: 700 clamp(10px, .72vw, 14px)/1 "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif;
+  letter-spacing: .2em; text-transform: uppercase; transition: background-color .2s, filter .35s; }
+.post-sign .arw { flex: none; width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+  rotate: 180deg; filter: drop-shadow(0 -1px 1px rgba(0,0,0,.5)); }        /* (the arrow is drawn pointing up: turned to point down) */
+.post-sign .glint { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.6) 50%, transparent 62%) 130% 0 / 260% 100% no-repeat; }
+.ps-juke  { left: 20.52%; top: 57.4%; }                  /* above the jukebox's bow */
+.ps-books { left: 65.72%; top: 56.4%; }                  /* above the Bookstand's crown (not the top of its spot, which reaches higher) */
+@media (max-aspect-ratio: 9/10) {
+  .crystal.post-sign { font-size: 9.5px; padding: .9em 1.05em; gap: .7em; }
+  .crystal.ps-juke  { left: calc(100% * var(--x0) + 10px); top: 58.3%; transform: translate(0, -100%); }    /* (its left edge on the screen's) */
+  .ps-juke .arw { rotate: -90deg; }                      /* (pointing left, to the jukebox just out of view) */
+  .crystal.ps-books { left: calc(100% * var(--x1) - 10px); top: 56.6%; transform: translate(-100%, -100%); flex-direction: row-reverse; }
+}
+.stage.ready .post-sign { opacity: 1; animation: ps-drop .55s cubic-bezier(.2, 1.5, .45, 1) .3s both, ps-bob 3.2s ease-in-out .85s infinite; }
+.stage.ready .ps-books { animation-delay: .45s, 1.6s; }  /* (the two don't bob in step) */
+.stage.ready .post-sign .glint { animation: ps-glint 4.8s ease-in-out 1.2s infinite; }
+.stage.ready .ps-books .glint { animation-delay: 3.4s; }
+@keyframes ps-drop { from { translate: 0 -1.8em; opacity: 0; } 55% { opacity: 1; } to { translate: 0 0; opacity: 1; } }
+@keyframes ps-bob { 50% { translate: 0 -.4em; } }
+@keyframes ps-glint { 0% { background-position: 130% 0; } 24%, 100% { background-position: -30% 0; } }
+html.locked .post-sign { filter: opacity(0); }           /* walking up to a place (or in any popup): the signs fade away */
+@media (hover: hover) { .post-sign:hover { background-color: rgba(255,255,255,.14); } }
+.post-sign:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .stage.ready .post-sign, .stage.ready .post-sign .glint { animation: none; } }
+
 /* --- THE FIVE BUTTONS: invisible patches on the picture (inside .art, so they move with it).
    pointer-events: auto = they answer to the mouse, though the room around them doesn't. A faint glow on hover. --- */
 .spot { position: absolute; display: block; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer;
@@ -211,7 +250,8 @@ html.nrp-holiday .nrp-sheet { display: block; }
     font: 700 8px/1 "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif; letter-spacing: .18em; text-transform: uppercase;
     font-variant-emoji: text; }   /* (Nov 1) arrows stay plain white text, never emoji (backs up the &#xFE0E; in the HTML) */
   .directory button:active { background-color: rgba(255,255,255,.3); }
-  html.nrp-holiday .directory .d-holiday { display: block; }               /* the holiday room: three rows of two */
+  html.nrp-holiday .directory .d-holiday { display: flex; align-items: center; gap: 6px; }   /* the holiday room: three rows of two */
+  .directory .new { margin-left: auto; font-size: 6.5px; letter-spacing: .14em; color: #e9c46a; }   /* (Dec 1) NEW, in gold */
   html.nrp-holiday .cue { bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 112px); }   /* so the cue sits a row higher */
 }
 
@@ -550,6 +590,10 @@ body.leaving::before { opacity: 1; }
     <button class="spot s-books" type="button" data-pop="books" data-label="Bookstand" aria-label="Walk up to the Bookstand"></button>
     <button class="spot s-poster" type="button" data-pop="poster" data-label="Best Storyteller" aria-label="The Best Storyteller poster: open it up close"></button>
     <button class="spot s-gallery" type="button" data-pop="gallery" data-label="Gallery" aria-label="Open the Gallery"></button>
+    <!-- (Dec 1) the two new places' signs (the holiday room only): doors, like their spots; the arrow is drawn pointing up
+         and turned by the CSS to point at its place on each screen -->
+    <button class="post-sign ps-juke crystal" type="button" data-pop="juke" aria-label="Jukebox: walk up to the jukebox"><svg class="arw" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10.5V1.5M2.2 5.3 6 1.5l3.8 3.8"/></svg>Jukebox<i class="glint" aria-hidden="true"></i></button>
+    <button class="post-sign ps-books crystal" type="button" data-pop="books" aria-label="Bookstand: walk up to the Bookstand"><svg class="arw" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10.5V1.5M2.2 5.3 6 1.5l3.8 3.8"/></svg>Bookstand<i class="glint" aria-hidden="true"></i></button>
   </div>
 </main>
 
@@ -570,8 +614,8 @@ body.leaving::before { opacity: 1; }
 <nav class="directory crystal" aria-label="Directory">
   <button class="crystal" type="button" data-pop="wall">↖&#xFE0E; Wishing Wall</button>
   <button class="crystal" type="button" data-pop="cafe">↑ Cafe</button>
-  <button class="crystal d-holiday" type="button" data-pop="juke">← Jukebox</button>
-  <button class="crystal d-holiday" type="button" data-pop="books">Bookstand ↗&#xFE0E;</button>
+  <button class="crystal d-holiday" type="button" data-pop="juke">← Jukebox<span class="new">New</span></button>
+  <button class="crystal d-holiday" type="button" data-pop="books">Bookstand ↗&#xFE0E;<span class="new">New</span></button>
   <button class="crystal" type="button" data-pop="newsstand">← Newsstand</button>
   <button class="crystal" type="button" data-pop="gallery">Gallery →</button>
 </nav>
