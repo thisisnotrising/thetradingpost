@@ -1,13 +1,13 @@
-# The Jukebox: drop a coin, pick a playlist, read (Dec 1)
+# The Jukebox's wall: its Newsstand opens the Newsstand (Dec 1)
 
-THE POST, commit messages: "THE POST: the Jukebox opens John's post when you pick his playlist (1/2: code)" and
-"(2/2: page, ?v=10)"
-- Kathi: no third popup. The "Now playing" card is gone: drop a coin, pick the playlist on the title strips, and John's
-  post opens in a new tab straight away (post-popups.js, play).
-- It opens in the tap itself, first thing: a phone only lets a page open a new tab while it's answering a tap, not a
-  moment later (the card used to rise 2.3 seconds after the pick, too late for that).
-- Back on THE POST's tab, the jukebox is playing it (the record spins, the jewel glows), and the coin slot is ready
-  again ("Drop a coin") for another play.
-- Taken out with the card: its markup (post/cafe.html), its styles (post-popups.css: .jb-card and its words, the
-  short-screen row) and the code that placed it (layoutJuke); JUKEBOX's kicker and line, which only the card showed.
-- post/cafe.html loads the popup files as ?v=10.
+THE POST, commit messages: "THE POST: the Newsstand on the Jukebox's wall opens the Newsstand (1/2: code)" and
+"(2/2: page, ?v=11)"
+- Kathi: clicking the Newsstand in the Jukebox popup opens the Newsstand. A button (#jb-news, post/cafe.html) covers
+  the NOW SOARING sign and the stand under it, down to the bench (its place in the wall picture's pixels, NEWS in
+  post-popups.js, turned into percent so it stays on the stand at any size). It's a "spot", like the five in the room,
+  so it lights the same faint way under the mouse, and its data-pop="newsstand" goes through the page's one door in.
+- The jukebox closes as the Newsstand opens over it (so a phone isn't holding both), and closing the Newsstand brings
+  you back to the room, just where you stood.
+- Held upright, a phone shows only the jukebox's part of the wall (the Newsstand is off to the left), so this is for
+  wide screens and phones on their side.
+- post/cafe.html loads the popup files as ?v=11.
