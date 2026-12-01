@@ -112,6 +112,7 @@ body { margin: 0; overflow-x: clip; font-family: var(--body); }
 @keyframes ignite { from { opacity: 0; scale: .3; } to { opacity: .9; scale: 1; } }
 .enter.crystal { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); translate: -50% 0; padding: 5px; border-radius: 6px; transition: opacity .4s; }
 .enter[hidden] { display: block !important; opacity: 0; pointer-events: none; }
+[data-room] { touch-action: manipulation; }                     /* (Dec 1) doors answer a tap at once: no waiting for a double-tap zoom */
 
 /* ---- 2 · THE HALL: a tall picture you scroll down, as wide as the screen; on phones a centred slice ---- */
 .hall { position: relative; overflow: hidden; background: var(--night); }
@@ -938,6 +939,27 @@ document.addEventListener("click", e => {
   if (e.target.closest(".close")) e.target.closest("dialog").close();
   else if (e.target.tagName === "DIALOG") e.target.close();                 // a click on the dimmed room closes the popup
 });
+
+/* ONE TAP, EVEN MID-GLIDE (Dec 1, Kathi: the passage's door took two taps). On an iPhone, a swipe keeps the page
+   gliding for a moment; a tap during that glide only stops it, and Safari never turns it into a click, so the door
+   needed a second tap. So every door here (anything with data-room) also answers the touch itself: a short, still tap
+   (under 12 px of movement and 0.7 s) that lifts on the same door goes through it at once, and the click that would
+   follow is cancelled, so it never goes twice. Mouse and keyboard still use the click, as before. */
+let tapAt = null;
+document.addEventListener("touchstart", e => {
+  const d = e.touches.length === 1 && e.target.closest("[data-room]");
+  tapAt = d ? { d, x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() } : null;
+}, { passive: true });
+document.addEventListener("touchend", e => {
+  const a = tapAt; tapAt = null; if (!a) return;
+  const c = e.changedTouches[0];
+  if (!c || Math.hypot(c.clientX - a.x, c.clientY - a.y) > 12 || Date.now() - a.t > 700) return;
+  const under = document.elementFromPoint(c.clientX, c.clientY);
+  if (!under || under.closest("[data-room]") !== a.d) return;
+  e.preventDefault();                                                       // (no click after it: one tap, one door)
+  if (chatOn && !a.d.closest("#chat, #b-kathi")) chatOff();
+  go(a.d.dataset.room);
+}, { passive: false });
 
 /* the name tag that follows the pointer over a spot */
 const tag = $("tag");
