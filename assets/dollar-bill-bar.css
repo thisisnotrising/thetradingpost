@@ -1,0 +1,143 @@
+/* THE DOLLAR BILL BAR (THE SPEAK's bar, Dec 2026): visitors take a 1 HEART note, write a secret note on it, sign THE HUMAN
+   line (or stay Incognito Human), and staple it to the bar's banknote ceiling for every visitor to see.
+   speakeasy/index.html holds the popup's bones (#pop-dollar); assets/dollar-bill-bar.js draws the bills and talks to the
+   Sheet. Everything here starts with "db-" so nothing collides with the rest of THE SPEAK's look. The crystal glass,
+   the panel, the BACK button and the "go" buttons are THE SPEAK's own. */
+
+/* the pens the visitors write with (the Wishing Wall's own files) */
+@font-face { font-family: "Permanent Marker"; src: url(fonts/wall/permanent-marker.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Reenie Beanie"; src: url(fonts/wall/reenie-beanie.woff2) format("woff2"); font-display: swap; }
+
+/* ---- IN THE BAR ROOM ---- */
+/* the newest Heart Dollars up among the ceiling's own painted bills: small, tilted, tinted to the candlelight */
+.db-minis { position: absolute; inset: 0; pointer-events: none; }
+.db-mini { position: absolute; width: 2.9%; aspect-ratio: 2400 / 1020; translate: -50% -50%; rotate: var(--r);
+  filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.7)); opacity: 0; transition: opacity 1s; }
+.db-mini.in { opacity: 1; }
+.db-mini img { display: block; width: 100%; height: 100%; }
+/* the bar's panel, now three buttons in a row; on a narrow phone, DOLLAR BILL BAR goes across the top */
+#panel-bar.three { grid-template-columns: auto auto auto; }
+@media (max-width: 460px) {
+  #panel-bar.three { grid-template-columns: 1fr 1fr; }
+  #panel-bar.three .db-open { grid-column: 1 / -1; order: -1; justify-content: center; }
+}
+
+/* ---- THE POPUP: the bar blurred behind, the ceiling of Heart Dollars over it ---- */
+/* sizes include padding, inside the popup only (the rest of THE SPEAK keeps its own way) */
+dialog.db, dialog.db *, dialog.db *::before, dialog.db *::after { box-sizing: border-box; }
+dialog.db { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: var(--night, #0b0908); color: var(--ink, #f4f1ea); overflow-y: auto; overscroll-behavior: contain; }
+dialog.db[open] { display: block; animation: db-fade .4s ease-out; }
+dialog.db::backdrop { background: #000; }
+@keyframes db-fade { from { opacity: 0; } }
+.db-back { position: fixed; inset: -40px; z-index: 0; pointer-events: none; overflow: hidden; }
+.db-back img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%; filter: blur(8px) brightness(.4) saturate(.85); }
+.db-scrim { position: fixed; left: 0; right: 0; z-index: 2; pointer-events: none; }
+.db-scrim.top { top: 0; height: calc(env(safe-area-inset-top, 0px) + 60px); background: linear-gradient(rgba(8,7,6,.85), transparent); }
+.db-scrim.bottom { bottom: 0; height: calc(env(safe-area-inset-bottom, 0px) + 140px); background: linear-gradient(transparent, rgba(8,7,6,.78) 45%, rgba(8,7,6,.94)); }
+.db-inner { position: relative; z-index: 1; display: grid; justify-items: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 64px) 0 calc(env(safe-area-inset-bottom, 0px) + 120px); }
+/* the sign */
+.db-head { text-align: center; padding: 16px 26px 14px; border-radius: 6px; max-width: calc(100% - 28px); }
+.db-head h2 { margin: 0; font: 600 clamp(22px, 4vw, 30px)/1 var(--display); letter-spacing: .34em; text-transform: uppercase; padding-left: .34em; }
+.db-head p { margin: 10px 0 0; font: 700 15px/1.35 var(--body); text-wrap: balance; }
+.db-status { margin: 14px 14px 0; min-height: 1.4em; font: 400 13px/1.4 var(--body); color: rgba(255,255,255,.72); text-align: center; }
+.db-status:empty { display: none; }
+/* THE CEILING: bills in straight rows, edge to edge, each just overlapping its neighbours, the way a dollar-bill bar papers
+   its ceiling. The script rounds the count to full rows (5 across on a desktop, 2 on a phone). */
+.db-wall { list-style: none; width: 100%; margin: 26px 0 0; padding: 0; display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 50%), 1fr)); gap: 0; }
+.db-bill { position: relative; margin: -2px; transition: transform .2s; }
+@media (hover: hover) { .db-bill:hover { z-index: 4; transform: translateY(-3px) scale(1.03); } }
+.db-btn { position: relative; display: block; width: 100%; margin: 0; padding: 0; border: 0; background: none; cursor: zoom-in;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,.55)); -webkit-tap-highlight-color: transparent; }
+.db-btn img { display: block; width: 100%; height: auto; aspect-ratio: 2400 / 1020; background: #e6dcc4; filter: sepia(.06) brightness(.96); }
+.db-btn:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+/* staples: two brass staples along the top (on the ceiling only, never on a kept bill) */
+.db-bill::before, .db-bill::after { content: ""; position: absolute; z-index: 2; top: 6%; width: 9%; height: 3px; border-radius: 1px; pointer-events: none;
+  background: linear-gradient(#fbf6ea, #b9ab8c 45%, #6a5c45); box-shadow: 0 1px 1.5px rgba(0,0,0,.55); }
+.db-bill::before { left: 11%; rotate: -4deg; } .db-bill::after { right: 11%; rotate: 3deg; }
+/* yours: a glint passes over it, and a little crystal tag says it's still here */
+.db-bill.mine .db-btn::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+  background: linear-gradient(105deg, transparent 38%, rgba(255,236,190,.6) 50%, transparent 62%); background-size: 260% 100%; background-position: 130% 0;
+  animation: db-glint 2.2s ease-in-out .5s 2; }
+@keyframes db-glint { from { background-position: 130% 0; } to { background-position: -30% 0; } }
+.db-yours { position: absolute; z-index: 3; left: 50%; bottom: 9%; translate: -50% 0; padding: 6px 9px; border-radius: 3px; white-space: nowrap; font-size: 8px; }
+.db-bill.landing { animation: db-land .85s cubic-bezier(.2, 1.25, .35, 1) both; }
+@keyframes db-land { from { opacity: 0; transform: translateY(-70px) scale(1.4); } }
+.db-bill.landing::before, .db-bill.landing::after { animation: db-staple .22s ease-out .8s both; }
+@keyframes db-staple { from { opacity: 0; transform: scale(1.8); } }
+
+/* ---- the overlays inside it: a Heart Dollar up close, the writing card, the ledger ---- */
+.db-ov { position: fixed; inset: 0; z-index: 10; overflow-y: auto; display: grid; place-items: center; padding: 64px 16px 28px;
+  background: rgba(6,6,8,.74); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: db-fade .25s ease-out; }
+.db-x { position: absolute; top: -14px; right: -14px; z-index: 2; width: 36px; height: 36px; border-radius: 50%; border: 1px solid #555; background: #111; color: #f4f1ea;
+  font: 400 24px/1 var(--body); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.db-x:hover, .db-x:focus-visible { background: #f4f1ea; color: #111; outline: none; }
+.db-view { position: relative; width: min(1100px, 100%); display: grid; justify-items: center; gap: 14px; }
+.db-view img { display: block; width: 100%; height: auto; aspect-ratio: 2400 / 1020; box-shadow: 0 24px 48px rgba(0,0,0,.65); background: #e6dcc4; }
+.db-cap { margin: 0; padding: 8px 12px; border-radius: 3px; font: 700 10px/1.4 var(--body); letter-spacing: .16em; text-transform: uppercase; text-align: center; }
+.db-hint { margin: 0; min-height: 1.3em; font: 400 13px/1.4 var(--body); text-align: center; color: rgba(255,255,255,.85); text-shadow: 0 1px 3px #000; }
+/* the writing card: the Word Jar's black and white post-it strips, with the note between them */
+.db-card { width: min(600px, 100%); display: grid; gap: 12px; }
+.db-pi { position: relative; margin: 0; padding: 18px 20px 16px; text-align: left; text-shadow: none; box-shadow: 0 1px 1px rgba(0,0,0,.18), 0 14px 18px -12px rgba(0,0,0,.75); }
+.db-pi::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 26%; pointer-events: none; }
+.db-pi.white { background: #fbfaf6; color: #191919; transform: rotate(.7deg); } .db-pi.white::before { background: rgba(0,0,0,.035); }
+.db-pi.black { background: #161616; color: #f4f2ec; transform: rotate(-1deg); } .db-pi.black::before { background: rgba(255,255,255,.045); }
+.db-pi h2 { margin: 0 0 8px; font: 700 9px/1 var(--body); letter-spacing: .26em; text-transform: uppercase; opacity: .7; }
+.db-pi .lede { margin: 0; font: 700 clamp(18px, 4.6vw, 21px)/1.25 var(--body); text-wrap: balance; }
+.db-pi label { display: flex; justify-content: space-between; gap: 10px; font: 700 8px/1 var(--body); letter-spacing: .2em; text-transform: uppercase; opacity: .6; }
+.db-pi textarea, .db-pi input { display: block; width: 100%; margin: 6px 0 0; padding: 2px 0 4px; border: 0; border-bottom: 1px dashed currentColor; border-radius: 0;
+  background: transparent; resize: none; color: inherit; font: 700 28px/1.1 Caveat, "Bradley Hand", cursive; outline: none; }
+.db-pi textarea::placeholder, .db-pi input::placeholder { color: inherit; opacity: .35; }
+.db-pi textarea:focus, .db-pi input:focus { border-bottom-style: solid; }
+.db-wrap { position: relative; }
+.db-canvas { display: block; width: 100%; height: auto; aspect-ratio: 2400 / 1020; box-shadow: 0 18px 30px rgba(0,0,0,.6); background: #e6dcc4; }
+.db-wrap.thunk { animation: db-thunk .35s ease-out; }
+@keyframes db-thunk { 30% { transform: scale(.985) translateY(2px); } }
+.db-msg { margin: 0; min-height: 1.2em; text-align: center; font: 400 13px/1.4 var(--body); text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+.db-msg.err { color: #ffb4b4; }
+.db-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }   /* the bot trap: off screen, never seen */
+.db-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 5px; border-radius: 6px; justify-self: center; }
+.db-actions button { margin: 0; padding: 10px 12px; border-radius: 3px; text-align: left; white-space: nowrap; font: 700 9px/1 var(--body); letter-spacing: .18em; text-transform: uppercase; }
+.db-actions button:disabled { opacity: .6; cursor: wait; }
+@media (hover: hover) { .db-actions button:hover { background-color: rgba(255,255,255,.18); } }
+.db-actions button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+/* the ledger: an old account book, red-ruled: every Heart Dollar ever stapled, in the ceiling's own order */
+.db-book { position: relative; width: min(840px, 100%); min-width: 0; padding: 26px clamp(14px, 4vw, 40px) 20px; color: #2b211c;
+  background: #f2ead7; box-shadow: 0 30px 60px rgba(0,0,0,.65), inset 0 0 60px rgba(120,90,40,.18); }
+.db-book h2 { margin: 0; font: 600 22px/1 var(--display); letter-spacing: .3em; text-transform: uppercase; color: #8a1a24; }
+.db-book .sub { margin: 8px 0 16px; font: 400 14px/1.4 var(--body); }
+.db-table { width: 100%; border-collapse: collapse; table-layout: fixed; }   /* fixed: the columns share the page's width, so the book never grows past the screen */
+.db-table th:nth-child(1) { width: 118px; } .db-table th:nth-child(2) { width: 112px; } .db-table th:nth-child(4) { width: 150px; }
+.db-table th { padding: 8px 8px 7px; text-align: left; font: 700 9px/1 var(--body); letter-spacing: .2em; text-transform: uppercase; border-bottom: 2px solid rgba(138,26,36,.75); }
+.db-table td { padding: 9px 8px 7px; border-bottom: 1px solid rgba(60,90,160,.32); vertical-align: baseline; }
+.db-table th + th, .db-table td + td { border-left: 1px solid rgba(138,26,36,.35); }
+.db-table .no { font: 600 13px/1.2 var(--display); letter-spacing: .06em; color: #8a1a24; white-space: nowrap; }
+.db-table .date { font: 400 13px/1.2 var(--body); white-space: nowrap; }
+.db-table .note { font-size: 22px; line-height: 1.12; overflow-wrap: anywhere; }
+.db-table .who { overflow-wrap: anywhere; }
+.db-table .who .sig { font-size: 22px; line-height: 1.1; }
+.db-table .who .incog, .db-table .who .flag { font: 700 9px/1.3 var(--body); letter-spacing: .12em; text-transform: uppercase; }
+.db-table .who .incog { color: #383b8a; }
+.db-table .who .flag { display: block; margin-top: 3px; opacity: .6; }
+.db-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 16px; font: 400 13px/1 var(--body); }
+.db-nav button { padding: 9px 12px; border: 1px solid rgba(43,33,28,.45); border-radius: 3px; background: transparent; color: inherit; font: 700 9px/1 var(--body); letter-spacing: .18em; text-transform: uppercase; cursor: pointer; }
+.db-nav button:disabled { opacity: .3; cursor: default; }
+.db-nav button:focus-visible { outline: 2px solid #8a1a24; outline-offset: 2px; }
+@media (max-width: 600px) {
+  .db-table thead { display: none; }
+  .db-table tr { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; padding: 10px 0 8px; border-bottom: 1px solid rgba(60,90,160,.32); }
+  .db-table td { padding: 0; border: 0 !important; }
+  .db-table .note, .db-table .who { grid-column: 1 / -1; }
+}
+/* a little crystal note that comes and goes (on a darker glass, so it reads over the bills) */
+.db-toast { position: fixed; z-index: 9; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 78px); translate: -50% 0; display: grid; justify-items: center; gap: 8px;
+  padding: 12px 16px; border-radius: 6px; font: 700 14px/1.35 var(--body); text-align: center; max-width: min(92vw, 420px); animation: db-fade .3s ease-out;
+  background: linear-gradient(135deg, rgba(255,255,255,.3), rgba(255,255,255,.08) 42%, rgba(255,255,255,.04) 58%, rgba(255,255,255,.2)), rgba(18,16,20,.66); }
+.db-toast .go { padding: 10px 14px; font-size: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.db[open], .db-bill.landing, .db-bill.landing::before, .db-bill.landing::after, .db-bill.mine .db-btn::after, .db-wrap.thunk, .db-ov, .db-toast { animation: none; }
+  .db-mini, .db-bill { transition: none; }
+}
