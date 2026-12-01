@@ -1,23 +1,20 @@
-# THE SPEAK: the hall points to the Dollar Bill Bar, and Kathi at the bar looks like Nebula Cafe Kathi (Dec 1)
+# THE SPEAK: the Dollar Bill Bar fills in, and Kathi talks when you tap her (Nov 30, late)
 
-Commit message: "THE SPEAK: a crystal sign for the Dollar Bill Bar, Kathi's new lines, her Nebula face and beanie"
+- assets/dollar-bill-bar.js: the ceiling shows every bill until it holds about 20; only then the newest 20, rounded up
+  to full rows. (It used to round down too, so 3 bills on a phone, 2 across, showed 2.) A "write" button elsewhere on
+  the page (Kathi's LEAVE A NOTE) opens the Dollar Bill Bar straight to a blank Heart Dollar.
+- assets/dollar-bill-bar.css: the "You left this" tag sits on its bill and the "Stapled" note floats at the bottom of
+  the screen (both were pushed out of place by the page's crystal glass, which the page reads after this file); the
+  sign's DOLLAR BILL BAR stays on one line on narrow phones; on tiny screens the buttons stack.
+- assets/data.js (NRSPEAK.BAR.buttons): two buttons after Kathi's last line, LEAVE A NOTE | BUY ME AN OLD FASHIONED.
+- speakeasy/index.html: Kathi's bubble no longer starts by itself or loops. As you arrive, a quiet "…" by her face;
+  tapping her (or the "…") plays her lines once, her last line stays with the two buttons under it, and tapping her
+  again starts over. Her buttons never run off the screen (side by side on wide screens; on phones stacked, smaller,
+  as wide as the longer one). On a
+  phone on its side the hall's SCROLL DOWN sits bottom right, off the marquee. data.js and the bar's files fetched
+  fresh (?v=2026-12-01b / -c).
 
-- speakeasy/index.html: a crystal sign in the hall, part of the navigation: a crystal label like the panel's buttons
-  ("↑ DOLLAR BILL BAR") in the window over the balcony bar. It drops in the moment the hall appears, bobs gently like
-  a pin on a map, and a glint runs across it now and then. Tapping it walks you up to the bar. Its size follows the
-  hall's picture (10 to 14px letters). Still for visitors who ask for less motion. The hall panel's BAR has a small
-  gold NEW. data.js is fetched fresh (?v=2026-12-01-dollar-bill-bar). (A neon sign was tried first and dropped: it
-  took too long to light; so was a crystal gem under the sign.)
-- assets/data.js (PART 4, NRSPEAK.BAR): Kathi's bubble at the bar now says, line by line: Hi, Human. / Welcome to the
-  Dollar Bill Bar. / Take a Heart Dollar / And leave a secret message. / And if you're having a blast / Buy me an Old
-  Fashioned / So I know I did something cool. The button under it is now BUY ME AN OLD FASHIONED and opens the Old
-  Fashioned card right there (followPop: "bar"; speakeasy/index.html learned followPop), instead of Follow on Instagram.
-- assets/img/speak/bar-1800/2700/3600.webp: Kathi at the bar now has her face and beanie from the Nebula Cafe picture
-  (assets/img/post/room2/cafe-2400.webp, the same painted style): the face (eyes, nose, smile, cheeks) and the beanie
-  (green rib knit, the round red patch front and centre) laid on with one move-turn-resize (no stretching), given the
-  bar's warm light, blended softly; the old knit at the beanie's edge dyed the same green. Headphones, hair, hand,
-  tattoos and everything else as they were. Recipe: tools/speak-faces/bar_face_nebula.py; README points to it.
-
-QA (served like GitHub Pages, nine screen sizes plus reduced motion): the sign shows within a second, sits on screen
-and clear of the marquee on every size, a tap takes you to the bar; Kathi's lines in order and her button opening the Old Fashioned card; her new face and beanie at
-the bar; no errors.
+QA (served like GitHub Pages): the full Dollar Bill Bar pass on nine sizes plus reduced motion; nothing past the
+screen's edges on ten widths from 280px to desktop; three bills all up on a phone; the tag on its bill; the toast at
+the bottom; Kathi quiet until tapped, once through, again on a tap; LEAVE A NOTE opens a blank Heart Dollar; BUY ME AN
+OLD FASHIONED opens the card; no errors.
