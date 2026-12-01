@@ -14,16 +14,14 @@
 
   /* ---------- THE WORDS: change these, nothing else ---------- */
   const JUKEBOX = {
-    kicker: "Trading Post Jukebox · 1",                      // the small line at the top of the card
-    title: "Reading and Sipping",                            // the playlist,
-    artist: "a playlist by John A. Nieves",                  //   who made it,
-    line: "The Trading Post is open, come on in!",           //   and its line
+    title: "Reading and Sipping",                            // the playlist, on its title strip (A1),
+    artist: "a playlist by John A. Nieves",                  //   and who made it, under it
     songs: [],                                               // the song list, when it arrives: ["Song · Artist", ...]
-    // John's post (published Dec 1, 2026): Press play opens it
+    // John's post (published Dec 1, 2026): picking his playlist on the title strips opens it, in a new tab
     url: "https://johnanieves.substack.com/p/trading-post-jukebox-1-reading-and",
     // (Dec 1, Kathi: switched on early, at 9:30 AM Mountain = 16:30 UTC, instead of 11:11; from then on, A1 plays and
-    //  Press play opens John's post. The "Coming" line below only shows before this moment.)
-    opens: Date.UTC(2026, 11, 1, 16, 30),                    // when the button goes live (in UTC)
+    //  opens John's post. The "Coming" line below only shows before this moment.)
+    opens: Date.UTC(2026, 11, 1, 16, 30),                    // when the playlist goes live (in UTC)
     soon: "Coming Dec 1 · 11:11 AM MT",                      // what A1 says on the title strips until then
     staging: false                                           // false on the real site (true shows it live now, for staging previews)
   };
@@ -209,10 +207,9 @@
      - wide screens (laptops, tablets and phones on their side): the wall as wide as the screen (closer, if the jukebox
        would be less than about half the screen's height), the jukebox in the middle, the floor at the bottom;
      - held upright (phones, tablets): the jukebox about half the screen's height, its garland a sixth of the way
-       down (the wall's garland and bows above it), with floor below it for the playlist's card; this uses the phone
-       copy (the jukebox's part of the wall).
-     The card stands beside the jukebox, over the café, when there's room for it; otherwise it rises from the floor.
-     Looking up (JL.pan) moves the whole wall down, the card with it. */
+       down (the wall's garland and bows above it), with its floor below it; this uses the phone copy (the jukebox's
+       part of the wall).
+     Looking up (JL.pan) moves the whole wall down. */
   const GTOP = JB2.garlandTop, FEET = SY + BY + BH, JCX = SX + BX + BW / 2;
   let wallCopy = "";
   function layoutJuke() {
@@ -233,13 +230,9 @@
       const TOPW = (JB2.signTop || GTOP) - 40, BOTW = FEET + 120;
       lowest = vh - JB2.renderH * s;
       rest = clamp(clamp(vh / 2 - (TOPW + BOTW) / 2 * s, 8 - GTOP * s, vh - 8 - FEET * s), lowest, 0);
-      // (Nov 30) once the playlist's card has risen, the view settles down onto the whole floor, so the card rests on
-      // the floor and brick, never on a wish (on short screens, like a phone on its side, that's a few pixels lower)
-      if (card.classList.contains("shown")) rest = lowest;
     }
     JL.max = -rest; JL.cue();
     const top = rest + clamp(JL.pan, 0, JL.max);
-    jroom.style.setProperty("--pan", top - rest + "px");
     Object.assign(jworld.style, { width: JB2.W * s + "px", height: JB2.H * s + "px", left: left + "px", top: top + "px" });
     const copy = upright ? "phone" : "wide";
     if (copy !== wallCopy) {
@@ -251,13 +244,6 @@
       const x0 = PH.x / JB2.W * 100, x1 = (PH.x + PH.w) / JB2.W * 100;
       jlights.querySelectorAll("i").forEach(b => { const x = parseFloat(b.style.left); b.hidden = upright && (x < x0 || x > x1); });
     }
-    // (Nov 30) wide screens: the card rests on the floor to the right of the jukebox, as one low row, so it never
-    // covers a wish on the Wishing Wall; held upright it rises from the floor under the jukebox, as before
-    const jr = left + (SX + BX + BW) * s, room = vw - jr - 24;
-    const row = !upright && room >= 360;
-    card.classList.toggle("row", row);
-    card.style.left = row ? jr + 12 + room / 2 + "px" : "";
-    card.style.width = row ? Math.min(600, room - 16) + "px" : "";
   }
   new ResizeObserver(() => { if ($("pop-juke").open) layoutJuke(); }).observe(jroom);
   const JL = lookUp($("pop-juke"), jworld, $("jb-cue"), layoutJuke, () => !$("jb-picker").hidden);
@@ -289,11 +275,11 @@
     Object.assign(r.style, { left: JB.record[0] + "%", top: JB.record[1] + "%", width: JB.record[2] + "%", height: JB.record[3] + "%" });
     r.appendChild(document.createElement("b")); jset.appendChild(r);
   }
-  /* ---------- THE RITUAL: drop a coin, pick a playlist, it plays, the card rises ---------- */
+  /* ---------- THE RITUAL: drop a coin, pick a playlist, and its post opens (Dec 1: no card in between) ---------- */
   // where things are on the jukebox, in pixels of its picture (1108 x 1420): left, top, width, height
   const PART = JB2.parts, HINT = JB2.hints;              // (measured on the wall picture: jb2/make_wall.py)
   const place = (el, [x, y, w, h]) => Object.assign(el.style, { left: x / JB.W * 100 + "%", top: y / JB.H * 100 + "%", width: w / JB.W * 100 + "%", height: h / JB.H * 100 + "%" });
-  const coinBtn = $("jb-coin"), stripsBtn = $("jb-strips"), hint = $("jb-hint"), disc = $("jb-coin-disc"), card = $("jb-card"), picker = $("jb-picker");
+  const coinBtn = $("jb-coin"), stripsBtn = $("jb-strips"), hint = $("jb-hint"), disc = $("jb-coin-disc"), picker = $("jb-picker");
   place(coinBtn, PART.coin); place(stripsBtn, PART.strips);
   disc.style.left = HINT.disc[0] / JB.W * 100 + "%"; disc.style.top = HINT.disc[1] / JB.H * 100 + "%";
   const lamp = (cls, part) => { const l = document.createElement("i"); l.className = "jb-lamp " + cls; place(l, part); jset.appendChild(l); return l; };
@@ -304,8 +290,8 @@
   // the sounds come from the site-wide sound feature (assets/sound.js): one switch for the whole tiny world
   const Sound = { play: n => window.NRSound && NRSound.play(n), stop: () => window.NRSound && NRSound.stop() };
 
-  // the playlists on the title strips: A1 is John's; each of its songs (when they come) gets its own strip, and the
-  // next jukebox playlists get the blank strips
+  // the playlists on the title strips: A1 is John's; each of its songs (when they come) gets its own strip (picking
+  // one opens John's post too), and the next jukebox playlists get the blank strips
   const TITLES = [{ no: "A1", title: JUKEBOX.title, sub: JUKEBOX.artist }]
     .concat(JUKEBOX.songs.map((s, i) => ({ no: "B" + (i + 1), title: s, sub: "from " + JUKEBOX.title })));
   const list = $("jb-titles"), isLive = () => JUKEBOX.staging || Date.now() >= JUKEBOX.opens;
@@ -315,7 +301,7 @@
     const no = document.createElement("span"); no.className = "no"; no.textContent = t.no;
     const words = document.createElement("span"); words.textContent = t.title || "More playlists soon";
     if (t.sub) { const sm = document.createElement("small"); sm.textContent = t.sub; words.appendChild(sm); }
-    b.append(no, words); if (!t.title) b.disabled = true; else b.addEventListener("click", () => { if (isLive()) play(i); });
+    b.append(no, words); if (!t.title) b.disabled = true; else b.addEventListener("click", () => { if (isLive()) play(); });
     if (i === 0) { a1 = b; const soon = document.createElement("em"); soon.className = "soon"; soon.textContent = JUKEBOX.soon; words.appendChild(soon); }
     li.appendChild(b); list.appendChild(li);
   });
@@ -325,13 +311,12 @@
      popup opens, so a page left open past the hour opens it then. */
   function setLive() {
     const on = isLive(); a1.disabled = !on; a1.classList.toggle("is-soon", !on);
-    const playBtn = $("j-play"); if (on) { playBtn.href = JUKEBOX.url; playBtn.textContent = "Press play →"; }
   }
   let state = "idle", timers = [];
   const later = (ms, f) => timers.push(setTimeout(f, ms));
   function reset() {
     timers.forEach(clearTimeout); timers = []; Sound.stop(); state = "idle";
-    jset.classList.remove("lit", "playing"); card.classList.remove("shown"); picker.hidden = true;
+    jset.classList.remove("lit", "playing"); picker.hidden = true;
     stripsBtn.disabled = true; stripsBtn.classList.remove("next");
     setLive(); coinBtn.disabled = false; coinBtn.classList.add("next");
     pointAt(...HINT.coin, "Drop a coin");
@@ -351,30 +336,23 @@
   });
   picker.addEventListener("click", e => { if (e.target === picker) picker.hidden = true; });
   const px = $("jb-picker-x"); if (px) px.addEventListener("click", () => { picker.hidden = true; stripsBtn.focus(); });
-  function play(i) {                                              // 3. the record plays, then the card rises
-    const t = TITLES[i]; picker.hidden = true; state = "playing";
+  /* 3. THE PICK (Dec 1, Kathi): picking the playlist opens John's post straight away, in a new tab: drop a coin, pick
+     a playlist, read (the "Now playing" card that used to rise here is gone). The post has to open in the tap itself,
+     first thing: a phone only lets a page open a new tab while it is answering a tap, not a moment later.
+     Back on this tab, the jukebox is playing it (the record spins, the jewel glows), and once it's going the coin slot
+     is ready again for another play. */
+  function play() {
+    window.open(JUKEBOX.url, "_blank", "noopener");
+    picker.hidden = true; state = "playing";
     stripsBtn.classList.remove("next"); stripsBtn.disabled = true; hint.textContent = "";
     bar.classList.remove("flash"); void bar.offsetWidth; bar.classList.add("flash");
     Sound.play("whir");
     later(reduce ? 0 : 1000, () => { jset.classList.add("playing"); Sound.play("crackle"); });
-    later(reduce ? 0 : 2300, () => {
-      $("j-kicker").textContent = `Now playing · ${t.no} · ${JUKEBOX.kicker}`;
-      $("j-title").textContent = JUKEBOX.title; $("j-by").textContent = JUKEBOX.artist; $("j-line").textContent = JUKEBOX.line;
-      card.classList.add("shown");
-      if (!reduce) { jworld.style.transition = "top .7s cubic-bezier(.2,.8,.2,1)"; setTimeout(() => { jworld.style.transition = ""; }, 750); }
-      layoutJuke();
-    });
+    later(reduce ? 0 : 2300, () => { state = "idle"; coinBtn.classList.add("next"); pointAt(...HINT.coin, "Drop a coin"); });
   }
   $("pop-juke").addEventListener("cancel", e => { if (!picker.hidden) { e.preventDefault(); picker.hidden = true; } });
   $("pop-juke").addEventListener("opened", () => { JL.reset(); layoutJuke(); reset(); });
   $("pop-juke").addEventListener("close", () => { timers.forEach(clearTimeout); Sound.stop(); });
-
-  // the card's songs (when they come) and its way out
-  if (JUKEBOX.songs.length) {
-    const ol = $("j-songs"); ol.hidden = false;
-    JUKEBOX.songs.forEach(s => { const li = document.createElement("li"); li.textContent = s; ol.appendChild(li); });
-  }
-  $("j-note").textContent = "";
 
   /* ================= THE BOOKSTAND ================= */
   const stage = $("bs-stage"), tower = $("bs-tower");

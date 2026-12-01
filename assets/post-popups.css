@@ -38,8 +38,8 @@ dialog.pop.arriving, dialog.pop.leaving { opacity: 0; }
 
 /* ---------------- THE JUKEBOX ----------------
    The set designer's jukebox (jb-set): the very jukebox that stands in THE POST, on the same white brick. On it: its
-   fairy lights twinkling, bubbles rising in its two amber tubes, and the record spinning on the turntable. Under it,
-   the playlist's card. */
+   fairy lights twinkling, bubbles rising in its two amber tubes, and the record spinning on the turntable. (Picking a
+   playlist opens its post in a new tab: there's no card of its own, since Dec 1.) */
 dialog.pop.pop-juke { background: #15120f; }        /* (seen only for a moment, while the wall's picture arrives) */
 /* THE WALL (Nov 28): the walk-up view of the room's own wall, from the set designer's render: the Newsstand, the
    jukebox, the Wishing Wall and the café (jb-wall: the whole wall, for wide screens; jb-wall-phone: the jukebox's part
@@ -90,22 +90,7 @@ dialog.pop.pop-juke { background: #15120f; }        /* (seen only for a moment, 
   box-shadow: 0 0 3px rgba(255,240,200,.6); animation: jb-rise var(--t, 5s) linear infinite; animation-delay: var(--d, 0s); }
 @keyframes jb-rise { 0% { transform: translate(0, 0); opacity: 0; } 6% { opacity: 1; }
   50% { transform: translate(var(--w, 4px), -52cqh); } 94% { opacity: 1; } 100% { transform: translate(0, -104cqh); opacity: 0; } }
-/* the playlist's card */
-.jb-card { position: absolute; z-index: 2; left: 50%; bottom: max(14px, env(safe-area-inset-bottom, 0px)); transform: translate(-50%, var(--pan, 0px));
-  width: max-content; display: grid; justify-items: center; gap: 4px; padding: 14px 22px 12px; border-radius: 6px; text-align: center;
-  max-width: min(92vw, 460px); background-color: rgba(22,15,10,.55);
-  visibility: hidden; opacity: 0; translate: 0 40px; transition: opacity .7s ease, translate .7s cubic-bezier(.2,.8,.2,1), visibility 0s .7s; }
-.jb-card.side { box-sizing: border-box; left: auto; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(50% + 20px);
-  bottom: auto; transform: translateY(calc(-50% + var(--pan, 0px))); max-width: none; padding: 12px 16px 10px; }
-/* (Nov 30) wide screens: one low row on the floor (the words on the left, Press play on the right) */
-.jb-card.row { box-sizing: border-box; max-width: none; grid-template-columns: 1fr auto; column-gap: 18px; row-gap: 0;
-  justify-items: start; align-items: center; text-align: left; padding: 10px 14px 10px 18px; }
-.jb-card.row > * { grid-column: 1; }
-.jb-card.row .jb-title { font-size: 21px; }
-.jb-card.row .jb-line { margin: 1px 0 0; }
-.jb-card.row .cta { grid-column: 2; grid-row: 1 / span 4; align-self: center; white-space: nowrap; }
-.jb-card.row .juke-note:empty { display: none; }
-.jb-card.shown { visibility: visible; opacity: 1; translate: 0 0; transition: opacity .7s ease, translate .7s cubic-bezier(.2,.8,.2,1), visibility 0s; }
+/* (Dec 1) the playlist's "Now playing" card is gone: picking a playlist opens its post straight away */
 
 /* ---- THE RITUAL: walk up, drop a coin, pick a playlist ----
    .jb-hot: an invisible button over a part of the jukebox (the coin plate, the title strips), with a soft glow when it's
@@ -173,13 +158,6 @@ dialog.pop.pop-juke { background: #15120f; }        /* (seen only for a moment, 
 .jb-picker-x { display: block; margin: 12px auto 0; padding: 8px 12px; border: 0; background: none; cursor: pointer; color: #f6e7c2;
   font: 700 11px/1 "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif; letter-spacing: .2em; text-transform: uppercase; }
 .jb-picker-x:hover, .jb-picker-x:focus-visible { text-decoration: underline; outline: none; }
-
-.jb-kicker { margin: 0; font: 700 10px/1.2 "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif; letter-spacing: .24em; text-transform: uppercase; opacity: .85; }
-.jb-title { margin: 2px 0 0; font: 400 clamp(20px, 5vw, 26px)/1.1 "Archivo Black", Arimo, sans-serif; letter-spacing: .02em; }
-.jb-by { margin: 0; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; }
-.jb-line { margin: 2px 0 8px; font-size: 13px; font-style: italic; opacity: .9; }
-.jb-songs { margin: 0 0 8px; padding: 0; list-style: none; font-size: 12px; letter-spacing: .06em; line-height: 1.6; }
-.juke-note { margin: 6px 0 0; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; opacity: .7; }
 
 /* ---------------- THE BOOKSTAND ----------------
    THE WALL (Nov 28): the walk-up view of the room's own black wall, from the set designer's render (bs-wall: the whole
@@ -289,23 +267,12 @@ dialog.pop.pop-books { background: #0d0c0b; }
   .bt-shelf-in, .bt-shelf-book img { animation: none; transition: none; }
 }
 
-/* (Nov 30) the floor-row card on short screens: smaller type, so it stays one low row */
-@media (max-height: 560px) {
-  .jb-card.row { padding: 7px 10px 7px 14px; column-gap: 12px; }
-  .jb-card.row .jb-kicker { font-size: 8px; letter-spacing: .14em; }
-  .jb-card.row .jb-title { font-size: 16px; }
-  .jb-card.row .jb-by { font-size: 9.5px; letter-spacing: .12em; }
-  .jb-card.row .jb-line { font-size: 11.5px; margin: 0; }
-  .jb-card.row .cta { padding: 9px 12px; font-size: 10px; }
-}
-
 /* ---------------- SIDEWAYS PHONES (wide and short) ----------------
-   Turned sideways, a phone is wide but short (about 850 x 390), so stacking things (the jukebox above its card, the
-   Bookstand above its arrows) left the pieces tiny. Here they stand side by side instead: the piece as tall as the
-   screen, and what goes with it beside it. (This also catches any short, wide browser window.) */
+   Turned sideways, a phone is wide but short (about 850 x 390), so stacking things (the Bookstand above its arrows)
+   left the pieces tiny. Here they stand side by side instead: the piece as tall as the screen, and what goes with it
+   beside it. (This also catches any short, wide browser window.) */
 @media (orientation: landscape) and (max-height: 560px) {
   /* (the jukebox: placed by the script, layoutJuke, on every screen) */
-  .jb-line { margin-bottom: 6px; }
   .jb-picker { padding: 12px 64px; }
   .jb-titles button { padding: 6px 10px; }
   /* (the Bookstand and its arrows: placed by the script, layoutBooks, on every screen) */
