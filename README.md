@@ -16,6 +16,11 @@ speakeasy/index.html    THE SPEAK (behind door 9¾), as a STAGE SET like THE POS
                         RESTROOM door (its walls open Kevin Kermes's 3x5 Napkin), with everything live laid on top in percentages of each
                         picture. Its look, bones and behaviour are all in this one file. What's on the stage, what Dan says
                         on it, and what Kathi says at the bar: assets/data.js, PART 4.
+assets/dollar-bill-bar.js / .css   THE DOLLAR BILL BAR, at THE SPEAK's bar (Dec 2026): visitors write a secret note on a 1 HEART
+                        note, sign THE HUMAN line (or stay Incognito Human) and staple it to the bar's ceiling for every visitor; THE LEDGER
+                        keeps every one. The bills live in Kathi's "Dollar Bill Bar" Google Sheet (tick Hide to take one down).
+                        The popup's bones are #pop-dollar in speakeasy/index.html; the blank note is assets/img/speak/heart-note-*.webp;
+                        the note's recipe and the Sheet's script are in tools/dollar-bill-bar/ (its README explains all of it).
 assets/img/speak/       THE SPEAK's four rooms, each in three or four widths (the browser downloads only the size the screen needs).
                         Sharpened 4x with Real-ESRGAN (realesr-general-x4v3) before sizing. The marquee boards are painted blank:
                         their letters are live. Kathi's and Dan's faces are their real likeness; the stage is the set designer's
