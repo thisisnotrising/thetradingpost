@@ -19,8 +19,8 @@
     artist: "a playlist by John A. Nieves",                  //   who made it,
     line: "The Trading Post is open, come on in!",           //   and its line
     songs: [],                                               // the song list, when it arrives: ["Song · Artist", ...]
-    // STAND-IN: John's publication. After he publishes (Dec 1, 10 AM ET = 8 AM MT), this becomes the post's own address.
-    url: "https://johnanieves.substack.com",
+    // John's post (published Dec 1, 2026): Press play opens it
+    url: "https://johnanieves.substack.com/p/trading-post-jukebox-1-reading-and",
     opens: Date.UTC(2026, 11, 1, 18, 11),                    // Dec 1, 2026, 11:11 AM Mountain = 18:11 UTC: the button goes live
     soon: "Coming Dec 1 · 11:11 AM MT",                      // what A1 says on the title strips until then
     staging: false                                           // false on the real site (true shows it live now, for staging previews)
