@@ -203,11 +203,16 @@ dialog.pop.pop-books { background: #0d0c0b; }
 .bs-glow::after { content: ""; position: absolute; left: 31%; right: 31%; top: 91.5%; height: 30%; filter: blur(2px);
   background: linear-gradient(180deg, rgba(255,200,130,.34), rgba(255,180,100,.08) 60%, transparent);
   -webkit-mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
-.bs-face i { position: absolute; width: 1.1%; aspect-ratio: 1; margin: -.55% 0 0 -.55%; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, #fffbe8, rgba(255,214,140,.9) 35%, rgba(255,170,70,0) 70%);
-  opacity: 0; animation: bs-tw var(--t, 3s) ease-in-out infinite; animation-delay: var(--d, 0s); }
-.bs-face i { width: 7%; margin: -3.5% 0 0 -3.5%; }
-@keyframes bs-tw { 0%, 100% { opacity: 0; } 50% { opacity: .95; transform: scale(1.6); } }   /* a soft swell, then gone */
+/* the bookcase's fairy lights (Dec 1, the crash fix): each side's bulbs on 4 strings (.tw, the whole side's size);
+   the string fades up and down, its bulbs stand still (so a side is 4 moving layers, not 90). A side turned away
+   from you (.away) rests its strings. */
+.bs-face .tw { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  animation: tw-string var(--t, 3s) ease-in-out infinite; animation-delay: var(--d, 0s); }
+.bs-face.away .tw { display: none; }
+.bs-face .tw i { position: absolute; width: 9%; aspect-ratio: 1; margin: -4.5% 0 0 -4.5%; border-radius: 50%;
+  background: radial-gradient(circle, #fffbe8, rgba(255,214,140,.9) 30%, rgba(255,170,70,0) 70%); }
+@keyframes tw-string { 0%, 100% { opacity: 0; } 50% { opacity: .95; } }   /* a soft swell, then gone */
+@keyframes bs-tw { 0%, 100% { opacity: 0; } 50% { opacity: .95; transform: scale(1.6); } }   /* (the walls' bulbs) */
 .bs-tower { position: absolute; left: 49.9%; top: 52.75%; width: 0; height: 0; transform-style: preserve-3d; }
 .bs-tower > * { position: absolute; transform-style: preserve-3d; }
 .bs-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
@@ -277,7 +282,7 @@ dialog.pop.pop-books { background: #0d0c0b; }
 .bt-card p { margin: 0; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: rgba(241,236,226,.8); }
 .bt-card .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
 @media (prefers-reduced-motion: reduce) {
-  .jb-set i, .jb-tube, .jb-tube b, .jb-record > b::before, .jb-hot.next, .jb-hint, .jb-coin-disc.drop, .jb-lamp, .bs-face i, .wall-lights i, .bt-card-in { animation: none; }
+  .jb-set i, .jb-tube, .jb-tube b, .jb-record > b::before, .jb-hot.next, .jb-hint, .jb-coin-disc.drop, .jb-lamp, .bs-face .tw, .wall-lights i, .bt-card-in { animation: none; }
   dialog.pop:is(.pop-juke, .pop-books) { transition: none; }
   .jb-tube b { display: none; }
   .bs-book { transition: none; }

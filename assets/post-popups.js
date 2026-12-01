@@ -21,7 +21,9 @@
     songs: [],                                               // the song list, when it arrives: ["Song · Artist", ...]
     // John's post (published Dec 1, 2026): Press play opens it
     url: "https://johnanieves.substack.com/p/trading-post-jukebox-1-reading-and",
-    opens: Date.UTC(2026, 11, 1, 18, 11),                    // Dec 1, 2026, 11:11 AM Mountain = 18:11 UTC: the button goes live
+    // (Dec 1, Kathi: switched on early, at 9:30 AM Mountain = 16:30 UTC, instead of 11:11; from then on, A1 plays and
+    //  Press play opens John's post. The "Coming" line below only shows before this moment.)
+    opens: Date.UTC(2026, 11, 1, 16, 30),                    // when the button goes live (in UTC)
     soon: "Coming Dec 1 · 11:11 AM MT",                      // what A1 says on the title strips until then
     staging: false                                           // false on the real site (true shows it live now, for staging previews)
   };
@@ -379,13 +381,27 @@
   const top = $("bs-topper");
   avifCheck.then(() => { top.src = pic(BS_IMG.topper); });
   Object.assign(top.style, { left: BS.topper[0] + "%", top: BS.topper[1] + "%", width: BS.topper[2] + "%", height: BS.topper[3] + "%" });
-  // the set's own fairy lights twinkle (every other bulb, each on its own timer)
-  const twinkle = (parent, pts, every) => pts.forEach(([x, y], i) => {
-    if (i % every) return;
-    const b = document.createElement("i"); b.style.left = x + "%"; b.style.top = y + "%";
-    b.style.setProperty("--t", (2.4 + Math.random() * 2.6).toFixed(2) + "s"); b.style.setProperty("--d", (-Math.random() * 5).toFixed(2) + "s");
-    parent.appendChild(b);
-  });
+  /* the set's own fairy lights twinkle (every third bulb).
+     (Dec 1, the crash fix) Not each bulb on its own timer any more: that made some 350 moving pieces inside the turning
+     bookcase, and a phone has to keep a separate layer for every moving piece; with the wall's lights that was over 500
+     (the jukebox has about 200), and iPhones gave up. Now each side's bulbs are dealt round, like cards, into 4
+     strings: the bulbs on a string stand still, and the whole string fades up and down on its own timer. Four strings
+     on four timers drifting apart still read as bulbs twinkling at random, and a side is 4 moving pieces, not 90. */
+  const STRINGS = 4;
+  const twinkle = (parent, pts, every) => {
+    const strings = [];
+    for (let k = 0; k < STRINGS; k++) {
+      const s = document.createElement("span"); s.className = "tw";
+      s.style.setProperty("--t", (2.6 + k * .7 + Math.random() * .5).toFixed(2) + "s");     // each its own speed,
+      s.style.setProperty("--d", (-Math.random() * 5).toFixed(2) + "s");                     // and its own start
+      parent.appendChild(s); strings.push(s);
+    }
+    pts.forEach(([x, y], i) => {
+      if (i % every) return;
+      const b = document.createElement("i"); b.style.left = x + "%"; b.style.top = y + "%";
+      strings[Math.floor(i / every) % STRINGS].appendChild(b);
+    });
+  };
   // the wall's own lights (the café's garland and pendants, the candles), as on the jukebox's wall
   const blights = $("bs-lights");
   const bdot = (cls, [x, y], t) => { const i = document.createElement("i"); if (cls) i.className = cls;
@@ -433,6 +449,10 @@
         ? { left: PH.x / BS2.W * 100 + "%", top: "0", width: PH.w / BS2.W * 100 + "%", height: "100%" }
         : { left: "0", top: "0", width: "100%", height: BS2.renderH / BS2.H * 100 + "%" });
       avifCheck.then(() => bpic.style.setProperty("--bs-wall", `url(${pic(BS_WALL[copy])})`));
+      // (Dec 1, the crash fix: as the jukebox's wall has done since Nov 28) held upright, only the bulbs on the phone's
+      // part of the wall twinkle; the rest are off the picture, and a phone shouldn't keep them moving
+      const x0 = PH.x / BS2.W * 100, x1 = (PH.x + PH.w) / BS2.W * 100;
+      blights.querySelectorAll("i").forEach(b => { const x = parseFloat(b.style.left); b.hidden = upright && (x < x0 || x > x1); });
     }
     // the arrows either side of the bookcase (a little wider than it, so it can turn), the hint under it
     const cx = left + BCX * s, half = TW * s * .62 + 14, midY = top + (TY + TH * .5) * s, footY = top + (TY + TH) * s;
@@ -458,7 +478,7 @@
   const el = (cls, w, h, tf, face, dark) => {
     const d = document.createElement("div"); d.className = cls;
     Object.assign(d.style, { width: w + "px", height: h + "px", left: -w / 2 + "px", top: -h / 2 + "px", transform: tf });
-    tower.appendChild(d); if (face !== undefined) shade.push([d, face, dark]); return d;
+    tower.appendChild(d); if (face !== undefined) shade.push([d, face, dark, cls.startsWith("bs-face")]); return d;
   };
   function build() {
     const sw = stage.clientWidth; if (!sw || Math.abs(sw - built) < 2) return; built = sw;
@@ -495,9 +515,12 @@
   }
   function render() {
     tower.style.transform = `rotateY(${a}deg)`;
-    for (const [d, face, dark] of shade) {          // each side lit by how squarely it faces you
+    for (const [d, face, dark, isSide] of shade) {  // each side lit by how squarely it faces you
       const f = Math.cos((face + a) * Math.PI / 180);
       d.style.filter = `brightness(${(1 - dark + dark * Math.max(0, f) + .12 * Math.max(0, f)).toFixed(3)})`;
+      // (Dec 1) a side turned away from you can't be seen, so its fairy lights rest until it comes round again (it
+      // turns past edge-on first, so they're back before you see it)
+      if (isSide) d.classList.toggle("away", f < -.05);
     }
   }
   let raf = 0;
