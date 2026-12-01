@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Oswald:wght@400;600&family=Arimo:wght@400;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Oswald:wght@400;600&family=Arimo:wght@400;700&display=swap"></noscript>
 <!-- THE DOLLAR BILL BAR's look (the popup over the bar: assets/dollar-bill-bar.js) -->
-<link rel="stylesheet" href="../assets/dollar-bill-bar.css?v=2026-12-01">
+<link rel="stylesheet" href="../assets/dollar-bill-bar.css?v=2026-12-01b">
 <!-- START THIS DOWNLOAD AT ONCE: the passage is the first thing you see (the browser picks the size the screen needs) -->
 <link rel="preload" as="image" href="../assets/img/speak/passage-wide-1600.webp" imagesrcset="../assets/img/speak/passage-wide-1600.webp 1600w, ../assets/img/speak/passage-wide-2400.webp 2400w, ../assets/img/speak/passage-wide-3200.webp 3200w, ../assets/img/speak/passage-wide-4096.webp 4096w" imagesizes="calc(max(100vw, 150vh) * 2.4)" media="(min-aspect-ratio: 1/1)" fetchpriority="high">
 <link rel="preload" as="image" href="../assets/img/speak/passage-tall-1600.webp" media="not all and (min-aspect-ratio: 1/1)" imagesrcset="../assets/img/speak/passage-tall-1600.webp 1600w, ../assets/img/speak/passage-tall-2200.webp 2200w, ../assets/img/speak/passage-tall-2731.webp 2731w" imagesizes="calc(max(100vw, 66.7vh) * 2)" fetchpriority="high">
@@ -310,6 +310,11 @@ button.crystal, a.crystal { border: 0; cursor: pointer; color: #fff; }
   display: grid; justify-items: center; gap: 6px; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.8); pointer-events: none; transition: opacity .4s; }
 .cue::after { content: ""; width: 11px; height: 11px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); animation: bob 1.6s ease-in-out infinite; }
 .cue.gone { opacity: 0; }
+/* a phone on its side: the hall's SCROLL DOWN moves to the bottom right corner, beside the panel (centred, it sat
+   on the marquee, which is just above the panel on a screen that short) */
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  #hcue { left: auto; right: max(20px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); transform: none; }
+}
 @keyframes bob { 50% { transform: translateY(5px) rotate(45deg); } }
 
 /* THE PANELS: crystal, plain white arrows (one drawing, turned; the slanted ones drawn 17% longer to look equal) */
@@ -980,7 +985,7 @@ go(location.hash.slice(1) in ROOMS ? location.hash.slice(1) : "passage", true);
 })();
 </script>
 <!-- THE DOLLAR BILL BAR: everything it does (after the page's own script, which opens it like every other popup) -->
-<script src="../assets/dollar-bill-bar.js?v=2026-12-01"></script>
+<script src="../assets/dollar-bill-bar.js?v=2026-12-01b"></script>
 </body>
 </html>
 
