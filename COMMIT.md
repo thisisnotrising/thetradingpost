@@ -1,15 +1,17 @@
-# THE POST: signs to the Jukebox and the Bookstand (Dec 1)
+# One-tap doors in THE SPEAK; no "Scroll up" in the Jukebox and the Bookstand (Dec 1)
 
-Commit message: "THE POST: crystal signs to the Jukebox and the Bookstand, NEW in the phone menu"
+THE SPEAK (speakeasy/index.html), commit message: "THE SPEAK: every door opens on one tap, even mid-glide"
+- On an iPhone, a swipe keeps the page gliding for a moment, and a tap during the glide only stops it: Safari never turns
+  it into a click, so the passage's door (and "Open the door") needed a second tap. Every door in THE SPEAK (anything
+  with data-room: the passage's door and button, the hall's spots and panel, the Dollar Bill Bar sign, the way back)
+  now also answers the touch itself: a short, still tap (under 12 px and 0.7 s) that lifts on the same door goes
+  through at once, and the click that would follow is cancelled, so it never goes twice. A swipe that starts on a door
+  doesn't open it. Mouse and keyboard work as before. The doors also skip the iPhone's wait for a double-tap zoom
+  (touch-action: manipulation).
 
-- post/cafe.html only (no new pictures, no other files): two crystal signs like THE SPEAK's Dollar Bill Bar sign
-  (.post-sign: drop in when the room appears, bob, a glint now and then; still for visitors who ask for less motion).
-  Each is a door to its place (data-pop="juke" / "books"), the same walk-up as its spot in the room.
-  - Wide screens: "↓ JUKEBOX" just above the jukebox's bow, "↓ BOOKSTAND" just above the Bookstand's crown.
-  - Phones (the room shows only its middle): "← JUKEBOX" pinned to the screen's left edge at the jukebox's height
-    (it stands just out of view), "BOOKSTAND ↓" pinned to the right edge, its arrow over the half-visible bookcase.
-  - They live inside the room's picture layer, so they move with it as you scroll; while you walk up to a place (or
-    any popup is open) they fade away.
-- The phone menu's Jukebox and Bookstand buttons get a small gold NEW (like THE SPEAK's BAR button). To take it off
-  later: delete the two <span class="new">New</span> in the directory.
-- Holiday room only (as the Jukebox and the Bookstand are).
+THE POST, commit message: "THE POST: no Scroll up cue in the Jukebox and the Bookstand"
+- Kathi's rule: a navigation hint must lead somewhere. The "Scroll up" cue at the top of the two popups is gone
+  (post/cafe.html, its two <p class="look-cue">; post-popups.js and .css). Looking up to the roof still works (wheel,
+  drag, arrow keys); nothing points to it.
+- post/cafe.html loads the popup files as ?v=8, so browsers fetch the new ones; a page saved from before keeps working
+  (its leftover cue is hidden).
