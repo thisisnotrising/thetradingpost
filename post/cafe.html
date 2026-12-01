@@ -808,7 +808,6 @@ body.leaving::before { opacity: 1; }
      playlist's card rise with its way out. Its words are in JUKEBOX (in the script below). -->
 <dialog class="pop pop-juke" id="pop-juke" aria-label="The Trading Post Jukebox">
   <button class="close crystal" type="button" aria-label="Close">×</button>
-  <p class="look-cue" id="jb-cue" aria-hidden="true">Scroll up</p>
   <div class="jb-room" id="jb-room">
     <!-- the room's own wall, walked up to: the Newsstand, the jukebox, the Wishing Wall, the café (its picture, its lights) -->
     <div class="jb-world" id="jb-world">
@@ -849,7 +848,6 @@ body.leaving::before { opacity: 1; }
      are in BOOKSTAND (in the script below), and which side of the bookcase each stands on in FACES. -->
 <dialog class="pop pop-books" id="pop-books" aria-label="The Bookstand">
   <button class="close crystal" type="button" aria-label="Close">×</button>
-  <p class="look-cue" id="bs-cue" aria-hidden="true">Scroll up</p>
   <div class="bs-room" id="bs-room">
     <!-- the room's own black wall, walked up to: the café's arch, the Bookstand, the poster, LIFE, the Gallery -->
     <div class="bs-world" id="bs-world">
@@ -1255,12 +1253,12 @@ if (window.NRP_ROOM === "-winter" && window.NRSnowfall) {
    picture, in the bulb map's half-size pixels, so the canopy lines up with its stencil) */
 if (window.NRP_ROOM === "-winter") {
   // the popups' look goes in after this page's own styles (so where both speak, as with the crystal glass, it has the last word)
-  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "../assets/post-popups.css?v=7"; document.head.appendChild(css);
+  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "../assets/post-popups.css?v=8"; document.head.appendChild(css);
   const load = src => new Promise(done => { const s = document.createElement("script"); s.src = src; s.onload = s.onerror = done; document.body.appendChild(s); });
   window.NRP_HOST = true;                    // (this page's own door opens the two popups: see openPop)
   // (?v=5 on these two: a new name for their new versions, so a browser that kept the old ones fetches these fresh.
   //  Bump the number each time post-popups.css or post-popups.js changes.)
-  load("../assets/post-popups.js?v=7");          // (the sound switch, assets/sound.js, is off for now: add it back before this line)
+  load("../assets/post-popups.js?v=8");          // (the sound switch, assets/sound.js, is off for now: add it back before this line)
   fetch("../assets/img/post/room2/post-lights.json").then(r => r.json())
     .then(d => { d.top = 530; window.NRP_LIGHTS = d; return load("../assets/post-lights.js"); }).catch(() => {});
 }
