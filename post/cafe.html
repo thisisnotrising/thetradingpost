@@ -804,8 +804,8 @@ body.leaving::before { opacity: 1; }
 
 <!-- THE HOLIDAY ROOM'S TWO POPUPS (Nov 28; winter only): the Jukebox and the Bookstand. Their look is
      assets/post-popups.css, their behaviour assets/post-popups.js (both loaded only in winter). -->
-<!-- THE JUKEBOX POPUP: walk up to the jukebox, drop a coin, pick a playlist; it plays, and only then does the
-     playlist's card rise with its way out. Its words are in JUKEBOX (in the script below). -->
+<!-- THE JUKEBOX POPUP: walk up to the jukebox, drop a coin, pick a playlist, and its post opens in a new tab (Dec 1:
+     no card in between) while the record plays. Its words are in JUKEBOX (in assets/post-popups.js). -->
 <dialog class="pop pop-juke" id="pop-juke" aria-label="The Trading Post Jukebox">
   <button class="close crystal" type="button" aria-label="Close">×</button>
   <div class="jb-room" id="jb-room">
@@ -830,16 +830,6 @@ body.leaving::before { opacity: 1; }
         <ol class="jb-titles" id="jb-titles"></ol>
         <button class="jb-picker-x" id="jb-picker-x" type="button">← Back to the jukebox</button>
       </div>
-    </div>
-    <!-- the playlist's card: it rises once the record plays -->
-    <div class="jb-card crystal" id="jb-card" aria-live="polite">
-      <p class="jb-kicker" id="j-kicker"></p>
-      <h2 class="jb-title" id="j-title"></h2>
-      <p class="jb-by" id="j-by"></p>
-      <p class="jb-line" id="j-line"></p>
-      <ol class="jb-songs" id="j-songs" hidden></ol>
-      <a class="cta crystal" id="j-play" target="_blank" rel="noopener">Press play →</a>
-      <p class="juke-note" id="j-note"></p>
     </div>
   </div>
 </dialog>
@@ -1253,12 +1243,12 @@ if (window.NRP_ROOM === "-winter" && window.NRSnowfall) {
    picture, in the bulb map's half-size pixels, so the canopy lines up with its stencil) */
 if (window.NRP_ROOM === "-winter") {
   // the popups' look goes in after this page's own styles (so where both speak, as with the crystal glass, it has the last word)
-  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "../assets/post-popups.css?v=9"; document.head.appendChild(css);
+  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "../assets/post-popups.css?v=10"; document.head.appendChild(css);
   const load = src => new Promise(done => { const s = document.createElement("script"); s.src = src; s.onload = s.onerror = done; document.body.appendChild(s); });
   window.NRP_HOST = true;                    // (this page's own door opens the two popups: see openPop)
   // (?v=5 on these two: a new name for their new versions, so a browser that kept the old ones fetches these fresh.
   //  Bump the number each time post-popups.css or post-popups.js changes.)
-  load("../assets/post-popups.js?v=9");          // (the sound switch, assets/sound.js, is off for now: add it back before this line)
+  load("../assets/post-popups.js?v=10");          // (the sound switch, assets/sound.js, is off for now: add it back before this line)
   fetch("../assets/img/post/room2/post-lights.json").then(r => r.json())
     .then(d => { d.top = 530; window.NRP_LIGHTS = d; return load("../assets/post-lights.js"); }).catch(() => {});
 }
