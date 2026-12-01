@@ -179,6 +179,26 @@ body { margin: 0; overflow-x: clip; font-family: var(--body); }
 .lit .neon > img { filter: none; }
 @keyframes neon { 0% { opacity: 0 } 38% { opacity: 1 } 39.5% { opacity: 0 } 41% { opacity: 1 } 42% { opacity: 0 }
   66% { opacity: 1 } 75% { opacity: 0 } 77% { opacity: 1 } 78% { opacity: 0 } 100% { opacity: 0 } }
+/* THE DOLLAR BILL BAR'S MARKER (Dec 1): a crystal sign in the hall, part of the navigation: a crystal label like the
+   panel's buttons ("↑ DOLLAR BILL BAR") in the window over the balcony bar. It drops in the moment the hall appears
+   (no waiting for the lights), bobs gently like a pin on a map, and a glint runs across it now and then. It's a door:
+   tapping it walks you up to the bar. It's placed by its bottom centre (left/top on the button, in % of the hall's
+   picture); its size follows the picture's width (10 to 14px letters). Visitors who ask for less motion get it still. */
+.crystal.db-pin { position: absolute; z-index: 3; transform: translate(-50%, -100%); display: flex; align-items: center; gap: .85em;
+  margin: 0; padding: .95em 1.25em .95em 1.05em; border: 0; border-radius: 3px; cursor: pointer; opacity: 0; white-space: nowrap; overflow: hidden;
+  -webkit-tap-highlight-color: transparent; font: 700 clamp(10px, .8cqw, 14px)/1 var(--body); letter-spacing: .2em; text-transform: uppercase; transition: background-color .2s; }
+.db-pin .arw { flex: none; width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
+.db-pin .glint { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.6) 50%, transparent 62%) 130% 0 / 260% 100% no-repeat; }
+.lit .db-pin { opacity: 1; animation: db-pin-drop .55s cubic-bezier(.2, 1.5, .45, 1) both, db-pin-bob 3.2s ease-in-out .55s infinite; }
+.lit .db-pin .glint { animation: db-glint 4.8s ease-in-out .9s infinite; }
+@keyframes db-pin-drop { from { translate: 0 -1.8em; opacity: 0; } 55% { opacity: 1; } to { translate: 0 0; opacity: 1; } }
+@keyframes db-pin-bob { 50% { translate: 0 -.4em; } }
+@keyframes db-glint { 0% { background-position: 130% 0; } 24%, 100% { background-position: -30% 0; } }
+@media (hover: hover) { .db-pin:hover { background-color: rgba(255,255,255,.14); } }
+.db-pin:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .lit .db-pin, .lit .db-pin .glint { animation: none; } }
+/* NEW, in gold, on the hall panel's BAR button while the Dollar Bill Bar is new */
+.panel .new { margin-left: auto; font-size: 7px; letter-spacing: .14em; color: #e9c46a; }
 
 /* ---- 3 · THE STAGE: the picture fills the screen (the edges trim away on narrow screens); nothing scrolls.
    The picture is 3:2 (3600 x 2400: the stage close-up, from the arch's apex to the stage lip), so filling the screen's
@@ -453,6 +473,8 @@ dialog.pop::backdrop { background: transparent; }
     <!-- the RESTROOM sign with REST dead: flickered on top of the picture's lit REST (the blink) -->
     <span class="neon" style="left:92.66%;top:53.54%;width:6.88%;height:3.23%" aria-hidden="true"><img src="../assets/img/speak/restroom-theater-dark.webp" width="220" height="155" alt="" decoding="async"></span>
     <button class="spot" type="button" data-room="bar" data-name="The Bar" style="left:12.70%;top:17.58%;width:74.71%;height:15.30%" aria-label="The Bar: go up to the bar"></button>
+    <!-- the Dollar Bill Bar's marker: a crystal sign in the window over the balcony bar (a door to the bar) -->
+    <button class="db-pin crystal" type="button" data-room="bar" style="left:50%;top:15.2%" aria-label="Dollar Bill Bar: go up to the bar"><svg class="arw" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10.5V1.5M2.2 5.3 6 1.5l3.8 3.8"/></svg>Dollar Bill Bar<i class="glint" aria-hidden="true"></i></button>
     <button class="spot" type="button" data-room="stage" data-name="The Stage" style="left:22.07%;top:41.67%;width:54.30%;height:24.09%" aria-label="The Stage: go up close"></button>
     <button class="spot" type="button" data-room="cellar" data-name="The Cellar" style="left:0.00%;top:53.26%;width:7.42%;height:19.79%" aria-label="The Cellar: go through the red door"></button>
     <button class="spot" type="button" data-room="rest" data-name="The Rest" style="left:92.58%;top:53.71%;width:7.42%;height:19.53%" aria-label="The Rest: go through the restroom door"></button>
@@ -548,7 +570,7 @@ dialog.pop::backdrop { background: transparent; }
 <div class="tag crystal label" id="tag" hidden></div>
 <!-- THE HALL'S PANEL: BAR (up) | STAGE (up), CELLAR (up-left) | RESTROOM (up-right: THE REST) -->
 <nav class="panel crystal" id="panel-hall" hidden aria-label="THE SPEAK">
-  <button class="crystal" type="button" data-room="bar"><svg class="arw" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10.5V1.5M2.2 5.3 6 1.5l3.8 3.8"/></svg>Bar</button>
+  <button class="crystal" type="button" data-room="bar"><svg class="arw" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10.5V1.5M2.2 5.3 6 1.5l3.8 3.8"/></svg>Bar<span class="new">new</span></button>
   <button class="crystal" type="button" data-room="stage"><svg class="arw" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10.5V1.5M2.2 5.3 6 1.5l3.8 3.8"/></svg>Stage</button>
   <button class="crystal" type="button" data-room="cellar"><svg class="arw" style="rotate:315deg;scale:1.17" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10.5V1.5M2.2 5.3 6 1.5l3.8 3.8"/></svg>Cellar</button>
   <button class="crystal" type="button" data-room="rest"><svg class="arw" style="rotate:45deg;scale:1.17" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10.5V1.5M2.2 5.3 6 1.5l3.8 3.8"/></svg>Restroom</button>
@@ -699,13 +721,13 @@ dialog.pop::backdrop { background: transparent; }
 </dialog>
 
 <!-- What is on the stage: NRSPEAK in assets/data.js (PART 4) -->
-<script src="../assets/data.js?v=2026-11-21-theater"></script>   <!-- the version makes browsers fetch the new data.js with this page, never a stale copy -->
+<script src="../assets/data.js?v=2026-12-01-dollar-bill-bar"></script>   <!-- the version makes browsers fetch the new data.js with this page, never a stale copy -->
 <script>
 (function () {
 /* What's on the stage: NRSPEAK.STAGE in assets/data.js (these are only the fallbacks) */
 const SPEAK = window.NRSPEAK || {};
 const STAGE = Object.assign({ heading: "NOW PLAYING", title: "", episode: "", link: "", button: "Watch", closeUp: true, says: [] }, SPEAK.STAGE || {});
-const BAR = Object.assign({ oldFashioned: "https://buymeacoffee.com/thisisnotrising", says: [], follow: "", followButton: "Follow" }, SPEAK.BAR || {});
+const BAR = Object.assign({ oldFashioned: "https://buymeacoffee.com/thisisnotrising", says: [], follow: "", followButton: "Follow", followPop: "" }, SPEAK.BAR || {});
 const DOORS = {};                                                           // doors not open yet: OPENING SOON, then the door's name (none right now)
 document.getElementById("bar-go").href = BAR.oldFashioned;
 
@@ -846,7 +868,10 @@ function say(el, lines, onPass) {
    Screen readers get all her lines at once (the hidden sentence), not the changing bubble. */
 const chat = $("chat"), bKathi = $("b-kathi");
 chat.innerHTML = `<p class="msg crystal" aria-hidden="true">${TAIL}${DOTS}</p><span class="sr-only">${esc(BAR.says.join(" "))}</span>`
-  + (BAR.follow ? `<span class="go-panel crystal"><a class="go crystal" id="follow-go" href="${esc(BAR.follow)}" target="_blank" rel="noopener" aria-label="${esc(BAR.followButton)} (opens in a new tab)">${esc(BAR.followButton)}<span class="arr" aria-hidden="true">&#x2192;&#xFE0E;</span></a></span>` : "");
+  /* the button under her bubbles: NRSPEAK.BAR.followPop names a popup here to open (e.g. "bar", the Old Fashioned card);
+     otherwise NRSPEAK.BAR.follow is a link that opens in a new tab */
+  + (BAR.followPop ? `<span class="go-panel crystal"><button class="go crystal" id="follow-go" type="button" data-pop="${esc(BAR.followPop)}">${esc(BAR.followButton)}<span class="arr" aria-hidden="true">&#x2192;&#xFE0E;</span></button></span>`
+  : BAR.follow ? `<span class="go-panel crystal"><a class="go crystal" id="follow-go" href="${esc(BAR.follow)}" target="_blank" rel="noopener" aria-label="${esc(BAR.followButton)} (opens in a new tab)">${esc(BAR.followButton)}<span class="arr" aria-hidden="true">&#x2192;&#xFE0E;</span></a></span>` : "");
 const follow = chat.querySelector(".go-panel");
 const kathiSays = say(chat.querySelector(".msg"), BAR.says, () => { if (follow) follow.classList.add("in"); });
 let chatOn = false;
