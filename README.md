@@ -70,6 +70,9 @@ assets/snowfall.js      the falling snow (the street, and outside THE POST's gla
 assets/img/post/room2/  THE POST's room picture: room-2400/1600/phone (autumn) and room-*-winter (winter: the roof from
                         Kathi's winter mockup, made by tools/make-post-winter.py), plus roof-glass-*.webp, the shape of the
                         glass, so the snow only shows through the panes. The poster on its wall: tools/post-poster.py
+assets/img/post/jukebox/  THE POST's Jukebox popup: its wall (jb-wall, and jb-wall-phone for upright phones), from the set
+                        designer's photoreal render with the real covers and the real Wishing Wall laid in. Made by
+                        tools/jukebox-set/ (its README says how). Where the coin, strips and lights sit: JB2 in post-popups.js
 assets/img/             every photo, as WebP files
 assets/img/thumbs/      small copies of the covers, for the rack and the shop window
 assets/img/tbh-s2/      To Be Human Season 2, page by page
