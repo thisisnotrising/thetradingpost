@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Oswald:wght@400;600&family=Arimo:wght@400;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Oswald:wght@400;600&family=Arimo:wght@400;700&display=swap"></noscript>
 <!-- THE DOLLAR BILL BAR's look (the popup over the bar: assets/dollar-bill-bar.js) -->
-<link rel="stylesheet" href="../assets/dollar-bill-bar.css?v=2026-12-01b">
+<link rel="stylesheet" href="../assets/dollar-bill-bar.css?v=2026-12-01c">
 <!-- START THIS DOWNLOAD AT ONCE: the passage is the first thing you see (the browser picks the size the screen needs) -->
 <link rel="preload" as="image" href="../assets/img/speak/passage-wide-1600.webp" imagesrcset="../assets/img/speak/passage-wide-1600.webp 1600w, ../assets/img/speak/passage-wide-2400.webp 2400w, ../assets/img/speak/passage-wide-3200.webp 3200w, ../assets/img/speak/passage-wide-4096.webp 4096w" imagesizes="calc(max(100vw, 150vh) * 2.4)" media="(min-aspect-ratio: 1/1)" fetchpriority="high">
 <link rel="preload" as="image" href="../assets/img/speak/passage-tall-1600.webp" media="not all and (min-aspect-ratio: 1/1)" imagesrcset="../assets/img/speak/passage-tall-1600.webp 1600w, ../assets/img/speak/passage-tall-2200.webp 2200w, ../assets/img/speak/passage-tall-2731.webp 2731w" imagesizes="calc(max(100vw, 66.7vh) * 2)" fetchpriority="high">
@@ -260,7 +260,18 @@ body { margin: 0; overflow-x: clip; font-family: var(--body); }
 .msg .tail { position: absolute; left: calc(100% - 1px); top: .5em; width: .7em; height: .84em; overflow: visible; }
 .chat .go-panel { margin-top: .35em; opacity: 0; transform: translateY(.4em); transition: opacity .3s, transform .4s; }
 .chat .go-panel.in { opacity: 1; transform: none; }
-.chat .go { font-size: 10px; padding: 11px 14px; }
+.chat .go-panel:not(.in) { pointer-events: none; }
+.chat .go { font-size: 10px; padding: 11px 14px; white-space: normal; text-align: left; }
+/* the button under her bubble never runs off the left edge: it may be as wide as the space from the screen's left
+   edge (12px in) to the bubble's right edge (the middle of the screen plus 5.4% of the picture's width, --w); if a
+   button still doesn't fit, its words wrap onto two lines */
+.chat .go-panel { width: max-content; max-width: calc(50vw + var(--w) * .054 - 12px); box-sizing: border-box;
+  display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
+.chat .go-panel .go { flex: 1 1 auto; justify-content: space-between; }
+/* the quiet "…" as you arrive: still dots, a little dimmer, and you can tap it */
+.msg.idle { cursor: pointer; } .msg.idle .dots i { animation: none; opacity: .75; }
+/* phones: the two buttons stack, as wide as the longer one, and smaller (smaller letters, set a little closer, less padding) */
+@media (max-width: 600px) { .chat .go-panel { flex-direction: column; gap: 4px; padding: 4px; } .chat .go { font-size: 9px; letter-spacing: .12em; padding: 8px 11px; gap: .6em; } }
 /* DAN'S BUBBLE on the stage in the hall: the same crystal bubble, above and right of his head, its tail pointing down
    at him. It's a button: it opens the NOW PLAYING card. Its letter size follows the picture's width (11 to 16px). */
 .art { container-type: inline-size; }
@@ -326,6 +337,7 @@ button.crystal, a.crystal { border: 0; cursor: pointer; color: #fff; }
 .panel .soon { margin-left: auto; font-size: 7px; letter-spacing: .14em; color: rgba(255,255,255,.7); }
 .panel .arw { flex: none; width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
 @media (hover: hover) { .panel button:hover { background-color: rgba(255,255,255,.14); } }
+@media (max-width: 300px) { .panel button { letter-spacing: .12em; padding: 9px 10px; } }   /* tiny screens: the words still fit */
 
 /* TELEPORTING (gold, the box holds steady, only the dots move) and the veil between rooms */
 .teleport, .veil { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: var(--night); transition: opacity .8s; }
@@ -726,7 +738,7 @@ dialog.pop::backdrop { background: transparent; }
 </dialog>
 
 <!-- What is on the stage: NRSPEAK in assets/data.js (PART 4) -->
-<script src="../assets/data.js?v=2026-12-01-dollar-bill-bar"></script>   <!-- the version makes browsers fetch the new data.js with this page, never a stale copy -->
+<script src="../assets/data.js?v=2026-12-01b"></script>   <!-- the version makes browsers fetch the new data.js with this page, never a stale copy -->
 <script>
 (function () {
 /* What's on the stage: NRSPEAK.STAGE in assets/data.js (these are only the fallbacks) */
@@ -812,7 +824,7 @@ function show(to, from) {
   return new Promise(res => { if (img.complete && img.naturalWidth) res(); else { img.loading = "eager"; img.addEventListener("load", res, { once: true }); img.addEventListener("error", res, { once: true }); } })
     .then(() => { $("teleport").classList.add("gone"); veil.classList.add("gone"); requestAnimationFrame(() => ROOMS[to].classList.add("lit")); walk(); warm(to);
       if (to === "rest") $("pop-napkin").querySelector("img").loading = "eager";   // in THE REST, the napkin comes down early, so it opens at once
-      if (to === "bar") chatPlay(1300); });                                 // at the bar, Kathi says hello once the lights are up
+      if (to === "bar") chatHint(1300); });                                 // at the bar, a quiet "…" by Kathi once the lights are up
 }
 function go(to, fromAddress) {
   if (to === "stage" && !STAGE.closeUp) to = "hall";                         // theater mode: no close-up (an old #stage link lands in the hall)
@@ -833,7 +845,8 @@ function warm(at) { NEXT[at].forEach((k, i) => setTimeout(() => { ROOMS[k].query
 /* SPEECH BUBBLES: ONE crystal bubble each (Dan on the stage in the hall, Kathi at the bar) whose words change at
    reading pace. say(bubble, lines) returns { play(delay), stop() }:
      play  shows the typing dots, then each line in turn, each staying up about a third of a second a word plus a
-           second to take it in (1.8 to 5.2 s); after the last line it holds 2.5 s, shows the dots, and starts over.
+           second to take it in (1.8 to 5.2 s); after the last line it holds 2.5 s, shows the dots, and starts over
+           (or, made with once: true, it stops there and keeps the last line up).
      stop  puts it away. Each play is counted, so one that's been stopped (or started again) stops where it is.
    The timing is reading pace even for visitors who ask for less motion (only the springs and fades are switched off). */
 const pause = ms => new Promise(r => setTimeout(r, ms));
@@ -841,7 +854,7 @@ const READ = line => Math.min(5200, Math.max(1800, 1000 + line.trim().split(/\s+
 const TAIL = '<svg class="tail" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0C1.5 5 5 9.5 10 11.5 6 12 2.5 11 0 9Z" fill="rgba(18,16,20,.62)"/><path d="M0 0C1.5 5 5 9.5 10 11.5 6 12 2.5 11 0 9" fill="none" stroke="rgba(255,255,255,.55)" stroke-width=".5"/></svg>';
 const TAIL_DOWN = '<svg class="tail" viewBox="0 0 12 10" aria-hidden="true"><path d="M3 0C3.8 4 2.2 7.4 0 10 5 8.6 8.6 5 11 0Z" fill="rgba(18,16,20,.62)"/><path d="M3 0C3.8 4 2.2 7.4 0 10 5 8.6 8.6 5 11 0" fill="none" stroke="rgba(255,255,255,.55)" stroke-width=".5"/></svg>';
 const DOTS = '<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="words"></span>';
-function say(el, lines, onPass) {
+function say(el, lines, onPass, once = false) {
   let run = 0;
   return {
     async play(delay = 0) {
@@ -857,6 +870,7 @@ function say(el, lines, onPass) {
         }
         if (r !== run) return;
         if (onPass) onPass();
+        if (once) return;                                                    // Kathi: once through, then her last line stays
         await pause(2500); if (r !== run) return;
         el.classList.add("typing"); await pause(900);
       }
@@ -865,30 +879,46 @@ function say(el, lines, onPass) {
   };
 }
 
-/* KATHI AT THE BAR. What she says: NRSPEAK.BAR.says (assets/data.js, PART 4), one line per change of words; the FOLLOW
-   button under it (NRSPEAK.BAR.follow and followButton) comes in after the first time through.
-     chatPlay(delay)  starts her bubble: by itself as you arrive at the bar (show(), above); pointing at Kathi, tapping
-                      her, or Tab to her starts it again.
+/* KATHI AT THE BAR. What she says: NRSPEAK.BAR.says (assets/data.js, PART 4), one line per change of words, once
+   through; then her last line stays up and the buttons under it come in (NRSPEAK.BAR.buttons: each one opens a popup
+   here, "pop", or a link in a new tab, "link"; "write" opens the Dollar Bill Bar straight to a blank Heart Dollar).
+     chatHint(delay)  as you arrive at the bar: a quiet "…" bubble by her face (still, not typing), so you can tell
+                      she has something to say. Tapping it, or her, starts her lines.
+     chatPlay()       starts her lines from the top: tapping Kathi (or Enter / Space on her) starts them, and
+                      tapping her again starts them over. Nothing starts or repeats by itself.
      chatOff()        puts it away: a click anywhere else at the bar, Esc, or leaving the bar.
    Screen readers get all her lines at once (the hidden sentence), not the changing bubble. */
 const chat = $("chat"), bKathi = $("b-kathi");
+const ARR = '<span class="arr" aria-hidden="true">&#x2192;&#xFE0E;</span>';
+const BUTTONS = BAR.buttons || (BAR.followPop ? [{ words: BAR.followButton, pop: BAR.followPop }]       // (the older one-button settings)
+  : BAR.follow ? [{ words: BAR.followButton, link: BAR.follow }] : []);
+const button = b => b.pop
+  ? `<button class="go crystal" type="button" data-pop="${esc(b.pop)}"${b.write ? ' data-db="write"' : ""}>${esc(b.words)}${ARR}</button>`
+  : `<a class="go crystal" href="${esc(b.link)}" target="_blank" rel="noopener" aria-label="${esc(b.words)} (opens in a new tab)">${esc(b.words)}${ARR}</a>`;
 chat.innerHTML = `<p class="msg crystal" aria-hidden="true">${TAIL}${DOTS}</p><span class="sr-only">${esc(BAR.says.join(" "))}</span>`
-  /* the button under her bubbles: NRSPEAK.BAR.followPop names a popup here to open (e.g. "bar", the Old Fashioned card);
-     otherwise NRSPEAK.BAR.follow is a link that opens in a new tab */
-  + (BAR.followPop ? `<span class="go-panel crystal"><button class="go crystal" id="follow-go" type="button" data-pop="${esc(BAR.followPop)}">${esc(BAR.followButton)}<span class="arr" aria-hidden="true">&#x2192;&#xFE0E;</span></button></span>`
-  : BAR.follow ? `<span class="go-panel crystal"><a class="go crystal" id="follow-go" href="${esc(BAR.follow)}" target="_blank" rel="noopener" aria-label="${esc(BAR.followButton)} (opens in a new tab)">${esc(BAR.followButton)}<span class="arr" aria-hidden="true">&#x2192;&#xFE0E;</span></a></span>` : "");
-const follow = chat.querySelector(".go-panel");
-const kathiSays = say(chat.querySelector(".msg"), BAR.says, () => { if (follow) follow.classList.add("in"); });
-let chatOn = false;
-function chatPlay(delay = 0) { chatOn = true; bKathi.setAttribute("aria-expanded", "true"); chat.classList.add("on"); kathiSays.play(delay); }
+  + (BUTTONS.length ? `<span class="go-panel crystal">${BUTTONS.map(button).join("")}</span>` : "");
+const msg = chat.querySelector(".msg"), follow = chat.querySelector(".go-panel");
+const kathiSays = say(msg, BAR.says, () => { if (follow) follow.classList.add("in"); }, true);
+let chatOn = false, hinting = false, hintTimer = 0;
+function chatHint(delay = 0) {
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(() => { if (chatOn) return; hinting = true; chat.classList.add("on"); msg.classList.add("in", "typing", "idle"); }, delay);
+}
+function chatPlay() {
+  clearTimeout(hintTimer); hinting = false; msg.classList.remove("idle");
+  chatOn = true; bKathi.setAttribute("aria-expanded", "true"); chat.classList.add("on");
+  if (follow) follow.classList.remove("in");
+  kathiSays.play();                                                       // from "Hi, Human." every time
+}
 function chatOff() {
-  if (!chatOn) return;
-  chatOn = false; bKathi.setAttribute("aria-expanded", "false"); chat.classList.remove("on"); kathiSays.stop();
+  clearTimeout(hintTimer);
+  if (!chatOn && !hinting) return;
+  chatOn = false; hinting = false; bKathi.setAttribute("aria-expanded", "false"); chat.classList.remove("on");
+  kathiSays.stop(); msg.classList.remove("idle");
   if (follow) follow.classList.remove("in");
 }
-bKathi.addEventListener("click", () => { if (!chatOn) chatPlay(); });
-bKathi.addEventListener("pointerenter", e => { if (e.pointerType === "mouse" && !chatOn) chatPlay(); });
-bKathi.addEventListener("focus", () => { if (bKathi.matches(":focus-visible") && !chatOn) chatPlay(); });
+bKathi.addEventListener("click", chatPlay);                               // start, or start over
+msg.addEventListener("click", () => { if (hinting) chatPlay(); });       // the quiet "…" starts her too
 
 /* DAN ON THE STAGE, in the hall and on the stage close-up: the same bubble in both. What he says: NRSPEAK.STAGE.says.
    Each bubble plays while it's on screen in its own room (it stops when you scroll away or leave, and starts again from
@@ -985,7 +1015,7 @@ go(location.hash.slice(1) in ROOMS ? location.hash.slice(1) : "passage", true);
 })();
 </script>
 <!-- THE DOLLAR BILL BAR: everything it does (after the page's own script, which opens it like every other popup) -->
-<script src="../assets/dollar-bill-bar.js?v=2026-12-01b"></script>
+<script src="../assets/dollar-bill-bar.js?v=2026-12-01c"></script>
 </body>
 </html>
 
