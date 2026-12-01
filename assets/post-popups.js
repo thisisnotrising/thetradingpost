@@ -202,6 +202,17 @@
   JB2.wallBulbs.forEach((p, i) => { if (i % 2 === 0) dot("", p, (2.4 + Math.random() * 2.8).toFixed(2) + "s"); });
   JB2.flames.forEach(p => dot("flame", p, (2.2 + Math.random() * 1.4).toFixed(2) + "s"));
   JB2.pendants.forEach(p => dot("pendant", p, "6s"));
+  /* THE NEWSSTAND ON THIS WALL (Dec 1, Kathi): it opens the Newsstand, just as its spot in the room does. The button
+     (#jb-news) covers the NOW SOARING sign and the stand under it, down to the bench: left, top, width and height in
+     the wall picture's pixels (3840 x 2429), turned into percent so it stays on the stand at any size. Its data-pop
+     sends it through the page's one door in (openPop). We step away from the jukebox as the Newsstand opens over it:
+     the jukebox closes, so a phone isn't holding both at once, and closing the Newsstand brings you back to the room. */
+  const NEWS = [100, 630, 975, 1390], news = $("jb-news");
+  if (news) {                                                       // (only if the page has it)
+    Object.assign(news.style, { left: NEWS[0] / JB2.W * 100 + "%", top: NEWS[1] / JB2.H * 100 + "%",
+      width: NEWS[2] / JB2.W * 100 + "%", height: NEWS[3] / JB2.H * 100 + "%" });
+    news.addEventListener("click", () => { if ($("pop-newsstand")) $("pop-juke").close(); });
+  }
   /* WHERE IT ALL GOES, on any screen. The jukebox always lands in the same spot, at eye level, with the wall going up
      above it (scroll up to see the rest, to the roof):
      - wide screens (laptops, tablets and phones on their side): the wall as wide as the screen (closer, if the jukebox
