@@ -57,7 +57,7 @@ dialog.db::backdrop { background: #000; }
 .db-bill::before, .db-bill::after { content: ""; position: absolute; z-index: 2; top: 6%; width: 9%; height: 3px; border-radius: 1px; pointer-events: none;
   background: linear-gradient(#fbf6ea, #b9ab8c 45%, #6a5c45); box-shadow: 0 1px 1.5px rgba(0,0,0,.55); }
 .db-bill::before { left: 11%; rotate: -4deg; } .db-bill::after { right: 11%; rotate: 3deg; }
-/* yours: a glint passes over it, and a little crystal tag says it's still here */
+/* yours: a glint passes over it, and a little crystal tag says "You left this" */
 .db-bill.mine .db-btn::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
   background: linear-gradient(105deg, transparent 38%, rgba(255,236,190,.6) 50%, transparent 62%); background-size: 260% 100%; background-position: 130% 0;
   animation: db-glint 2.2s ease-in-out .5s 2; }

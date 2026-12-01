@@ -15,7 +15,7 @@
       The ceiling, the close-up, the writing card, the little bills up in the room and "Keep this bill" all use it.
    3. THE CEILING shows about the newest 20, rounded to full rows; THE LEDGER lists every one, in the same order.
    4. THE ROOM: when you walk into the bar, the newest 8 appear up among the ceiling's painted bills.
-   5. YOURS: your own Heart Dollars are remembered in your own browser, so they say "still here" when you come back.
+   5. YOURS: your own Heart Dollars are remembered in your own browser, so when you come back they say "You left this".
    The popup's bones are in speakeasy/index.html (#pop-dollar); its look is assets/dollar-bill-bar.css. It opens the
    same way as every other popup there (data-pop="dollar": the ceiling's three spots and the panel's DOLLAR BILL BAR). */
 (function () {
@@ -326,7 +326,7 @@ function drawWall(landingSerial) {
     btn.appendChild(img); li.appendChild(btn);
     if (isMine(b)) {
       li.classList.add("mine");
-      const t = document.createElement("span"); t.className = "db-yours crystal label"; t.textContent = "Yours · still here"; li.appendChild(t);
+      const t = document.createElement("span"); t.className = "db-yours crystal label"; t.textContent = "You left this"; li.appendChild(t);
     }
     if (b.serial === landingSerial && !reduceMotion) li.classList.add("landing");
     btn.addEventListener("click", () => openView(b));
@@ -372,7 +372,7 @@ let current = null;
 async function openView(b) {
   current = b; $("db-keep-hint").textContent = "";
   const img = $("db-view-img"); img.removeAttribute("src"); img.alt = describe(b);
-  $("db-view-meta").textContent = `No. ${serialText(b.serial)} · ${dateText(b.at)}` + (isMine(b) ? " · yours, still here" : "");
+  $("db-view-meta").textContent = `No. ${serialText(b.serial)} · ${dateText(b.at)}` + (isMine(b) ? " · you left this" : "");
   show("db-view", $("db-keep"));
   const u = await billPic(b, 1600); if (current === b && u) img.src = u;
 }
@@ -439,7 +439,7 @@ $("db-form").addEventListener("submit", async e => {
   const wrap = $("db-wrap"); wrap.classList.remove("thunk"); void wrap.offsetWidth; wrap.classList.add("thunk");
   await wait(reduceMotion ? 0 : 700);
   const heart = { serial: draft.serial, note: text, name, at: draft.at };
-  saveMine(mine().filter(m => m.serial !== heart.serial).concat(heart));   // remembered in this browser ("still here")
+  saveMine(mine().filter(m => m.serial !== heart.serial).concat(heart));   // remembered in this browser ("You left this")
   shared = shared.filter(b => b.serial !== heart.serial).concat(heart);     // and up on the ceiling straight away
   shut("db-write"); dialog.scrollTop = 0;
   drawWall(heart.serial); drawMinis();
