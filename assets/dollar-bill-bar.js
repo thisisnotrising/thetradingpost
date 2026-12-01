@@ -13,7 +13,8 @@
    2. ONE FUNCTION DRAWS EVERY BILL, drawBill(): the blank note picture (assets/img/speak/heart-note-*.webp, made by
       tools/dollar-bill-bar/note.py), then the serial numbers, the bar's date stamp, the visitor's words and their name.
       The ceiling, the close-up, the writing card, the little bills up in the room and "Keep this bill" all use it.
-   3. THE CEILING shows about the newest 20, rounded to full rows; THE LEDGER lists every one, in the same order.
+   3. THE CEILING shows every bill until there are about 20, then the newest 20, rounded to full rows; THE LEDGER lists
+      every one, in the same order.
    4. THE ROOM: when you walk into the bar, the newest 8 appear up among the ceiling's painted bills.
    5. YOURS: your own Heart Dollars are remembered in your own browser, so when you come back they say "You left this".
    The popup's bones are in speakeasy/index.html (#pop-dollar); its look is assets/dollar-bill-bar.css. It opens the
@@ -46,7 +47,7 @@ const PENS = [
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 const MAX = 80;            // letters in one note (the Sheet's script holds the same limits)
 const MAX_NAME = 24;       // letters in a name
-const WALL_HOLDS = 20;     // about this many of the newest on the ceiling, rounded to full rows (the ledger keeps every one)
+const WALL_HOLDS = 20;     // once there are more, the newest 20 on the ceiling, rounded up to full rows (the ledger keeps every one)
 const KEY = "nr-hearts";   // this visitor's own Heart Dollars, in their own browser
 const INCOGNITO = "Incognito Human";
 const LINKS = /https?:|www\.|\.(com|net|org|io|co|me|ly|gg|app|xyz|link)\b|@\w/i;
@@ -303,13 +304,13 @@ atBar();
    ====================================================================================================================== */
 const wall = $("db-wall"), status = $("db-status"), backImg = $("db-back-img");
 let onCeiling = WALL_HOLDS, lastCols = 0, drawnSig = "";
-/* FULL ROWS: a papered ceiling has no half-finished row, so the ceiling shows about 20 bills, rounded up to fill its last
-   row (or down, if there aren't enough yet). The grid decides how many fit across (5 on a desktop, 2 on a phone). */
+/* HOW MANY GO UP: every bill, until there are more than the ceiling holds; then the newest 20, rounded up to fill the
+   last row (a papered ceiling has no half-finished row). While it's still filling, the last row fills as bills come in:
+   no bill is ever left off for being odd. The grid decides how many fit across (5 on a desktop, 2 on a phone). */
 const columns = () => getComputedStyle(wall).gridTemplateColumns.split(" ").filter(Boolean).length || 1;
 function ceilingCount(total) {
   const cols = columns(), want = Math.ceil(WALL_HOLDS / cols) * cols;
-  if (total >= want) return want;
-  return Math.floor(total / cols) * cols || total;
+  return Math.min(total, want);
 }
 function drawWall(landingSerial) {
   const list = allHearts();
@@ -399,6 +400,9 @@ function redraw() {
   requestAnimationFrame(() => ready(1200).then(n => { drawPending = false; if (n) drawBill(wcv, draft, 1200, n); }));
 }
 function setMsg(text, err) { const m = $("db-msg"); m.textContent = text; m.classList.toggle("err", !!err); }
+/* a "write" button elsewhere on the page (Kathi's LEAVE A NOTE at the bar) opens the Dollar Bill Bar straight to a blank
+   Heart Dollar: the page opens the popup (its data-pop), then this takes the note */
+document.addEventListener("click", e => { if (e.target.closest('[data-db="write"]')) requestAnimationFrame(() => $("db-take").click()); });
 $("db-take").addEventListener("click", () => {
   draft = { serial: nextSerial(), note: "", name: "", at: Date.now(), stamped: false };
   noteBox.value = ""; nameBox.value = ""; $("db-count").textContent = `0 of ${MAX}`; setMsg("");

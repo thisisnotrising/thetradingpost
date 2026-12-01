@@ -740,7 +740,7 @@ window.NRPOST = {
    STAGE.closeUp: true when there's something to walk up to on the stage (the podcast: Dan and Kathi); false in
    THEATER MODE (curtains closed, a film on the screen), when tapping the stage or STAGE opens the card instead.
    STAGE.says: Dan's bubble, in the hall and on the stage close-up. BAR: the Old Fashioned (Buy Me a Coffee), and Kathi's bubble at the bar
-   with the button under it (followPop names a card on the page to open; or, with followPop "", follow is a link). Each bubble shows one line at a time, at reading pace. */
+   with the buttons under it (each opens a card on the page, "pop", or a link, "link"). Each bubble shows one line at a time, at reading pace. */
 window.NRSPEAK = {
   STAGE: {
     // THEATER MODE (Nov 21): the lounge's curtains are closed and Natalie Nicholson's film plays on them
@@ -767,8 +767,9 @@ window.NRSPEAK = {
       "Buy me an Old Fashioned",
       "So I know I did something cool."
     ],
-    followPop: "bar",                                            // the button under her bubbles opens the Old Fashioned card here
-    followButton: "Buy Me An Old Fashioned",                     // the button's words
-    follow: "https://www.instagram.com/thisisnotrising/"         // (used only if followPop is "": a link that opens in a new tab)
+    buttons: [                                                   // the buttons under her bubble, after her last line, left to right
+      { words: "Leave a Note", pop: "dollar", write: true },     //   the Dollar Bill Bar, straight to a blank Heart Dollar
+      { words: "Buy Me An Old Fashioned", pop: "bar" }           //   the Old Fashioned card
+    ]                                                            // (a button can be a link instead: { words: "Follow on Instagram", link: "https://www.instagram.com/thisisnotrising/" })
   }
 };

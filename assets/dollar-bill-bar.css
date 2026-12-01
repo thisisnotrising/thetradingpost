@@ -39,7 +39,10 @@ dialog.db::backdrop { background: #000; }
   padding: calc(env(safe-area-inset-top, 0px) + 64px) 0 calc(env(safe-area-inset-bottom, 0px) + 120px); }
 /* the sign */
 .db-head { text-align: center; padding: 16px 26px 14px; border-radius: 6px; max-width: calc(100% - 28px); }
-.db-head h2 { margin: 0; font: 600 clamp(22px, 4vw, 30px)/1 var(--display); letter-spacing: .34em; text-transform: uppercase; padding-left: .34em; }
+/* the sign's DOLLAR BILL BAR stays on one line: never bigger than the sign's width allows (in Oswald it is 12.6 times
+   its letter size wide; the sign's inside is the screen less 84px); if a phone shows it before Oswald arrives (a wider
+   stand-in font) and it must wrap, it wraps evenly, never leaving BAR alone on the second line */
+.db-head h2 { margin: 0; font: 600 min(clamp(22px, 4vw, 30px), calc((100vw - 84px) / 12.6))/1.15 var(--display); letter-spacing: .34em; text-transform: uppercase; padding-left: .34em; text-wrap: balance; }
 .db-head p { margin: 10px 0 0; font: 700 15px/1.35 var(--body); text-wrap: balance; }
 .db-status { margin: 14px 14px 0; min-height: 1.4em; font: 400 13px/1.4 var(--body); color: rgba(255,255,255,.72); text-align: center; }
 .db-status:empty { display: none; }
@@ -62,7 +65,9 @@ dialog.db::backdrop { background: #000; }
   background: linear-gradient(105deg, transparent 38%, rgba(255,236,190,.6) 50%, transparent 62%); background-size: 260% 100%; background-position: 130% 0;
   animation: db-glint 2.2s ease-in-out .5s 2; }
 @keyframes db-glint { from { background-position: 130% 0; } to { background-position: -30% 0; } }
-.db-yours { position: absolute; z-index: 3; left: 50%; bottom: 9%; translate: -50% 0; padding: 6px 9px; border-radius: 3px; white-space: nowrap; font-size: 8px; }
+/* .crystal (the page's glass) says position: relative, and the page reads it after this file, so the tag and the toast
+   name both classes: that keeps them where they belong (the tag on its bill, the toast floating at the bottom) */
+.db-yours.crystal { position: absolute; z-index: 3; left: 50%; bottom: 9%; translate: -50% 0; padding: 6px 9px; border-radius: 3px; white-space: nowrap; font-size: 8px; }
 .db-bill.landing { animation: db-land .85s cubic-bezier(.2, 1.25, .35, 1) both; }
 @keyframes db-land { from { opacity: 0; transform: translateY(-70px) scale(1.4); } }
 .db-bill.landing::before, .db-bill.landing::after { animation: db-staple .22s ease-out .8s both; }
@@ -132,7 +137,7 @@ dialog.db::backdrop { background: #000; }
   .db-table .note, .db-table .who { grid-column: 1 / -1; }
 }
 /* a little crystal note that comes and goes (on a darker glass, so it reads over the bills) */
-.db-toast { position: fixed; z-index: 9; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 78px); translate: -50% 0; display: grid; justify-items: center; gap: 8px;
+.db-toast.crystal { position: fixed; z-index: 9; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 78px); translate: -50% 0; display: grid; justify-items: center; gap: 8px;
   padding: 12px 16px; border-radius: 6px; font: 700 14px/1.35 var(--body); text-align: center; max-width: min(92vw, 420px); animation: db-fade .3s ease-out;
   background: linear-gradient(135deg, rgba(255,255,255,.3), rgba(255,255,255,.08) 42%, rgba(255,255,255,.04) 58%, rgba(255,255,255,.2)), rgba(18,16,20,.66); }
 .db-toast .go { padding: 10px 14px; font-size: 10px; }
@@ -141,3 +146,7 @@ dialog.db::backdrop { background: #000; }
   dialog.db[open], .db-bill.landing, .db-bill.landing::before, .db-bill.landing::after, .db-bill.mine .db-btn::after, .db-wrap.thunk, .db-ov, .db-toast { animation: none; }
   .db-mini, .db-bill { transition: none; }
 }
+
+/* tiny screens (a folding phone's front screen): the two buttons under the ceiling, and Back / Staple it on the card,
+   stack one above the other so their words fit */
+@media (max-width: 340px) { #pop-dollar .panel, .db-actions { grid-template-columns: 1fr; } }
