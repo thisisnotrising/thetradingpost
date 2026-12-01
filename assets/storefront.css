@@ -395,3 +395,27 @@
     content: ""; position: absolute; inset: -10px; }
 }
 .nrsf .nrsf-sky { position: absolute; inset: 0; z-index: 21; pointer-events: none; overflow: hidden; }
+
+/* (Dec 1) 20 DAYS OF NOT RISING: the floating NOW SOARING sign. Crystal glass like THE POST's signs, hung centred on the
+   letter board's bottom edge (left/top set by layout() in storefront.js). It drops in, bobs gently, and a glint runs
+   across it now and then; still for visitors who ask for less motion. The board itself is a link too. */
+.nrsf .nrsf-marquee[role="link"] { cursor: pointer; }
+.nrsf .nrsf-marquee[role="link"]:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.nrsf .nrsf-crystal.nrsf-soaring-go { position: absolute; z-index: 8; transform: translate(-50%, -38%); display: inline-flex; align-items: center; gap: .9em;
+  padding: .95em 1.25em; border-radius: 3px; overflow: hidden; white-space: nowrap; text-decoration: none; cursor: pointer;
+  font: 700 clamp(10px, .92vw, 15px)/1 "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif; letter-spacing: .2em; text-transform: uppercase;
+  background-color: rgba(12, 12, 14, .4);   /* a darker crystal than the popups': it sits on white snow, so the white letters need it */
+  -webkit-tap-highlight-color: transparent; transition: background-color .2s;
+  animation: nrsf-soar-drop .6s cubic-bezier(.2, 1.5, .45, 1) .8s both, nrsf-soar-bob 3.2s ease-in-out 1.4s infinite; }
+.nrsf .nrsf-soaring-go .arr { font-size: 1.3em; letter-spacing: 0; transition: transform .2s; }
+.nrsf .nrsf-soaring-go .glint { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.6) 50%, transparent 62%) 130% 0 / 260% 100% no-repeat;
+  animation: nrsf-soar-glint 4.8s ease-in-out 2s infinite; }
+@keyframes nrsf-soar-drop { from { translate: 0 -1.6em; opacity: 0; } 55% { opacity: 1; } to { translate: 0 0; opacity: 1; } }
+@keyframes nrsf-soar-bob { 50% { translate: 0 -.35em; } }
+@keyframes nrsf-soar-glint { 0% { background-position: 130% 0; } 24%, 100% { background-position: -30% 0; } }
+@media (hover: hover) { .nrsf .nrsf-soaring-go:hover { background-color: rgba(12,12,14,.6); } .nrsf .nrsf-soaring-go:hover .arr { transform: translateX(3px); } }
+.nrsf .nrsf-soaring-go:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.nrsf--phone .nrsf-crystal.nrsf-soaring-go { font-size: 9.5px; padding: .85em 1.05em; gap: .7em; }
+.nrsf.leaving .nrsf-soaring-go { opacity: 0; transition: opacity .3s; }
+@media (prefers-reduced-motion: reduce) { .nrsf .nrsf-crystal.nrsf-soaring-go, .nrsf .nrsf-soaring-go .glint { animation: none; } }

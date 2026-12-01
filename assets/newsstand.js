@@ -393,7 +393,8 @@
         const imgPage = (url, alt, opts, lazy = false) => page(`<img class="cover-img" src="${url}" alt="${esc(alt)}" decoding="async"${lazy ? ' loading="lazy"' : ""}>`, opts);
         const inside = color => `<div class="page dark"><div class="sheet" style="background:${color}"></div></div>`;   // colour on the sheet: the page-flip library rewrites the page's own style
         const front = is.insideFront === undefined ? "#000" : is.insideFront, back = is.insideBack === undefined ? "#000" : is.insideBack;
-        const html = [imgPage(src(f.cover), `${is.title}: cover`, { dark: true, hard: true })];
+        // (Dec 1) coverImg (optional): the book's own cover picture, e.g. the sharpened cover from an issue's PDF
+        const html = [imgPage(is.coverImg ? fileSrc(is.coverImg) : src(f.cover), `${is.title}: cover`, { dark: true, hard: true })];
         if (front) html.push(inside(front));
         /* "links" (optional, in data.js): invisible buttons laid over a page picture. With "to" they jump to another
            page (e.g. the rows of a contents page); with "href" they open a web address in a new tab (e.g. a
@@ -691,8 +692,15 @@
     // ("Neela Kavita Ragbirsingh" -> "Neela Ragbirsingh") so the line stays short.
     const marqueeName = name => { const w = name.trim().split(/\s+/); return w.length > 2 ? `${w[0]} ${w[w.length - 1]}` : name; };
 
+    /* (Dec 1) 20 DAYS OF NOT RISING: an issue can wait for its day. opens: "YYYY-MM-DD" in data.js = the day it opens
+       (midnight, the reader's own time, like a preview's "until"). Until then its cover shows the "coming soon"
+       marquee, or its teaser magazine if it has one (teaser: "key"). ?full in the address opens everything (proofing). */
+    const waiting = item => !!(item && item.opens && new Date() < new Date(item.opens + "T00:00:00") && !/[?&]full\b/.test(location.search));
+    const live = item => waiting(item) ? { ...item, issue: item.teaser || "" } : item;
+
     // One pocket on the rack: a cover (or stand-in), or an empty slot
     function pocket(item, tagText, n) {
+      item = live(item);
       const el = document.createElement("div");
       el.className = "pocket";
       if (!item) {
@@ -1199,12 +1207,13 @@
     function openFromAddress() {
       const key = decodeURIComponent(location.hash.slice(1));          // "#tbh-s1" -> "tbh-s1"
       if (!key || !ISSUES[key] || !reader.hidden) return;              // no hash, no such magazine, or one already open: do nothing
-      const n = FEATURES.findIndex(f => f.issue === key) + 1;           // its issue number, or 0 if it is a memoir
+      const n = FEATURES.findIndex(f => f.issue === key || f.teaser === key) + 1;   // its issue number, or 0 if it is a memoir
       const tab = n ? tabs.find(t => t.range && n >= t.range[0] && n <= t.range[1]) : tabs.find(t => t.memoirs);
       if (!tab) return;
       renderTabs(tab.key); renderShelf(tab);                            // show the shelf that holds it
-      const item = n ? FEATURES[n - 1] : MEMOIRS.find(m => m.issue === key);
-      const btn = pocketsEl.querySelector(`.cover-btn[data-issue="${key}"]`);   // find the cover by its name tag
+      // (Dec 1) an issue still waiting for its day opens its teaser if it has one (old teaser links keep working)
+      const item = n ? live(FEATURES[n - 1]) : MEMOIRS.find(m => m.issue === key);
+      const btn = item && item.issue && pocketsEl.querySelector(`.cover-btn[data-issue="${item.issue}"]`);   // find the cover by its name tag
       if (item && btn) openIssue(item, btn);
     }
     openFromAddress();
@@ -1213,7 +1222,7 @@
     /* Pre-build: once the page has loaded and the browser has a quiet moment, lay out
        every interview issue on the rack in the hidden measuring room. The work is the
        same as before, only done ahead of time, so tapping a cover opens it at once. */
-    const preBuild = () => FEATURES.filter(f => f.issue && ISSUES[f.issue] && ISSUES[f.issue].kind !== "pages")
+    const preBuild = () => FEATURES.map(live).filter(f => f.issue && ISSUES[f.issue] && ISSUES[f.issue].kind !== "pages")
       .forEach(f => buildIssue(f).catch(() => { delete cache[f.issue]; }));   // if it fails, a tap simply tries again
     const whenQuiet = fn => ("requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 1200));
     if (document.readyState === "complete") whenQuiet(preBuild);

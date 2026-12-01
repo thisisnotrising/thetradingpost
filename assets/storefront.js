@@ -333,6 +333,13 @@
     const ST = STAGES[season] || null;                 // this season's stage picture, if it has one
     root.classList.toggle("nrsf--stage", !!ST);
 
+    /* (Dec 1) 20 DAYS OF NOT RISING: who is NOW SOARING. SOARING in data.js lists each day's featured writer. The newest
+       entry whose day has come (from midnight, the visitor's own time, like the Newsstand) goes on the letter board's
+       second line; tapping the board goes straight to that issue on the Newsstand, and a floating crystal sign hung on
+       the board's bottom edge invites the tap. No entry yet = the board as it was (SIGNS.marqueeSub + its popup). */
+    const SOAR = (D.SOARING || []).filter(s => new Date() >= new Date(s.from + "T00:00:00")).pop() || null;
+    if (SOAR) SIGNS.marqueeSub = SOAR.marquee || SOAR.name.toUpperCase();
+
     /* Signs and letter tiles */
     root.querySelectorAll("[data-sign]").forEach(el => (el.textContent = SIGNS[el.dataset.sign] || ""));
     $("nrsf-sign").innerHTML = hangingSign(SIGNS.hanging);
@@ -389,7 +396,17 @@
     // under it (SIGNS.marqueeButton) that opens LINKS.marquee, today Dan Korus's Issue 19 on the Newsstand. LINKS.marquee "" = just a sign.
     {
       const mq = $("nrsf-marquee-box"), words = [SIGNS.marquee, SIGNS.marqueeSub].filter(Boolean).join(", ");
-      if (LINKS.marquee) upClose(mq, `${words}: see the sign up close`, () => {
+      if (SOAR) {
+        // the board is a door: it walks you to the issue (wireLinks gives it the same zoom-in as the doors and windows)
+        mq.dataset.link = SOAR.link; mq.setAttribute("role", "link"); mq.tabIndex = 0;
+        mq.setAttribute("aria-label", `${words}: ${SOAR.button}`);
+        mq.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); mq.click(); } });
+        // the floating sign: crystal, like THE POST's signs, on the board's bottom edge (placed in layout())
+        const go = document.createElement("a");
+        go.className = "nrsf-crystal nrsf-soaring-go"; go.id = "nrsf-soaring-go"; go.dataset.link = SOAR.link;
+        go.innerHTML = `<span>${esc(SOAR.button)}</span><span class="arr" aria-hidden="true">\u2192\uFE0E</span><span class="glint" aria-hidden="true"></span>`;
+        mq.after(go);
+      } else if (LINKS.marquee) upClose(mq, `${words}: see the sign up close`, () => {
         openLb({ label: words, kind: "is-board",
           art: `<div class="nrsf-marquee nrsf-mq-big" style="aspect-ratio:${G.marquee.w} / ${G.marquee.h}"><span class="nrsf-globes" aria-hidden="true"></span>` +
                `<span class="nrsf-board"><span class="nrsf-tiles">${$("nrsf-marquee").innerHTML}</span></span></div>`,
@@ -1820,6 +1837,10 @@
 
       place($("nrsf-sign"), G.sign);
       place($("nrsf-marquee-box"), G.marquee);
+      if ($("nrsf-soaring-go")) {                                          // (Dec 1) the NOW SOARING sign, centred on the board's bottom edge
+        const s = $("nrsf-soaring-go").style;
+        s.left = (G.marquee.x + G.marquee.w / 2) * u + "px"; s.top = (G.marquee.y + G.marquee.h) * u + "px";
+      }
       $("nrsf-marquee-box").style.padding = G.pad ? G.pad.map(v => v * u + "px").join(" ") : "";   // a stage's frame-to-board gap
       place($("nrsf-fascia"), G.fascia);
       place($("nrsf-neon"), G.neon);

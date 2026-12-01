@@ -20,6 +20,7 @@ window.NR = {
      rack and the shop window. Forget it and the full cover loads instead. */
   IMAGES: {
     qr: "qr.svg",
+    issueBack: "flip/issue-back.webp",   // (Dec 1) the back cover of every issue flipbook (the ebooks' last page)
     editorPhoto: "editor-kathi.webp",
     editorSignature: "editor-signature.webp",
     cover01: "issue01-cover.webp",
@@ -124,33 +125,37 @@ window.NR = {
   /* Every cover feature, oldest first. Its place in this list is its
      issue number. Add "cover" when the Canva cover is uploaded, and
      "issue" when the full magazine is filled in below. */
+  /* (Dec 1) 20 DAYS OF NOT RISING: every issue's full digital copy opens on its own day, Issue N on December N
+     ("opens": midnight, the reader's own time). Until then the cover shows its "Coming December N" marquee, or
+     its teaser if it has one ("teaser": Issue 01 keeps its 11-page preview until Dec 1). (Nov 30, Kathi) Issue 19
+     shows the marquee like the others; its old preview ("dan-korus-teaser" below) stays in ISSUES but isn't shown.
+     The full issues are flipbooks made from the issue ebooks (see ISSUES below). Add ?full to proof them all. */
   FEATURES: [
-    { name: "Jennifer Houle", date: "2026-03-01", url: "https://thisisnotrising.org/2026/03/01/jennifer-houle-uncompliant/", cover: "cover01", issue: "jennifer-houle" },
-    { name: "Jennifer Hong", date: "2026-03-15", url: "https://thisisnotrising.org/2026/03/15/jennifer-hong/", cover: "cover02" },
-    { name: "Farida Khalaf", date: "2026-03-29", url: "https://thisisnotrising.org/2026/03/29/farida-khalaf/", cover: "cover03" },
-    { name: "Sam Illingworth", date: "2026-04-12", url: "https://thisisnotrising.org/2026/04/12/sam-illingworth/", cover: "cover04" },
-    { name: "Paolo Nardi", date: "2026-04-26", url: "https://thisisnotrising.org/2026/04/26/paolo-nardi/", cover: "cover05" },
-    { name: "Neela Kavita Ragbirsingh", date: "2026-05-10", url: "https://thisisnotrising.org/2026/05/10/neela-kavita-ragbirsingh/", cover: "cover06" },
-    { name: "Ben Linford", date: "2026-05-24", url: "https://thisisnotrising.org/2026/05/24/ben-linford/", cover: "cover07" },
-    { name: "Casey Keen", date: "2026-06-07", url: "https://thisisnotrising.org/2026/06/07/casey-keen/", cover: "cover08" },
-    { name: "Mustard", date: "2026-06-21", url: "https://thisisnotrising.org/2026/06/21/mustard/", cover: "cover09" },
-    { name: "Mia Kiraki", date: "2026-07-05", url: "https://thisisnotrising.org/2026/07/05/mia-kiraki/", cover: "cover10" },
-    { name: "Anna Levitt", date: "2026-07-19", url: "https://thisisnotrising.org/2026/07/19/anna-levitt/", cover: "cover11" },
-    { name: "Rebecca Watson", date: "2026-08-02", url: "https://thisisnotrising.org/2026/08/02/rebecca-watson/", cover: "cover12" },
-    { name: "Andrew Barban", date: "2026-08-16", url: "https://thisisnotrising.org/2026/08/16/andrew-barban/", cover: "cover13" },
-    { name: "Joel L", date: "2026-08-30", url: "https://thisisnotrising.org/2026/08/30/joel-l/", cover: "cover14" },
-    { name: "Constantinos Tachtsidis", date: "2026-09-13", url: "https://thisisnotrising.org/2026/09/13/constantinos-tachtsidis/", cover: "cover15" },
-    { name: "Rebecca Wicker", date: "2026-09-27", url: "https://thisisnotrising.org/2026/09/27/thestrategiclinguist/", cover: "cover16" },
-    { name: "Marlana", date: "2026-10-11", url: "https://thisisnotrising.org/2026/10/11/marlana/", cover: "cover17" },
-    { name: "Pragya", date: "2026-10-25", url: "https://thisisnotrising.org/2026/10/25/pragya/", cover: "cover18" },
-    /* A cover with no "issue" yet shows a "coming soon" marquee instead of a magazine. Its options:
-       soon: "..." = that marquee's own text (one line per \n), used instead of the automatic "Coming December 19";
-       read: false = no READ ONLINE button on it. Both can go once the magazine ("issue") is filled in. */
-    { name: "Dan Korus", date: "2026-11-08", url: "https://thisisnotrising.org/2026/11/08/dan-korus/", cover: "cover19", issue: "dan-korus" },
-    /* Issue 20 · Machine Poet (Nov 22). No "issue" yet, so clicking the cover shows the "coming soon" marquee
-       (Coming December 20) with READ ONLINE. The link is the feature's own WordPress number: it works once the
-       feature publishes on Nov 22, and then forwards to the feature's address. */
-    { name: "Machine Poet", date: "2026-11-22", url: "https://thisisnotrising.org/?p=3509", cover: "cover20" }
+    { name: "Jennifer Houle", date: "2026-03-01", url: "https://thisisnotrising.org/2026/03/01/jennifer-houle-uncompliant/", cover: "cover01", issue: "jennifer-houle", teaser: "jennifer-houle-teaser", opens: "2026-12-01" },
+    { name: "Jennifer Hong", date: "2026-03-15", url: "https://thisisnotrising.org/2026/03/15/jennifer-hong/", cover: "cover02", issue: "jennifer-hong", opens: "2026-12-02" },
+    { name: "Farida Khalaf", date: "2026-03-29", url: "https://thisisnotrising.org/2026/03/29/farida-khalaf/", cover: "cover03", issue: "farida-khalaf", opens: "2026-12-03" },
+    { name: "Sam Illingworth", date: "2026-04-12", url: "https://thisisnotrising.org/2026/04/12/sam-illingworth/", cover: "cover04", issue: "sam-illingworth", opens: "2026-12-04" },
+    { name: "Paolo Nardi", date: "2026-04-26", url: "https://thisisnotrising.org/2026/04/26/paolo-nardi/", cover: "cover05", issue: "paolo-nardi", opens: "2026-12-05" },
+    { name: "Neela Kavita Ragbirsingh", date: "2026-05-10", url: "https://thisisnotrising.org/2026/05/10/neela-kavita-ragbirsingh/", cover: "cover06", issue: "neela-kavita-ragbirsingh", opens: "2026-12-06" },
+    { name: "Ben Linford", date: "2026-05-24", url: "https://thisisnotrising.org/2026/05/24/ben-linford/", cover: "cover07", issue: "ben-linford", opens: "2026-12-07" },
+    { name: "Casey Keen", date: "2026-06-07", url: "https://thisisnotrising.org/2026/06/07/casey-keen/", cover: "cover08", issue: "casey-keen", opens: "2026-12-08" },
+    { name: "Mustard", date: "2026-06-21", url: "https://thisisnotrising.org/2026/06/21/mustard/", cover: "cover09", issue: "mustard", opens: "2026-12-09" },
+    { name: "Mia Kiraki", date: "2026-07-05", url: "https://thisisnotrising.org/2026/07/05/mia-kiraki/", cover: "cover10", issue: "mia-kiraki", opens: "2026-12-10" },
+    { name: "Anna Levitt", date: "2026-07-19", url: "https://thisisnotrising.org/2026/07/19/anna-levitt/", cover: "cover11", issue: "anna-levitt", opens: "2026-12-11" },
+    { name: "Rebecca Watson", date: "2026-08-02", url: "https://thisisnotrising.org/2026/08/02/rebecca-watson/", cover: "cover12", issue: "rebecca-watson", opens: "2026-12-12" },
+    { name: "Andrew Barban", date: "2026-08-16", url: "https://thisisnotrising.org/2026/08/16/andrew-barban/", cover: "cover13", issue: "andrew-barban", opens: "2026-12-13" },
+    { name: "Joel L", date: "2026-08-30", url: "https://thisisnotrising.org/2026/08/30/joel-l/", cover: "cover14", issue: "joel-l", opens: "2026-12-14" },
+    { name: "Constantinos Tachtsidis", date: "2026-09-13", url: "https://thisisnotrising.org/2026/09/13/constantinos-tachtsidis/", cover: "cover15", issue: "constantinos-tachtsidis", opens: "2026-12-15" },
+    { name: "Rebecca Wicker", date: "2026-09-27", url: "https://thisisnotrising.org/2026/09/27/thestrategiclinguist/", cover: "cover16", issue: "rebecca-wicker", opens: "2026-12-16" },
+    { name: "Marlana", date: "2026-10-11", url: "https://thisisnotrising.org/2026/10/11/marlana/", cover: "cover17", issue: "marlana", opens: "2026-12-17" },
+    { name: "Pragya", date: "2026-10-25", url: "https://thisisnotrising.org/2026/10/25/pragya/", cover: "cover18", issue: "pragya", opens: "2026-12-18" },
+    /* A cover with no "issue" yet (or one still waiting for its "opens" day) shows a "coming soon" marquee instead
+       of a magazine. Its options: soon: "..." = that marquee's own text (one line per \n), used instead of the
+       automatic "Coming December 19"; read: false = no READ ONLINE button on it. */
+    { name: "Dan Korus", date: "2026-11-08", url: "https://thisisnotrising.org/2026/11/08/dan-korus/", cover: "cover19", issue: "dan-korus", opens: "2026-12-19" },
+    /* Issue 20 · Machine Poet (Nov 22). The link is the feature's own WordPress number; it forwards to the
+       feature's address. */
+    { name: "Machine Poet", date: "2026-11-22", url: "https://thisisnotrising.org/?p=3509", cover: "cover20", issue: "machine-poet", opens: "2026-12-20" }
   ],
 
   /* One magazine per issue. Each question can pick its layout:
@@ -181,6 +186,174 @@ window.NR = {
        ["img", image]       a photo (sits under the question when it fits)
        ["photoPage", image, label, caption]  a full-page photo */
   ISSUES: {
+
+    /* (Dec 1) 20 DAYS OF NOT RISING: the twenty issue flipbooks, made from the final issue ebooks (the PDFs the
+       writers get: copyright, The Team, Editor's Letter, the interview, "Subscribe to [writer]", back cover).
+       Built by tools/newsstand-flips: all in assets/img/flip/ (one folder, so each upload stays simple): the PDF's
+       cover is issueNN-cover.webp, its pages 2 to N-1 are issueNN-p01.webp, issueNN-p02.webp, ... (pXX = the PDF's
+       page XX + 1), and its last page is the shared back cover issue-back.webp (issueBack). One black inside back cover keeps the Subscribe page facing a page, as in the PDF, and the back
+       cover alone. The Subscribe button is clickable: it opens the writer's Substack in a new tab. */
+    "jennifer-houle": {
+      kind: "pages", title: "NOT RISING Issue 01: Jennifer Houle",
+      coverImg: "flip/issue01-cover.webp", pageDir: "flip/issue01-", pageCount: 25, pageExt: "webp", back: "issueBack",
+      insideFront: false, insideBack: "#000",
+      links: [
+        { page: 25, href: "https://substack.com/@uncompliant", label: "Subscribe to Jennifer Houle on Substack (opens a new tab)", x: 66, y: 620, w: 404, h: 64 }
+      ]
+    },
+    "jennifer-hong": {
+      kind: "pages", title: "NOT RISING Issue 02: Jennifer Hong",
+      coverImg: "flip/issue02-cover.webp", pageDir: "flip/issue02-", pageCount: 25, pageExt: "webp", back: "issueBack",
+      insideFront: false, insideBack: "#000",
+      links: [
+        { page: 25, href: "https://substack.com/@itsjhong", label: "Subscribe to Jennifer Hong on Substack (opens a new tab)", x: 66, y: 620, w: 404, h: 64 }
+      ]
+    },
+    "farida-khalaf": {
+      kind: "pages", title: "NOT RISING Issue 03: Farida Khalaf",
+      coverImg: "flip/issue03-cover.webp", pageDir: "flip/issue03-", pageCount: 23, pageExt: "webp", back: "issueBack",
+      insideFront: false, insideBack: "#000",
+      links: [
+        { page: 23, href: "https://substack.com/@faridakhalaf", label: "Subscribe to Farida Khalaf on Substack (opens a new tab)", x: 66, y: 665, w: 404, h: 64 }
+      ]
+    },
+    "sam-illingworth": {
+      kind: "pages", title: "NOT RISING Issue 04: Sam Illingworth",
+      coverImg: "flip/issue04-cover.webp", pageDir: "flip/issue04-", pageCount: 21, pageExt: "webp", back: "issueBack",
+      insideFront: false, insideBack: "#000",
+      links: [
+        { page: 21, href: "https://substack.com/@samillingworth", label: "Subscribe to Sam Illingworth on Substack (opens a new tab)", x: 66, y: 558, w: 404, h: 64 }
+      ]
+    },
+    "paolo-nardi": {
+      kind: "pages", title: "NOT RISING Issue 05: Paolo Nardi",
+      coverImg: "flip/issue05-cover.webp", pageDir: "flip/issue05-", pageCount: 19, pageExt: "webp", back: "issueBack",
+      insideFront: false, insideBack: "#000",
+      links: [
+        { page: 19, href: "https://substack.com/@paolonardi", label: "Subscribe to Paolo Nardi on Substack (opens a new tab)", x: 66, y: 665, w: 404, h: 64 }
+      ]
+    },
+    "neela-kavita-ragbirsingh": {
+      kind: "pages", title: "NOT RISING Issue 06: Neela Kavita Ragbirsingh",
+      coverImg: "flip/issue06-cover.webp", pageDir: "flip/issue06-", pageCount: 27, pageExt: "webp", back: "issueBack",
+      insideFront: false, insideBack: "#000",
+      links: [
+        { page: 27, href: "https://substack.com/@workmanshit", label: "Subscribe to Neela Kavita Ragbirsingh on Substack (opens a new tab)", x: 66, y: 634, w: 404, h: 64 }
+      ]
+    },
+    "ben-linford": {
+      kind: "pages", title: "NOT RISING Issue 07: Ben Linford",
+      coverImg: "flip/issue07-cover.webp", pageDir: "flip/issue07-", pageCount: 21, pageExt: "webp", back: "issueBack",
+      insideFront: false, insideBack: "#000",
+      links: [
+        { page: 21, href: "https://substack.com/@sharedsapience", label: "Subscribe to Ben Linford on Substack (opens a new tab)", x: 66, y: 651, w: 404, h: 64 }
+      ]
+    },
+    "casey-keen": {
+      kind: "pages", title: "NOT RISING Issue 08: Casey Keen",
+      coverImg: "flip/issue08-cover.webp", pageDir: "flip/issue08-", pageCount: 23, pageExt: "webp", back: "issueBack",
+      insideFront: false, insideBack: "#000",
+      links: [
+        { page: 23, href: "https://substack.com/@caseykeenauthor", label: "Subscribe to Casey Keen on Substack (opens a new tab)", x: 66, y: 665, w: 404, h: 64 }
+      ]
+    },
+    "mustard": {
+      kind: "pages", title: "NOT RISING Issue 09: Mustard",
+      coverImg: "flip/issue09-cover.webp", pageDir: "flip/issue09-", pageCount: 23, pageExt: "webp", back: "issueBack",
+      insideFront: false, insideBack: "#000",
+      links: [
+        { page: 23, href: "https://substack.com/@justsomemustard", label: "Subscribe to Mustard on Substack (opens a new tab)", x: 66, y: 517, w: 404, h: 64 }
+      ]
+    },
+    "mia-kiraki": {
+      kind: "pages", title: "NOT RISING Issue 10: Mia Kiraki",
+      coverImg: "flip/issue10-cover.webp", pageDir: "flip/issue10-", pageCount: 21, pageExt: "webp", back: "issueBack",
+      insideFront: false, insideBack: "#000",
+      links: [
+        { page: 21, href: "https://substack.com/@miakiraki", label: "Subscribe to Mia Kiraki on Substack (opens a new tab)", x: 66, y: 665, w: 404, h: 64 }
+      ]
+    },
+    "anna-levitt": {
+      kind: "pages", title: "NOT RISING Issue 11: Anna Levitt",
+      coverImg: "flip/issue11-cover.webp", pageDir: "flip/issue11-", pageCount: 21, pageExt: "webp", back: "issueBack",
+      insideFront: false, insideBack: "#000",
+      links: [
+        { page: 21, href: "https://substack.com/@annalevitt", label: "Subscribe to Anna Levitt on Substack (opens a new tab)", x: 66, y: 665, w: 404, h: 64 }
+      ]
+    },
+    "rebecca-watson": {
+      kind: "pages", title: "NOT RISING Issue 12: Rebecca Watson",
+      coverImg: "flip/issue12-cover.webp", pageDir: "flip/issue12-", pageCount: 19, pageExt: "webp", back: "issueBack",
+      insideFront: false, insideBack: "#000",
+      links: [
+        { page: 19, href: "https://substack.com/@beccawatson", label: "Subscribe to Rebecca Watson on Substack (opens a new tab)", x: 66, y: 631, w: 404, h: 64 }
+      ]
+    },
+    "andrew-barban": {
+      kind: "pages", title: "NOT RISING Issue 13: Andrew Barban",
+      coverImg: "flip/issue13-cover.webp", pageDir: "flip/issue13-", pageCount: 19, pageExt: "webp", back: "issueBack",
+      insideFront: false, insideBack: "#000",
+      links: [
+        { page: 19, href: "https://substack.com/@andrewbarban", label: "Subscribe to Andrew Barban on Substack (opens a new tab)", x: 66, y: 651, w: 404, h: 64 }
+      ]
+    },
+    "joel-l": {
+      kind: "pages", title: "NOT RISING Issue 14: Joel L",
+      coverImg: "flip/issue14-cover.webp", pageDir: "flip/issue14-", pageCount: 21, pageExt: "webp", back: "issueBack",
+      insideFront: false, insideBack: "#000",
+      links: [
+        { page: 21, href: "https://substack.com/@signaldrifter", label: "Subscribe to Joel L on Substack (opens a new tab)", x: 66, y: 536, w: 404, h: 64 }
+      ]
+    },
+    "constantinos-tachtsidis": {
+      kind: "pages", title: "NOT RISING Issue 15: Constantinos Tachtsidis",
+      coverImg: "flip/issue15-cover.webp", pageDir: "flip/issue15-", pageCount: 29, pageExt: "webp", back: "issueBack",
+      insideFront: false, insideBack: "#000",
+      links: [
+        { page: 29, href: "https://substack.com/@constantinostachtsidis", label: "Subscribe to Constantinos Tachtsidis on Substack (opens a new tab)", x: 66, y: 541, w: 404, h: 64 }
+      ]
+    },
+    "rebecca-wicker": {
+      kind: "pages", title: "NOT RISING Issue 16: Rebecca Wicker",
+      coverImg: "flip/issue16-cover.webp", pageDir: "flip/issue16-", pageCount: 21, pageExt: "webp", back: "issueBack",
+      insideFront: false, insideBack: "#000",
+      links: [
+        { page: 21, href: "https://substack.com/@thestrategiclinguist", label: "Subscribe to Rebecca Wicker on Substack (opens a new tab)", x: 66, y: 631, w: 404, h: 64 }
+      ]
+    },
+    "marlana": {
+      kind: "pages", title: "NOT RISING Issue 17: Marlana",
+      coverImg: "flip/issue17-cover.webp", pageDir: "flip/issue17-", pageCount: 23, pageExt: "webp", back: "issueBack",
+      insideFront: false, insideBack: "#000",
+      links: [
+        { page: 23, href: "https://substack.com/@outtamydamnmind", label: "Subscribe to Marlana on Substack (opens a new tab)", x: 66, y: 515, w: 404, h: 64 }
+      ]
+    },
+    "pragya": {
+      kind: "pages", title: "NOT RISING Issue 18: Pragya",
+      coverImg: "flip/issue18-cover.webp", pageDir: "flip/issue18-", pageCount: 25, pageExt: "webp", back: "issueBack",
+      insideFront: false, insideBack: "#000",
+      links: [
+        { page: 25, href: "https://substack.com/@becomingpeaceinmotion", label: "Subscribe to Pragya on Substack (opens a new tab)", x: 66, y: 536, w: 404, h: 64 }
+      ]
+    },
+    "dan-korus": {
+      kind: "pages", title: "NOT RISING Issue 19: Dan Korus",
+      coverImg: "flip/issue19-cover.webp", pageDir: "flip/issue19-", pageCount: 29, pageExt: "webp", back: "issueBack",
+      insideFront: false, insideBack: "#000",
+      links: [
+        { page: 29, href: "https://substack.com/@dankorus", label: "Subscribe to Dan Korus on Substack (opens a new tab)", x: 66, y: 665, w: 404, h: 64 }
+      ]
+    },
+    "machine-poet": {
+      kind: "pages", title: "NOT RISING Issue 20: Machine Poet",
+      coverImg: "flip/issue20-cover.webp", pageDir: "flip/issue20-", pageCount: 23, pageExt: "webp", back: "issueBack",
+      insideFront: false, insideBack: "#000",
+      links: [
+        { page: 23, href: "https://substack.com/@machinepoet", label: "Subscribe to Machine Poet on Substack (opens a new tab)", x: 66, y: 634, w: 404, h: 64 }
+      ]
+    },
+
     /* A finished book, shown page by page from images (exported from the print PDF).
        Put the pages in assets/img/<pageDir> named p01.webp, p02.webp, ...
        (pageExt says which kind of file: "webp" or "jpg")
@@ -260,7 +433,7 @@ window.NR = {
        Text from the feature on thisisnotrising.org (goes live Nov 8, 11:11 am); photos from the same post.
        The preview ends on December 19, matching RELEASE_MONTH (Issue 19 -> December 19); on that day the
        whole issue opens by itself. Add ?full to the Newsstand address to proof the whole issue before then. */
-    "dan-korus": {
+    "dan-korus-teaser": {
       number: 19, year: 2026,
       /* link: the end page shows only this big link to the feature online (no release notice, date or corner arrow).
          Leave it out for Issue 01's end page. \n starts a new line. */
@@ -402,7 +575,7 @@ window.NR = {
       ]
     },
 
-    "jennifer-houle": {
+    "jennifer-houle-teaser": {
       number: 1, year: 2026,
       /* PREVIEW: until the "until" date, the flip book shows only the first
          "pages" pages, then a "Full issue releases" page and the back cover.
@@ -528,6 +701,34 @@ window.NRSF = {
     marquee: "https://thisisnotrising.org/2026/11/22/machine-poet/",   // the button under the letter board up close: Issue 20 (Machine Poet) story on thisisnotrising.org ("" = no popup)
     magazine: "https://thisisnotrising.org/"                 // the button under the NOT RISING sign up close ("" = no popup)
   },
+
+  /* (Dec 1) 20 DAYS OF NOT RISING: NOW SOARING on the letter board, day by day. Each day from "from" (midnight, the
+     visitor's own time) the board's second line shows that day's featured writer ("marquee" = a shorter name for the
+     board, else the name in capitals), tapping the board goes straight to the issue ("link"), and the floating crystal
+     sign under the board says "button". The newest entry whose day has come is the one shown; after the last one it
+     stays. With no entry yet, the board falls back to SIGNS.marqueeSub and its LINKS.marquee popup. */
+  SOARING: [
+    { from: "2026-12-01", name: "Jennifer Houle", link: "newsstand/#jennifer-houle", button: "Read Issue 01" },
+    { from: "2026-12-02", name: "Jennifer Hong", link: "newsstand/#jennifer-hong", button: "Read Issue 02" },
+    { from: "2026-12-03", name: "Farida Khalaf", link: "newsstand/#farida-khalaf", button: "Read Issue 03" },
+    { from: "2026-12-04", name: "Sam Illingworth", link: "newsstand/#sam-illingworth", button: "Read Issue 04" },
+    { from: "2026-12-05", name: "Paolo Nardi", link: "newsstand/#paolo-nardi", button: "Read Issue 05" },
+    { from: "2026-12-06", name: "Neela Kavita Ragbirsingh", marquee: "NEELA RAGBIRSINGH", link: "newsstand/#neela-kavita-ragbirsingh", button: "Read Issue 06" },
+    { from: "2026-12-07", name: "Ben Linford", link: "newsstand/#ben-linford", button: "Read Issue 07" },
+    { from: "2026-12-08", name: "Casey Keen", link: "newsstand/#casey-keen", button: "Read Issue 08" },
+    { from: "2026-12-09", name: "Mustard", link: "newsstand/#mustard", button: "Read Issue 09" },
+    { from: "2026-12-10", name: "Mia Kiraki", link: "newsstand/#mia-kiraki", button: "Read Issue 10" },
+    { from: "2026-12-11", name: "Anna Levitt", link: "newsstand/#anna-levitt", button: "Read Issue 11" },
+    { from: "2026-12-12", name: "Rebecca Watson", link: "newsstand/#rebecca-watson", button: "Read Issue 12" },
+    { from: "2026-12-13", name: "Andrew Barban", link: "newsstand/#andrew-barban", button: "Read Issue 13" },
+    { from: "2026-12-14", name: "Joel L", link: "newsstand/#joel-l", button: "Read Issue 14" },
+    { from: "2026-12-15", name: "Constantinos Tachtsidis", link: "newsstand/#constantinos-tachtsidis", button: "Read Issue 15" },
+    { from: "2026-12-16", name: "Rebecca Wicker", link: "newsstand/#rebecca-wicker", button: "Read Issue 16" },
+    { from: "2026-12-17", name: "Marlana", link: "newsstand/#marlana", button: "Read Issue 17" },
+    { from: "2026-12-18", name: "Pragya", link: "newsstand/#pragya", button: "Read Issue 18" },
+    { from: "2026-12-19", name: "Dan Korus", link: "newsstand/#dan-korus", button: "Read Issue 19" },
+    { from: "2026-12-20", name: "Machine Poet", link: "newsstand/#machine-poet", button: "Read Issue 20" }
+  ],
 
   /* The words on the building */
   SIGNS: {
