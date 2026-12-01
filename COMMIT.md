@@ -1,20 +1,15 @@
-# THE SPEAK: the Dollar Bill Bar fills in, and Kathi talks when you tap her (Nov 30, late)
+# THE POST: signs to the Jukebox and the Bookstand (Dec 1)
 
-- assets/dollar-bill-bar.js: the ceiling shows every bill until it holds about 20; only then the newest 20, rounded up
-  to full rows. (It used to round down too, so 3 bills on a phone, 2 across, showed 2.) A "write" button elsewhere on
-  the page (Kathi's LEAVE A NOTE) opens the Dollar Bill Bar straight to a blank Heart Dollar.
-- assets/dollar-bill-bar.css: the "You left this" tag sits on its bill and the "Stapled" note floats at the bottom of
-  the screen (both were pushed out of place by the page's crystal glass, which the page reads after this file); the
-  sign's DOLLAR BILL BAR stays on one line on narrow phones; on tiny screens the buttons stack.
-- assets/data.js (NRSPEAK.BAR.buttons): two buttons after Kathi's last line, LEAVE A NOTE | BUY ME AN OLD FASHIONED.
-- speakeasy/index.html: Kathi's bubble no longer starts by itself or loops. As you arrive, a quiet "…" by her face;
-  tapping her (or the "…") plays her lines once, her last line stays with the two buttons under it, and tapping her
-  again starts over. Her buttons never run off the screen (side by side on wide screens; on phones stacked, smaller,
-  as wide as the longer one). On a
-  phone on its side the hall's SCROLL DOWN sits bottom right, off the marquee. data.js and the bar's files fetched
-  fresh (?v=2026-12-01b / -c).
+Commit message: "THE POST: crystal signs to the Jukebox and the Bookstand, NEW in the phone menu"
 
-QA (served like GitHub Pages): the full Dollar Bill Bar pass on nine sizes plus reduced motion; nothing past the
-screen's edges on ten widths from 280px to desktop; three bills all up on a phone; the tag on its bill; the toast at
-the bottom; Kathi quiet until tapped, once through, again on a tap; LEAVE A NOTE opens a blank Heart Dollar; BUY ME AN
-OLD FASHIONED opens the card; no errors.
+- post/cafe.html only (no new pictures, no other files): two crystal signs like THE SPEAK's Dollar Bill Bar sign
+  (.post-sign: drop in when the room appears, bob, a glint now and then; still for visitors who ask for less motion).
+  Each is a door to its place (data-pop="juke" / "books"), the same walk-up as its spot in the room.
+  - Wide screens: "↓ JUKEBOX" just above the jukebox's bow, "↓ BOOKSTAND" just above the Bookstand's crown.
+  - Phones (the room shows only its middle): "← JUKEBOX" pinned to the screen's left edge at the jukebox's height
+    (it stands just out of view), "BOOKSTAND ↓" pinned to the right edge, its arrow over the half-visible bookcase.
+  - They live inside the room's picture layer, so they move with it as you scroll; while you walk up to a place (or
+    any popup is open) they fade away.
+- The phone menu's Jukebox and Bookstand buttons get a small gold NEW (like THE SPEAK's BAR button). To take it off
+  later: delete the two <span class="new">New</span> in the directory.
+- Holiday room only (as the Jukebox and the Bookstand are).
