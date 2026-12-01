@@ -148,6 +148,7 @@
      popup's layout to redraw; the layout works out max, since it knows how much wall is above the screen. */
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   function lookUp(d, world, cue, layout, busy) {
+    cue = cue || document.createElement("p");                      // (Dec 1: the "Scroll up" cue is gone; looking up still works)
     const L = { pan: 0, max: 0, dragging: false }; let raf = 0, moved = false;
     L.go = (v, smooth) => {
       v = clamp(v, 0, L.max); cancelAnimationFrame(raf);
@@ -447,11 +448,6 @@
     const crownY = top + (KY + BS.topper[1] / 100 * KH) * s, credit = $("bt-credit");
     if (credit) {                                            // (only if the page has the credit)
       Object.assign(credit.style, { left: cx + "px", top: crownY - 10 + "px" });
-      // on a short screen (a phone on its side, a short browser window) the crown is near the top, where the "Scroll up"
-      // cue is: there the cue stays hidden in the Bookstand, so the credit keeps its place (scrolling up still looks up)
-      const cue = $("bs-cue"), cw = credit.offsetWidth, ch = credit.offsetHeight, qw = cue.offsetWidth, qBot = cue.offsetTop + cue.offsetHeight;
-      const cL = cx - cw / 2, cR = cx + cw / 2, cT = crownY - 10 - ch;
-      cue.classList.toggle("crowded", cT < qBot + 6 && cR > vw / 2 - qw / 2 - 6 && cL < vw / 2 + qw / 2 + 6);
     }
   }
   new ResizeObserver(() => { if ($("pop-books").open) { layoutBooks(); build(); } }).observe(broom);

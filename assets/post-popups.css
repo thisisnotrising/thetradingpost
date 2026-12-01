@@ -23,17 +23,14 @@ dialog.pop.arriving, dialog.pop.leaving { opacity: 0; }
 /* LOOKING UP (Nov 28): the walls go up two storeys to the glass roof. "Scroll up", at the top of the screen, the room's
    own "Scroll down" turned round: the same small white capitals, a little arrow above them pointing up. It goes once
    you look up (and isn't shown at all when there's hardly anything above). */
-.look-cue { position: absolute; z-index: 5; left: 50%; top: max(16px, env(safe-area-inset-top, 0px)); translate: -50% 0; margin: 0;
   display: grid; justify-items: center; gap: 7px; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.8); pointer-events: none;
   font: 700 11px/1 Arimo, "Helvetica Neue", Arial, sans-serif; letter-spacing: .22em; text-transform: uppercase; transition: opacity .4s;
   padding: 4px 16px 8px; background: radial-gradient(closest-side, rgba(10,8,6,.42), rgba(10,8,6,0)); }   /* (a soft shade, so it reads over garland or brick) */
-.look-cue::before { content: ""; width: 12px; height: 12px; margin-top: 4px; border-left: 2px solid currentColor; border-top: 2px solid currentColor;
   rotate: 45deg; animation: bob-up 1.6s ease-in-out infinite; }
 @keyframes bob-up { 50% { translate: 0 -4px; } }
-.look-cue.gone, .look-cue.none, .look-cue.crowded { opacity: 0; }
-.pop-books:has(.bt-shelf:not([hidden]), .bt-card:not([hidden])) .look-cue { opacity: 0; }
-.pop-juke:has(.jb-picker:not([hidden])) .look-cue { opacity: 0; }   /* (not over the shelf or a book) */
 /* the way out: the same crystal glass as the navigation, with an arrow */
+/* (Dec 1) no "Scroll up" cue in these popups (a hint must lead somewhere); a page saved from before still has one: hidden */
+.look-cue { display: none; }
 .cta { display: inline-block; z-index: 2; padding: 12px 20px; border-radius: 4px; text-decoration: none; cursor: pointer; border: 0;
   font: 700 12px/1 "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif; letter-spacing: .2em; text-transform: uppercase; }
 .cta:hover, .cta:focus-visible { background-color: rgba(255,255,255,.16); outline: none; }
@@ -280,7 +277,7 @@ dialog.pop.pop-books { background: #0d0c0b; }
 .bt-card p { margin: 0; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: rgba(241,236,226,.8); }
 .bt-card .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
 @media (prefers-reduced-motion: reduce) {
-  .look-cue::before, .jb-set i, .jb-tube, .jb-tube b, .jb-record > b::before, .jb-hot.next, .jb-hint, .jb-coin-disc.drop, .jb-lamp, .bs-face i, .wall-lights i, .bt-card-in { animation: none; }
+  .jb-set i, .jb-tube, .jb-tube b, .jb-record > b::before, .jb-hot.next, .jb-hint, .jb-coin-disc.drop, .jb-lamp, .bs-face i, .wall-lights i, .bt-card-in { animation: none; }
   dialog.pop:is(.pop-juke, .pop-books) { transition: none; }
   .jb-tube b { display: none; }
   .bs-book { transition: none; }
