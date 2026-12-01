@@ -740,7 +740,7 @@ window.NRPOST = {
    STAGE.closeUp: true when there's something to walk up to on the stage (the podcast: Dan and Kathi); false in
    THEATER MODE (curtains closed, a film on the screen), when tapping the stage or STAGE opens the card instead.
    STAGE.says: Dan's bubble, in the hall and on the stage close-up. BAR: the Old Fashioned (Buy Me a Coffee), and Kathi's bubble at the bar
-   with its FOLLOW button. Each bubble shows one line at a time, at reading pace. */
+   with the button under it (followPop names a card on the page to open; or, with followPop "", follow is a link). Each bubble shows one line at a time, at reading pace. */
 window.NRSPEAK = {
   STAGE: {
     // THEATER MODE (Nov 21): the lounge's curtains are closed and Natalie Nicholson's film plays on them
@@ -759,13 +759,16 @@ window.NRSPEAK = {
   BAR: {
     oldFashioned: "https://buymeacoffee.com/thisisnotrising",   // Buy Me An Old Fashioned: the glass on the bar, and the bar's OLD FASHIONED button
     says: [                                                      // what Kathi says at the bar: ONE bubble, its words changing at reading pace, line by line
-      "Hey, Human.",
-      "Welcome to The Bar That Must Not Be Named.",
-      "You didn’t see me here.",
-      "I didn’t see you here.",
-      "Don’t explore the doors. They’re shadowbanned."
+      "Hi, Human.",
+      "Welcome to the Dollar Bill Bar.",
+      "Take a Heart Dollar",
+      "And leave a secret message.",
+      "And if you’re having a blast",
+      "Buy me an Old Fashioned",
+      "So I know I did something cool."
     ],
-    follow: "https://www.instagram.com/thisisnotrising/",       // the button under her bubbles (opens in a new tab)
-    followButton: "Follow on Instagram"                          // the button's words
+    followPop: "bar",                                            // the button under her bubbles opens the Old Fashioned card here
+    followButton: "Buy Me An Old Fashioned",                     // the button's words
+    follow: "https://www.instagram.com/thisisnotrising/"         // (used only if followPop is "": a link that opens in a new tab)
   }
 };
