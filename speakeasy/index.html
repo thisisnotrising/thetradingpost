@@ -19,8 +19,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- The web fonts load without holding up the page (media="print" until loaded, then switched on) -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Oswald:wght@400;600&family=Arimo:wght@400;700&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Oswald:wght@400;600&family=Arimo:wght@400;700&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Oswald:wght@400;600&family=Arimo:wght@400;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Oswald:wght@400;600&family=Arimo:wght@400;700&display=swap"></noscript>
+<!-- THE DOLLAR BILL BAR's look (the popup over the bar: assets/dollar-bill-bar.js) -->
+<link rel="stylesheet" href="../assets/dollar-bill-bar.css?v=2026-12-01">
 <!-- START THIS DOWNLOAD AT ONCE: the passage is the first thing you see (the browser picks the size the screen needs) -->
 <link rel="preload" as="image" href="../assets/img/speak/passage-wide-1600.webp" imagesrcset="../assets/img/speak/passage-wide-1600.webp 1600w, ../assets/img/speak/passage-wide-2400.webp 2400w, ../assets/img/speak/passage-wide-3200.webp 3200w, ../assets/img/speak/passage-wide-4096.webp 4096w" imagesizes="calc(max(100vw, 150vh) * 2.4)" media="(min-aspect-ratio: 1/1)" fetchpriority="high">
 <link rel="preload" as="image" href="../assets/img/speak/passage-tall-1600.webp" media="not all and (min-aspect-ratio: 1/1)" imagesrcset="../assets/img/speak/passage-tall-1600.webp 1600w, ../assets/img/speak/passage-tall-2200.webp 2200w, ../assets/img/speak/passage-tall-2731.webp 2731w" imagesizes="calc(max(100vw, 66.7vh) * 2)" fetchpriority="high">
@@ -487,6 +489,12 @@ dialog.pop::backdrop { background: transparent; }
     <!-- the marquee over the bar: the Newsstand's marquee (black case, bulbs, white board), laid over the painted one -->
     <div class="rmq" style="left:29.67%;top:7.45%;width:40.11%;height:18.76%;--sx:4.9%;--sy:17.5%;--b:10cqh" data-cols="18" data-rows="3" aria-hidden="true"><span class="mboard"><span class="tiles" data-marquee></span></span></div>
     <button class="spot" type="button" data-pop="show" data-name="Now Playing" style="left:29.9%;top:7.5%;width:39.9%;height:18.3%" aria-label="The marquee: now playing"></button>
+    <!-- THE DOLLAR BILL BAR: the newest Heart Dollars up among the ceiling's painted bills (assets/dollar-bill-bar.js fills
+         this), and the banknote ceiling itself is a door to it: the left arch, the right arch, the strip over the marquee -->
+    <div class="db-minis" id="db-minis" aria-hidden="true"></div>
+    <button class="spot" type="button" data-pop="dollar" data-name="Dollar Bill Bar" style="left:0;top:0;width:29.5%;height:25%" aria-label="The ceiling papered in banknotes: the Dollar Bill Bar"></button>
+    <button class="spot" type="button" data-pop="dollar" data-name="Dollar Bill Bar" style="left:70.5%;top:0;width:29.5%;height:25%" aria-label="The ceiling papered in banknotes: the Dollar Bill Bar"></button>
+    <button class="spot" type="button" data-pop="dollar" data-name="Dollar Bill Bar" style="left:29.5%;top:0;width:41%;height:7%" aria-label="The ceiling papered in banknotes: the Dollar Bill Bar"></button>
     <!-- Kathi (the invisible button over her) and her chat (the script writes it from NRSPEAK.BAR.says: one bubble, its words changing at reading pace) -->
     <button class="b-kathi" id="b-kathi" type="button" aria-controls="chat" aria-expanded="false" aria-label="Kathi, on a bar stool: hear what she says"></button>
     <button class="spot" type="button" data-pop="bar" data-name="Buy Me An Old Fashioned" style="left:49.6%;top:42.6%;width:2.8%;height:6%" aria-label="The Old Fashioned on the bar: buy me an Old Fashioned"></button>
@@ -550,9 +558,10 @@ dialog.pop::backdrop { background: transparent; }
   <button class="crystal" type="button" data-room="hall"><svg class="arw" style="rotate:270deg" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10.5V1.5M2.2 5.3 6 1.5l3.8 3.8"/></svg>Back to Hall</button>
   <button class="crystal" type="button" data-pop="show"><svg class="arw" style="rotate:90deg" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10.5V1.5M2.2 5.3 6 1.5l3.8 3.8"/></svg>Now Playing</button>
 </nav>
-<!-- THE BAR'S PANEL: back to the hall, or an Old Fashioned -->
-<nav class="panel crystal" id="panel-bar" hidden aria-label="The bar">
+<!-- THE BAR'S PANEL: back to the hall, up to the Dollar Bill Bar, or an Old Fashioned -->
+<nav class="panel three crystal" id="panel-bar" hidden aria-label="The bar">
   <button class="crystal" type="button" data-room="hall"><svg class="arw" style="rotate:270deg" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10.5V1.5M2.2 5.3 6 1.5l3.8 3.8"/></svg>Back to Hall</button>
+  <button class="crystal db-open" type="button" data-pop="dollar"><svg class="arw" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10.5V1.5M2.2 5.3 6 1.5l3.8 3.8"/></svg>Dollar Bill Bar</button>
   <button class="crystal" type="button" data-pop="bar"><svg class="arw" style="rotate:90deg" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10.5V1.5M2.2 5.3 6 1.5l3.8 3.8"/></svg>Old Fashioned</button>
 </nav>
 <nav class="panel crystal" id="panel-cellar" hidden aria-label="The cellar">
@@ -623,6 +632,70 @@ dialog.pop::backdrop { background: transparent; }
     <button class="close" type="button" aria-label="Close">×</button>
     <div class="mcard"><span class="mboard"><span class="tiles" id="soon-tiles"></span></span></div>
   </div>
+</dialog>
+<!-- THE DOLLAR BILL BAR (Dec 2026): a 1 HEART note, a secret note, a name on THE HUMAN line, stapled to the ceiling for every
+     visitor; and the ledger of every one. Its bones are here; assets/dollar-bill-bar.js fills them and talks to the Sheet. -->
+<dialog class="db" id="pop-dollar" aria-labelledby="db-title">
+  <div class="db-back" aria-hidden="true"><img id="db-back-img" alt=""></div>
+  <div class="db-scrim top" aria-hidden="true"></div><div class="db-scrim bottom" aria-hidden="true"></div>
+  <button class="back crystal label" type="button" id="db-close">&#x2190;&#xFE0E; Back to the bar</button>
+  <div class="db-inner">
+    <header class="db-head crystal">
+      <h2 id="db-title">Dollar Bill Bar</h2>
+      <p>Leave a Heart Dollar and a secret note for other visitors.</p>
+    </header>
+    <p class="db-status" id="db-status" role="status"></p>
+    <ul class="db-wall" id="db-wall" aria-label="Heart Dollars stapled to the ceiling, newest first"></ul>
+  </div>
+  <nav class="panel crystal" aria-label="The Dollar Bill Bar">
+    <button class="crystal" type="button" id="db-take"><svg class="arw" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10.5V1.5M2.2 5.3 6 1.5l3.8 3.8"/></svg>Take a Heart Dollar</button>
+    <button class="crystal" type="button" id="db-ledger-open"><svg class="arw" style="rotate:90deg" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10.5V1.5M2.2 5.3 6 1.5l3.8 3.8"/></svg>The Ledger</button>
+  </nav>
+
+  <!-- a Heart Dollar up close -->
+  <div class="db-ov" id="db-view" hidden role="dialog" aria-modal="true" aria-label="A Heart Dollar, up close">
+    <div class="db-view">
+      <button class="db-x" type="button" data-shut="db-view" aria-label="Close">&#xD7;</button>
+      <img id="db-view-img" alt="">
+      <p class="db-cap crystal" id="db-view-meta"></p>
+      <span class="go-panel crystal"><button class="go crystal" type="button" id="db-keep">Keep this bill<span class="arr" aria-hidden="true">&#x2192;&#xFE0E;</span></button></span>
+      <p class="db-hint" id="db-keep-hint" role="status"></p>
+    </div>
+  </div>
+
+  <!-- the writing card -->
+  <div class="db-ov" id="db-write" hidden role="dialog" aria-modal="true" aria-labelledby="db-w-title">
+    <form class="db-card" id="db-form" autocomplete="off" novalidate>
+      <div class="db-pi black"><h2 id="db-w-title">Take a Heart Dollar</h2><p class="lede">Write a secret note for other visitors. Sign it, or stay incognito.</p></div>
+      <div class="db-wrap" id="db-wrap"><canvas class="db-canvas" id="db-canvas" role="img" aria-label="Your Heart Dollar, as it will look on the ceiling"></canvas></div>
+      <div class="db-pi white"><label for="db-note"><span>Your note</span><span id="db-count">0 of 80</span></label>
+        <textarea id="db-note" name="note" rows="2" maxlength="80" placeholder="Write anything. Everyone will see it." enterkeyhint="next"></textarea></div>
+      <div class="db-pi black"><label for="db-name"><span>Your name</span><span>on THE HUMAN line</span></label>
+        <input id="db-name" name="name" maxlength="24" placeholder="Incognito Human" autocomplete="off" enterkeyhint="done"></div>
+      <div class="db-trap" aria-hidden="true"><label for="db-site">Leave this empty</label><input id="db-site" name="website" tabindex="-1" autocomplete="off"></div>
+      <p class="db-msg" id="db-msg" role="status"></p>
+      <div class="db-actions crystal">
+        <button class="crystal" type="button" data-shut="db-write">&#x2190;&#xFE0E; Back to the bills</button>
+        <button class="crystal" type="submit" id="db-staple">Staple it &#x2192;&#xFE0E;</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- the ledger -->
+  <div class="db-ov" id="db-ledger" hidden role="dialog" aria-modal="true" aria-labelledby="db-l-title">
+    <div class="db-book">
+      <button class="db-x" type="button" data-shut="db-ledger" aria-label="Close">&#xD7;</button>
+      <h2 id="db-l-title">The Ledger</h2>
+      <p class="sub">Every Heart Dollar ever stapled at the bar, newest first.</p>
+      <table class="db-table">
+        <thead><tr><th scope="col">No.</th><th scope="col">Date</th><th scope="col">Note</th><th scope="col">Signed</th></tr></thead>
+        <tbody id="db-rows"></tbody>
+      </table>
+      <div class="db-nav"><button type="button" id="db-prev">&#x2190;&#xFE0E; Later</button><span id="db-page"></span><button type="button" id="db-next">Earlier &#x2192;&#xFE0E;</button></div>
+    </div>
+  </div>
+
+  <div class="db-toast crystal" id="db-toast" role="status" hidden></div>
 </dialog>
 
 <!-- What is on the stage: NRSPEAK in assets/data.js (PART 4) -->
@@ -881,6 +954,8 @@ document.querySelectorAll("canvas.dust").forEach(canvas => {
 go(location.hash.slice(1) in ROOMS ? location.hash.slice(1) : "passage", true);
 })();
 </script>
+<!-- THE DOLLAR BILL BAR: everything it does (after the page's own script, which opens it like every other popup) -->
+<script src="../assets/dollar-bill-bar.js?v=2026-12-01"></script>
 </body>
 </html>
 
