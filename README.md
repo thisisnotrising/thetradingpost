@@ -19,6 +19,7 @@ speakeasy/index.html    THE SPEAK (behind door 9¾), as a STAGE SET like THE POS
 assets/dollar-bill-bar.js / .css   THE DOLLAR BILL BAR, at THE SPEAK's bar (Dec 2026): visitors write a secret note on a 1 HEART
                         note, sign THE HUMAN line (or stay Incognito Human) and staple it to the bar's ceiling for every visitor; THE LEDGER
                         keeps every one. The bills live in Kathi's "Dollar Bill Bar" Google Sheet (tick Hide to take one down).
+                        In the hall, a crystal sign (.db-pin in speakeasy/index.html) points up to it.
                         The popup's bones are #pop-dollar in speakeasy/index.html; the blank note is assets/img/speak/heart-note-*.webp;
                         the note's recipe and the Sheet's script are in tools/dollar-bill-bar/ (its README explains all of it).
 assets/img/speak/       THE SPEAK's four rooms, each in three or four widths (the browser downloads only the size the screen needs).
@@ -29,6 +30,7 @@ assets/img/speak/       THE SPEAK's four rooms, each in three or four widths (th
                         tools/speak-faces/hall_bar.py (the recipe, explained at its top; faces.py holds the faces), then the
                         opening-day finish: faces_nov8.py (the faces, from one podcast frame), shadow_banned.py (the red door's
                         SHADOW / BANNED plaque), hair_texture.py (Dan's hair), speak_grade.py (every room's warmth held to 5-10).
+                        Since Dec 1 Kathi's face and beanie at the bar are her Nebula Cafe face and beanie (bar_face_nebula.py).
                         THE CELLAR (cellar-*.webp), the library since Nov 22: tools/speak-faces/cellar_room.py (the set
                         designer's render sharpened 4x with esrgan_np.py, the coherence filter every room has, warmth about 8,
                         the TV's words set again in Oswald by cellar_tv.py, and the coffee table's

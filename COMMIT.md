@@ -1,31 +1,23 @@
-# THE SPEAK: the Dollar Bill Bar (Dec 1)
+# THE SPEAK: the hall points to the Dollar Bill Bar, and Kathi at the bar looks like Nebula Cafe Kathi (Dec 1)
 
-Commit message: "THE SPEAK: the Dollar Bill Bar (leave a Heart Dollar and a secret note)"
-Upload (Add file -> Upload files, all at once, commit directly to main): the folders assets, speakeasy and tools, plus
-README.md and COMMIT.md.
+Commit message: "THE SPEAK: a crystal sign for the Dollar Bill Bar, Kathi's new lines, her Nebula face and beanie"
 
-- speakeasy/index.html: the bar room's banknote ceiling is a door now (three spots: the left arch, the right arch, the
-  strip over the marquee, all "Dollar Bill Bar"); the bar's panel is Back to Hall | Dollar Bill Bar | Old Fashioned (on a
-  narrow phone, DOLLAR BILL BAR goes across the top); #db-minis, where the newest 8 bills sit up among the ceiling's
-  painted ones; the popup's bones (#pop-dollar: the sign, the ceiling, the writing card, the close-up, the ledger);
-  Caveat joins the web fonts; the two new files are loaded (?v=2026-12-01). Nothing else in THE SPEAK changed.
-- assets/dollar-bill-bar.js (new): everything it does. The sign reads DOLLAR BILL BAR / Leave a Heart Dollar and a secret
-  note for other visitors. Take a Heart Dollar: a note (80 letters, "Write anything. Everyone will see it.") and a name for
-  THE HUMAN line (24 letters; blank = INCOGNITO HUMAN, stamped). Staple it: the Sheet hands back the serial number, the
-  bar's date stamp lands, and it goes up on the ceiling for everyone. The ceiling is straight rows, edge to edge, about the
-  newest 20 rounded to full rows; the ledger lists every one, newest first, in the ceiling's order. Keep this bill saves
-  the picture. Your own say "Yours, still here" when you come back. No links or @handles.
-- assets/dollar-bill-bar.css (new): its look (every class starts with db-).
-- assets/img/speak/heart-note-1600.webp and heart-note-400.webp (new): the blank 1 HEART note (engraved anatomical heart),
-  each downloaded only when needed (the small one for the bills up in the room).
-- tools/dollar-bill-bar/ (new): note.py and heart3d.py (the note's recipe), dollar-bill-bar.gs (the script behind Kathi's
-  "Dollar Bill Bar" Google Sheet: 40 new bills an hour at most, no repeats of the last 30, tick Hide to take one down),
-  and a README explaining all of it.
-- README.md: what the Dollar Bill Bar is and where it lives.
+- speakeasy/index.html: a crystal sign in the hall, part of the navigation: a crystal label like the panel's buttons
+  ("↑ DOLLAR BILL BAR") in the window over the balcony bar. It drops in the moment the hall appears, bobs gently like
+  a pin on a map, and a glint runs across it now and then. Tapping it walks you up to the bar. Its size follows the
+  hall's picture (10 to 14px letters). Still for visitors who ask for less motion. The hall panel's BAR has a small
+  gold NEW. data.js is fetched fresh (?v=2026-12-01-dollar-bill-bar). (A neon sign was tried first and dropped: it
+  took too long to light; so was a crystal gem under the sign.)
+- assets/data.js (PART 4, NRSPEAK.BAR): Kathi's bubble at the bar now says, line by line: Hi, Human. / Welcome to the
+  Dollar Bill Bar. / Take a Heart Dollar / And leave a secret message. / And if you're having a blast / Buy me an Old
+  Fashioned / So I know I did something cool. The button under it is now BUY ME AN OLD FASHIONED and opens the Old
+  Fashioned card right there (followPop: "bar"; speakeasy/index.html learned followPop), instead of Follow on Instagram.
+- assets/img/speak/bar-1800/2700/3600.webp: Kathi at the bar now has her face and beanie from the Nebula Cafe picture
+  (assets/img/post/room2/cafe-2400.webp, the same painted style): the face (eyes, nose, smile, cheeks) and the beanie
+  (green rib knit, the round red patch front and centre) laid on with one move-turn-resize (no stretching), given the
+  bar's warm light, blended softly; the old knit at the beanie's edge dyed the same green. Headphones, hair, hand,
+  tattoos and everything else as they were. Recipe: tools/speak-faces/bar_face_nebula.py; README points to it.
 
-QA (GitHub's files as of a47a3a9, served like GitHub Pages, the Sheet answered by a stand-in that follows the script's
-rules): desktop, laptop, ultra-wide, iPad both ways, iPhone, iPhone SE, iPhone on its side, Android, reduced motion.
-Empty ceiling on launch, first bill (serial from the Sheet, landing, toast, download), a second visitor sees it (not
-"yours"), Hide takes it down, a repeat and a link are refused, Google unreachable and a full hour each say so, the
-ceiling's rows always full, nothing off screen, no errors; the hall, the marquee, Kathi's chat and the Old Fashioned work
-as before.
+QA (served like GitHub Pages, nine screen sizes plus reduced motion): the sign shows within a second, sits on screen
+and clear of the marquee on every size, a tap takes you to the bar; Kathi's lines in order and her button opening the Old Fashioned card; her new face and beanie at
+the bar; no errors.
