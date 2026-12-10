@@ -79,37 +79,44 @@
      The picture is the set. Everything that does something sits on its own spot in the picture, see-through,
      so clicking the picture's marquee opens the marquee, its doors open, and so on. Only three things are set
      on top of it live: the marquee's words (SIGNS in data.js), the real covers in the Newsstand window, and the
-     falling snow (assets/snowfall.js). All numbers are the picture's own pixels (it is 1295 x 1215).
+     falling snow (assets/snowfall.js). All numbers are the picture's own pixels (it is 1312 x 1199).
      A season without a stage here is painted as before, from the DESK and PHONE plans. */
   const STAGES = {
     winter: {
-      stage: "winter", ref: 1295, h: 1215, ground: 1125,      // ground: where the pavement starts (where far snowflakes land)
-      sign: { x: 858, y: 108, w: 132, h: 122 },               // the NOT RISING hanging sign
-      marquee: { x: 290, y: 352, w: 720, h: 168 },            // the marquee, frame and bulbs included (the words go on its board)
-      fascia: { x: 60, y: 545, w: 1120, h: 140 },             // THE POST (in the picture)
-      neon: { x: 88, y: 700, w: 140, h: 104 }, num: { x: 1072, y: 700, w: 120, h: 104 },   // SPEAKEASY 9 3/4 and 10 (in the picture)
-      front: { glass: [{ x: 318, y: 712, w: 312, h: 288 }, { x: 668, y: 712, w: 316, h: 288 }] },   // the poster window, the Newsstand window
-      doors: [{ side: "l", leaf: { x: 91, y: 815, w: 129, h: 291 } }, { side: "r", leaf: { x: 1076, y: 825, w: 104, h: 293 } }],   // red door, black door
-      floorSign: { x: 218, y: 992, w: 90, h: 138 },           // the RAMH Library A-frame
-      poster: { x: 376, y: 736, w: 199, h: 250 },             // the Best Storyteller poster
+      // (Dec 8) Kathi's new picture with door 9: white door 9 under the NR canopy (Nebula 9), the red Speakeasy door,
+      // the poster window, the Newsstand window and black door 10 (made ready by tools/make-stage.py)
+      stage: "winter", ref: 1312, h: 1199, ground: 1078,      // ground: where the pavement starts (where far snowflakes land)
+      v: "20261208-door9",                                    // the picture's version: change it whenever the picture file changes
+      sign: { x: 872, y: 72, w: 130, h: 118 },                // the NOT RISING hanging sign
+      marquee: { x: 333, y: 262, w: 682, h: 150 }, pad: [54, 55, 18, 55],   // the marquee, frame and bulbs included; pad: frame to board (top, right, bottom, left)
+      fascia: { x: 75, y: 420, w: 1140, h: 95 },              // THE POST (in the picture)
+      neon: { x: 328, y: 672, w: 124, h: 76 }, num: { x: 1098, y: 700, w: 110, h: 48 },   // SPEAKEASY 9 3/4 and 10 (in the picture)
+      front: { glass: [{ x: 528, y: 670, w: 200, h: 266 }, { x: 772, y: 668, w: 244, h: 268 }] },   // the poster window, the Newsstand window
+      doors: [{ side: "l", leaf: { x: 330, y: 763, w: 112, h: 291 } }, { side: "r", leaf: { x: 1090, y: 756, w: 124, h: 304 } }],   // red door, black door 10
+      door9: { leaf: { x: 121, y: 756, w: 130, h: 318 } },    // white door 9 under the NR canopy: Nebula 9
+      nebula: { x: 186, y: 641 },                             // the floating NEBULA 9 sign: centred on door 9, hung on the canopy's bottom edge
+      floorSign: { x: 436, y: 944, w: 88, h: 150 },           // the RAMH Library A-frame
+      poster: { x: 534, y: 686, w: 186 },                     // the Best Storyteller poster
       // the real covers, inside the Newsstand window (measured from the window's top left): all 20 of Vol. 1, 5 across and 4 high
-      news: { x0: 24, x1: 292, y0: 64, cols: 5, coverW: 31, rowH: 53, tag: 3.6, tagGap: 3.5, ring: 0 },
+      news: { x0: 12, x1: 232, y0: 56, cols: 5, coverW: 30, rowH: 51, tag: 3.5, tagGap: 3.2, ring: 0 },
       // PHONES (screens under 640 wide) get their own picture, made for a phone held upright: Kathi's tall winter
-      // picture (winter-phone-stage.webp, made ready by tools/make-phone-stage.py), zoomed in so the shop fills the phone
-      // edge to edge, like the fall street. Its numbers are the cropped picture's own pixels (810 x 1512).
-      // Like the wide picture, it starts at the snowy ivy: the night sky and branches above it (the top 160) are cut off.
+      // picture with door 9 (winter-phone-stage.webp, made ready by tools/make-phone-stage.py). The shop already runs
+      // edge to edge (door 9's canopy at the left, door 10 and the lamp post at the right) and it starts at the snowy ivy,
+      // so the whole picture is used. Its numbers are the picture's own pixels (941 x 1672).
       phone: {
-        stage: "winter", ref: 810, h: 1512, ground: 1162,      // (cropped from x 40 to 850 and from y 160 down, of her 941 x 1672 picture)
-        v: "20261122f",                                         // the picture's version: change it whenever the picture file changes, so phones fetch the new one
-        sign: { x: 572, y: 172, w: 152, h: 116 },
-        marquee: { x: 140, y: 396, w: 585, h: 156 }, pad: [36, 43, 40, 44],   // pad: frame to board (top, right, bottom, left)
-        fascia: { x: 0, y: 575, w: 810, h: 128 },
-        neon: { x: 5, y: 745, w: 122, h: 95 }, num: { x: 718, y: 790, w: 90, h: 52 },
-        front: { glass: [{ x: 192, y: 755, w: 222, h: 280 }, { x: 426, y: 755, w: 238, h: 280 }] },
-        doors: [{ side: "l", leaf: { x: 14, y: 852, w: 106, h: 288 } }, { side: "r", leaf: { x: 724, y: 846, w: 80, h: 283 } }],
-        floorSign: { x: 104, y: 1038, w: 90, h: 146 },
-        poster: { x: 217, y: 786, w: 170 },
-        news: { x0: 16, x1: 224, y0: 66, cols: 5, coverW: 30, rowH: 49, tag: 3.8, tagGap: 3, ring: 0 }
+        stage: "winter", ref: 941, h: 1672, ground: 1395,
+        v: "20261208-door9",                                    // the picture's version: change it whenever the picture file changes, so phones fetch the new one
+        sign: { x: 684, y: 326, w: 124, h: 118 },
+        marquee: { x: 190, y: 553, w: 616, h: 162 }, pad: [58, 46, 28, 46],   // pad: frame to board (top, right, bottom, left)
+        fascia: { x: 48, y: 734, w: 807, h: 113 },
+        neon: { x: 214, y: 968, w: 106, h: 68 }, num: { x: 790, y: 978, w: 96, h: 50 },
+        front: { glass: [{ x: 345, y: 950, w: 190, h: 300 }, { x: 545, y: 950, w: 207, h: 300 }] },
+        doors: [{ side: "l", leaf: { x: 221, y: 1046, w: 92, h: 316 } }, { side: "r", leaf: { x: 787, y: 1036, w: 100, h: 326 } }],
+        door9: { leaf: { x: 51, y: 1040, w: 116, h: 324 } },
+        nebula: { x: 106, y: 952 },                             // the NEBULA 9 sign, on the canopy's bottom edge (kept inside the screen by layout())
+        floorSign: { x: 419, y: 1260, w: 102, h: 174 },         // the RAMH A-frame, brought over from the wide picture (Dec 8)
+        poster: { x: 352, y: 991, w: 177 },
+        news: { x0: 12, x1: 202, y0: 70, cols: 5, coverW: 27, rowH: 52, tag: 3.4, tagGap: 3, ring: 0 }
       }
     }
   };
@@ -391,6 +398,15 @@
           button: "Visit the library", href: LINKS.ramh, from: fs }));
     }
     $("nrsf-marquee").setAttribute("aria-label", [SIGNS.marquee, SIGNS.marqueeSub].filter(Boolean).join(", "));
+
+    // (Dec 8) The floating NEBULA 9 sign by door 9: crystal, like the NOW SOARING sign. Its words are SIGNS.nebula9 in data.js.
+    // Tapping it opens door 9, the same way in as tapping the door itself.
+    {
+      const go = $("nrsf-nebula-go");
+      go.querySelector(".w").textContent = SIGNS.nebula9 || "Nebula 9";
+      go.setAttribute("aria-label", `${SIGNS.nebula9 || "Nebula 9"}: enter through door 9`);
+      go.addEventListener("click", e => { e.preventDefault(); $("nrsf-door-9").click(); });
+    }
 
     // The letter board: clicking it shows the board up close (the same letters and bulbs, blown up) with a button
     // under it (SIGNS.marqueeButton) that opens LINKS.marquee, today Dan Korus's Issue 19 on the Newsstand. LINKS.marquee "" = just a sign.
@@ -1850,6 +1866,13 @@
       const [dl, dr] = G.doors;
       place($("nrsf-door-l"), dl.leaf);
       place($("nrsf-door-r"), dr.leaf);
+      // (Dec 8) door 9, Nebula 9: only on a street picture that has it; its floating sign hangs on the canopy above it
+      $("nrsf-door-9").hidden = $("nrsf-nebula-go").hidden = !G.door9;
+      if (G.door9) {
+        place($("nrsf-door-9"), G.door9.leaf);
+        const go = $("nrsf-nebula-go"), s = go.style;
+        s.left = Math.max(G.nebula.x * u, go.offsetWidth / 2 + 6) + "px"; s.top = G.nebula.y * u + "px";   // never past the screen's left edge
+      }
 
       const painted = paintScene();          // the building, ivy, doors and shop interiors (baked pictures, or painted live)
       buildPosters(G.front.glass[0]);
@@ -1904,8 +1927,8 @@
         const k = pic.naturalWidth / G.ref, paint = $("nrsf-paint");          // k = picture pixels per street unit
         sizeCanvas(paint, W, H, dpr).drawImage(pic, 0, 0, paint.width, paint.height);
         sizeCanvas($("nrsf-ivy"), 1, 1, 1);
-        G.doors.forEach(({ leaf: L }, i) => {
-          const c = $(i ? "nrsf-door-r" : "nrsf-door-l").querySelector("canvas");
+        G.doors.concat(G.door9 ? [G.door9] : []).forEach(({ leaf: L }, i) => {
+          const c = $(["nrsf-door-l", "nrsf-door-r", "nrsf-door-9"][i]).querySelector("canvas");
           sizeCanvas(c, L.w * u, L.h * u, dpr).drawImage(pic, L.x * k, L.y * k, L.w * k, L.h * k, 0, 0, c.width, c.height);
         });
       });
@@ -2005,7 +2028,7 @@
     const toastEl = $("nrsf-toast");
     let toastTimer;
     const toast = msg => { toastEl.textContent = msg; toastEl.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => (toastEl.hidden = true), 3200); };
-    const NAMES = { tradingPost: "the Trading Post", speakeasy: "the Speakeasy", newsstand: "the Newsstand" };
+    const NAMES = { tradingPost: "the Trading Post", speakeasy: "the Speakeasy", newsstand: "the Newsstand", nebula9: "Nebula 9" };
     function wireLinks() {
       root.querySelectorAll("[data-link]").forEach(a => {
         if (a.dataset.wired) return;

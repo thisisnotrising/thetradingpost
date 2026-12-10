@@ -696,6 +696,7 @@ window.NRSF = {
   LINKS: {
     tradingPost: "post/cafe", // right door, unit 10: opens into THE POST (the room inside); its directory leads on to the Newsstand
     speakeasy: "speakeasy/",        // left door, 9¾: THE SPEAK
+    nebula9: "https://nebularising.media/",   // (Dec 9) white door 9 under the NR canopy, and its floating NEBULA 9 sign: Nebula 9, at the domain's own front page
     newsstand: "newsstand/",        // the magazine window
     ramh: "https://robotsatemyhomework.com/ramh-library",  // the A-frame floor sign (opens in a new tab)
     marquee: "https://thisisnotrising.org/2026/11/22/machine-poet/",   // the button under the letter board up close: Issue 20 (Machine Poet) story on thisisnotrising.org ("" = no popup)
@@ -739,6 +740,7 @@ window.NRSF = {
     address: "777 Daydream St.",
     hanging: "NOT RISING",          // the cut-metal swinging sign (split over two lines: NOT / RISING)
     floorSign: ["Inspired by", "RAMH", "Library"],   // the A-frame poster's three lines: small, big, medium (the RAMH logo sits under them)
+    nebula9: "Nebula 9",            // (Dec 8) the floating crystal sign hung on door 9's canopy
     leftDoor: "9¾",
     rightDoor: "10"
   },

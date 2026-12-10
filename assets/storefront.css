@@ -123,12 +123,13 @@
   transition: box-shadow .7s ease; }
 .nrsf .nrsf-leaf { position: absolute; inset: 0; display: block; transform-origin: 0 50%; transition: transform .8s cubic-bezier(.5, .1, .25, 1);
   box-shadow: inset 0 calc(var(--u) * 8) calc(var(--u) * 10) calc(var(--u) * -6) rgba(0,0,0,.55); }
-.nrsf .nrsf-door-r .nrsf-leaf { transform-origin: 100% 50%; }
+.nrsf .nrsf-door-r .nrsf-leaf, .nrsf .nrsf-door-9 .nrsf-leaf { transform-origin: 100% 50%; }   /* door 10 and door 9 hang on their right (knob on the left) */
 .nrsf .nrsf-leaf canvas { display: block; width: 100%; height: 100%; }
 .nrsf .nrsf-door-l:hover .nrsf-leaf, .nrsf .nrsf-door-l:focus-visible .nrsf-leaf { transform: rotateY(-8deg); }
-.nrsf .nrsf-door-r:hover .nrsf-leaf, .nrsf .nrsf-door-r:focus-visible .nrsf-leaf { transform: rotateY(8deg); }
+.nrsf .nrsf-door-r:hover .nrsf-leaf, .nrsf .nrsf-door-r:focus-visible .nrsf-leaf,
+.nrsf .nrsf-door-9:hover .nrsf-leaf, .nrsf .nrsf-door-9:focus-visible .nrsf-leaf { transform: rotateY(8deg); }
 .nrsf .nrsf-door-l.open .nrsf-leaf { transform: rotateY(-80deg); }
-.nrsf .nrsf-door-r.open .nrsf-leaf { transform: rotateY(80deg); }
+.nrsf .nrsf-door-r.open .nrsf-leaf, .nrsf .nrsf-door-9.open .nrsf-leaf { transform: rotateY(80deg); }
 
 /* The glowing OPEN sign hanging in the glass of the black door: warm-white tubes on a clear backing */
 .nrsf .nrsf-opensign { position: absolute; z-index: 2; pointer-events: none; }
@@ -322,8 +323,8 @@
 @media (max-width: 639px) { .nrsf .nrsf-teleport { background-image: url("img/storefront/fall-phone-bw.webp"); } }
 /* winter's own black-and-white street (index.html says data-season="winter" while winter is showing, so this one
    is the picture the browser fetches first) */
-.nrsf[data-season="winter"] .nrsf-teleport { background-image: url("img/storefront/winter-desk-bw.webp"); }
-@media (max-width: 639px) { .nrsf[data-season="winter"] .nrsf-teleport { background-image: url("img/storefront/winter-phone-bw.webp?v=20261122f"); } }
+.nrsf[data-season="winter"] .nrsf-teleport { background-image: url("img/storefront/winter-desk-bw.webp?v=20261208-door9"); }
+@media (max-width: 639px) { .nrsf[data-season="winter"] .nrsf-teleport { background-image: url("img/storefront/winter-phone-bw.webp?v=20261208-door9"); } }
 .nrsf .nrsf-teleport.gone { opacity: 0; }
 .nrsf .nrsf-tp-sign { position: absolute; left: 50%; top: 17.5%; translate: -50% -50%; margin: 0; white-space: nowrap;   /* hung over the upstairs window (17.5% down the street on both plans) */
   display: flex; align-items: baseline;
@@ -380,6 +381,9 @@
 .nrsf--stage .nrsf-scene .nrsf-marquee { background: none; border: 0; padding: calc(var(--u) * 43) calc(var(--u) * 45) calc(var(--u) * 48); }
 .nrsf--stage .nrsf-scene .nrsf-board { background: none; border: 0; box-shadow: none; }
 .nrsf--stage .nrsf-scene .nrsf-tiles:has(.sub) { font-size: min(7.4cqw, 51cqh); gap: .16em; }
+/* (Dec 8) the street with door 9 has a shorter, wider board: two lines a touch smaller so both sit well inside it */
+.nrsf--stage:not(.nrsf--phone) .nrsf-scene .nrsf-tiles:has(.sub) { font-size: min(6.6cqw, 45cqh); }
+.nrsf--stage.nrsf--phone .nrsf-scene .nrsf-tiles:has(.sub) { font-size: min(7cqw, 50cqh); }   /* phones: the board's snowy lip covers its bottom edge */
 .nrsf--stage .nrsf-scene .nrsf-marquee[role=button]:hover { filter: brightness(1.06); }
 /* Phones: their own tall picture (STAGES.winter.phone). Like the wide picture on bigger screens, it starts right at
    the top of the screen with the snowy ivy (no sky); if the screen is taller than the picture, the snowy night fills
@@ -419,3 +423,14 @@
 .nrsf--phone .nrsf-crystal.nrsf-soaring-go { font-size: 9.5px; padding: .85em 1.05em; gap: .7em; }
 .nrsf.leaving .nrsf-soaring-go { opacity: 0; transition: opacity .3s; }
 @media (prefers-reduced-motion: reduce) { .nrsf .nrsf-crystal.nrsf-soaring-go, .nrsf .nrsf-soaring-go .glint { animation: none; } }
+
+/* (Dec 8) NEBULA 9: the floating crystal sign hung on the bottom edge of door 9's NR canopy (left/top set by layout() in
+   storefront.js). It shares the NOW SOARING sign's look (.nrsf-soaring-go): it drops in, bobs gently, and a glint runs across it.
+   Its arrow points down at door 9; tapping the sign opens the door. A little after the NOW SOARING sign, so they don't bob in step. */
+.nrsf .nrsf-crystal.nrsf-nebula-go { animation-delay: 1.1s, 1.9s; }
+.nrsf .nrsf-nebula-go .glint { animation-delay: 3.4s; }
+@media (hover: hover) { .nrsf .nrsf-nebula-go:hover .arr { transform: translateY(3px); } }
+/* Phones: the NEBULA 9 sign fits under the canopy (door 9 is at the screen's edge, and the SPEAKEASY sign is right beside it),
+   and the NOW SOARING sign hangs a little lower, so it sits in the gap between the board and THE POST without covering the second line */
+.nrsf--phone .nrsf-crystal.nrsf-nebula-go { font-size: 8.5px; letter-spacing: .12em; padding: .7em .8em; gap: .5em; }
+.nrsf--phone .nrsf-crystal.nrsf-soaring-go:not(.nrsf-nebula-go) { transform: translate(-50%, -26%); }
