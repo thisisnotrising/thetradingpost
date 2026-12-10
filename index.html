@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>THE TRADING POST | Featuring human-curated works by humans on Substack</title>
-<meta name="description" content="777 Daydream St. — the NOT RISING Trading Post, Newsstand and Speakeasy.">
+<meta name="description" content="777 Daydream St. — the NOT RISING Trading Post, Newsstand, Speakeasy and Nebula 9.">
 <!-- Link preview: what apps (iMessage, Substack, Facebook, X) show when this page's link is shared.
      The picture is assets/img/share-card.jpg (1200x630). Addresses must be full https:// links. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NOT RISING">
 <meta property="og:title" content="THE TRADING POST | Featuring human-curated works by humans on Substack">
-<meta property="og:description" content="777 Daydream St. — the NOT RISING Trading Post, Newsstand and Speakeasy.">
+<meta property="og:description" content="777 Daydream St. — the NOT RISING Trading Post, Newsstand, Speakeasy and Nebula 9.">
 <meta property="og:url" content="https://nebularising.media/thetradingpost/">
 <meta property="og:image" content="https://nebularising.media/thetradingpost/assets/img/share-card.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Post at 777 Daydream St. in winter: a snowy black-and-gold shopfront with pine garlands and red bows, a lit Newsstand window, a red door marked 9¾ and a black door marked 10.">
+<meta property="og:image:alt" content="The Post at 777 Daydream St. in winter: a snowy black-and-gold shopfront with pine garlands and red bows, a white door marked 9 under an NR canopy, a red door marked 9¾, a lit Newsstand window and a black door marked 10.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Oswald:wght@600;700&family=Arimo:ital,wght@0,400..700;1,400..700&family=Cinzel:wght@400;700&family=Sacramento&family=Sancreek&display=swap">
@@ -28,7 +28,7 @@ body { margin: 0; font: 14px -apple-system, BlinkMacSystemFont, sans-serif; }
 img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
-<link rel="stylesheet" href="assets/storefront.css?v=20261201-soaring">
+<link rel="stylesheet" href="assets/storefront.css?v=20261208-door9">
 <script src="assets/season.js"></script><!-- the weather dial: the one word that picks the season -->
 </head>
 <body>
@@ -80,6 +80,13 @@ document.getElementById("nrsf").dataset.season = String(window.NR_SEASON || "fal
     </a>
 
     <!-- The doors -->
+    <!-- (Dec 8) White door 9 under the NR canopy: Nebula 9 (only on a street picture that has it; see STAGES in storefront.js) -->
+    <a class="nrsf-door nrsf-door-9" id="nrsf-door-9" data-link="nebula9" href="#" aria-label="Enter Nebula 9, door 9" hidden>
+      <span class="nrsf-inside" aria-hidden="true"></span>
+      <span class="nrsf-leaf"><canvas aria-hidden="true"></canvas></span>
+    </a>
+    <!-- Its floating crystal sign, hung on the canopy: tapping it opens door 9 (words: SIGNS.nebula9 in data.js) -->
+    <a class="nrsf-crystal nrsf-soaring-go nrsf-nebula-go" id="nrsf-nebula-go" href="#" hidden><span class="w">Nebula 9</span><span class="arr" aria-hidden="true">&#x2193;&#xFE0E;</span><span class="glint" aria-hidden="true"></span></a>
     <a class="nrsf-door nrsf-door-l" id="nrsf-door-l" data-link="speakeasy" href="#" aria-label="Enter the Speakeasy, door 9¾">
       <span class="nrsf-inside" aria-hidden="true"></span>
       <span class="nrsf-leaf"><canvas aria-hidden="true"></canvas></span>
@@ -108,8 +115,8 @@ document.getElementById("nrsf").dataset.season = String(window.NR_SEASON || "fal
      uses it (for the wood grain), and a stylesheet reads short addresses
      from its own folder, not from this page. -->
 <script>window.NRSF_BASE = new URL("assets/img/", location.href).href; window.NRNS_BASE = "assets/img/";</script>
-<script src="assets/data.js?v=20261201-soaring"></script>
+<script src="assets/data.js?v=20261208-door9"></script>
 <script src="assets/snowfall.js?v=20261122d"></script><!-- the falling snow (winter) -->
-<script src="assets/storefront.js?v=20261201-soaring"></script>
+<script src="assets/storefront.js?v=20261208-door9"></script>
 </body>
 </html>
