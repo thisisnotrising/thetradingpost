@@ -2,23 +2,25 @@
 MAKE THE WINTER STAGE PICTURE          python3 tools/make-stage.py
 (needs Python 3 with Pillow, numpy and OpenCV: pip install pillow numpy opencv-python-headless)
 
-Kathi's snowy holiday picture of the shop (tools/ref/winter-stage-ref.webp) is the winter street.
-This gets it ready to be the stage, in five steps, and saves it twice: a sharper copy for bigger
-screens and a lighter one for phones.
+Kathi's snowy holiday picture of the shop with door 9 (tools/ref/winter-stage-ref.webp, 1312 x 1199, Dec 8, 2026)
+is the winter street. From left to right: white door 9 under the NR canopy (Nebula 9), the red Speakeasy door 9 3/4,
+the poster window, the Newsstand window, and black door 10 (THE POST).
+This gets it ready to be the stage, in six steps:
 
   1. The frozen flakes: the picture has falling snow painted in. The live snow (assets/snowfall.js)
      falls over it, so painted flakes would hang frozen in the air. They're painted out on the dark
-     parts where they show (tools/clean-stage.py does this part).
-  2. The marquee: its painted words are wiped, leaving the clean striped board, so the real words
-     from data.js (SIGNS.marquee) can be set on it live and changed any time.
+     parts where they show (tools/clean-stage.py finds them; ZONES and KEEP below say where to look).
+  2. The marquee: its painted words (NOW SOARING / FARIDA KHALAF) are wiped, leaving the clean striped
+     board, so the real words from data.js (SIGNS and SOARING) can be set on it live and changed any time.
   3. The Newsstand window: the painted covers are made-up faces, not NOT RISING's features, so
      they're swapped for the dim bookshop behind the glass. The real covers are set on it live.
-  4. The Speakeasy sign: only SPEAK is lit; EASY has almost worn away (the shop's look since it opened).
-     (The Best Storyteller poster isn't changed here: the live poster from POSTERS in data.js hangs over it.)
-  5. Saved as assets/img/storefront/winter-desk-stage.webp (1.5 times the picture's size, sharpened
+  4. The poster window: the painted poster is painted out to its plain black board; the live
+     Best Storyteller poster (POSTERS in data.js) hangs over it, so a new poster never shows the old one behind it.
+  5. The Speakeasy sign: SPEAK is the clear, bright part; EASY stays visible, just faded (Kathi, Nov 22).
+  6. Saved as assets/img/storefront/winter-desk-stage.webp (1.5 times the picture's size, sharpened
      a little). Phones have their own tall picture, made by tools/make-phone-stage.py.
 
-All positions are in the reference picture's own pixels (1295 x 1215), the same numbers as the
+All positions are in the reference picture's own pixels (1312 x 1199), the same numbers as the
 STAGES plan in storefront.js.
 """
 import os, sys, numpy as np, cv2
@@ -33,22 +35,46 @@ clean = import_module("clean-stage")
 REF = os.path.join(HERE, "ref", "winter-stage-ref.webp")   # her picture, saved without any loss
 IMG = os.path.join(ROOT, "assets", "img")
 OUT = os.path.join(IMG, "storefront")
+W0, H0 = 1312, 1199
 
 im = cv2.imread(REF)
-assert im is not None and im.shape[:2] == (1215, 1295), "the reference picture should be 1295 x 1215"
+assert im is not None and im.shape[:2] == (H0, W0), f"the reference picture should be {W0} x {H0}"
 
 # 1. paint out the frozen flakes
-mask, n = clean.find(im)
+ZONES = [   # where painted flakes show: x0, y0, x1, y1
+    (75, 420, 1215, 520),     # the black fascia band (THE POST)
+    (55, 505, 290, 650),      # the NR canopy over door 9
+    (105, 655, 255, 748),     # door 9's dark transom
+    (322, 668, 458, 1062),    # the Speakeasy transom and the red door
+    (1078, 690, 1218, 1062),  # door 10 and its transom
+    (1205, 100, 1312, 1170),  # the lamp post
+    (333, 262, 1015, 412),    # the marquee's dark frame
+    (548, 35, 828, 240),      # the upstairs window
+    (515, 940, 1050, 1075),   # the panels under the shop windows
+    (537, 682, 717, 928),     # the poster window's board
+]
+KEEP = [   # lettering and pictures never touched
+    (505, 428, 868, 508),     # THE POST / 777 DAYDREAM ST.
+    (375, 292, 970, 392),     # the marquee board (rebuilt in step 2)
+    (145, 535, 210, 595),     # the NR monogram
+    (168, 688, 206, 738),     # 9
+    (330, 676, 450, 745),     # SPEAKEASY sign and 9 3/4
+    (1128, 702, 1172, 742),   # 10
+    (1108, 772, 1172, 898),   # the OPEN sign
+    (1215, 240, 1305, 320),   # the lamp's glass
+    (870, 70, 1002, 190),     # the NOT RISING hanging sign
+]
+mask, n = clean.find(im, ZONES, KEEP)
 im = cv2.inpaint(im, mask, 4, cv2.INPAINT_TELEA)
 print("1. painted flakes removed:", n)
 
 # 2. the marquee: every row of the board is the same stripe all the way across, so each row of the words is
 #    refilled with that row's own colour, blended from just left of the words to just right of them
 a = im.astype(np.float32)
-X0, X1, Y0, Y1 = 500, 801, 396, 472          # the words
+X0, X1, Y0, Y1 = 538, 822, 311, 386          # the words
 for y in range(Y0, Y1):
-    left = np.median(a[y, 470:498], axis=0)
-    right = np.median(a[y, 803:831], axis=0)
+    left = np.median(a[y, 506:534], axis=0)
+    right = np.median(a[y, 826:854], axis=0)
     for x in range(X0, X1):
         t = (x - X0) / (X1 - X0)
         fill = left * (1 - t) + right * t
@@ -60,38 +86,65 @@ im = np.clip(a, 0, 255).astype(np.uint8)
 print("2. marquee board cleared")
 
 # 3. the Newsstand window: the bookshop behind the glass, out of focus and dim, where the painted covers were
-NX0, NY0, NX1, NY1 = 684, 766, 968, 998
-shop = Image.open(os.path.join(OUT, "winter-desk-window-2.webp")).convert("RGB")
-shop = shop.resize((NX1 - NX0, NY1 - NY0), Image.LANCZOS).filter(ImageFilter.GaussianBlur(3))
-shop = cv2.cvtColor(np.asarray(shop), cv2.COLOR_RGB2BGR).astype(np.float32) * .42
+#    (THE NEWSSTAND's arched lettering above them, y 685-715, stays)
+NX0, NY0, NX1, NY1 = 775, 717, 1013, 932
+shop = Image.open(os.path.join(OUT, "fall-desk-window-2.webp")).convert("RGB")
+shop = shop.resize((NX1 - NX0, NY1 - NY0), Image.LANCZOS).filter(ImageFilter.GaussianBlur(4))
+shop = cv2.cvtColor(np.asarray(shop), cv2.COLOR_RGB2BGR).astype(np.float32)
 h, w = NY1 - NY0, NX1 - NX0
 yy, xx = np.mgrid[0:h, 0:w]
-feather = np.clip(np.minimum.reduce([xx / 16, (w - 1 - xx) / 16, yy / 8, (h - 1 - yy) / 3]), 0, 1)[..., None]
+# the window's own dark, warm inside (the darkest third of the gaps between the painted covers) sets the colour;
+# the shelves of the shop behind show faintly through it, a little lighter in the middle, darker toward the corners
+WALL = np.float32([8, 20, 34])               # (blue, green, red): a very dark warm brown
+shop = WALL + (shop - shop.mean(axis=(0, 1))) * .2
+vig = 1.25 - .55 * (((xx / w - .5) * 2) ** 2 + ((yy / h - .4) * 2) ** 2).clip(0, 1)[..., None]
+shop = np.clip(shop, 0, 255) * vig
+feather = np.clip(np.minimum.reduce([xx / 5, (w - 1 - xx) / 5, yy / 8, (h - 1 - yy) / 5]), 0, 1)[..., None]
 part = im[NY0:NY1, NX0:NX1].astype(np.float32)
 im[NY0:NY1, NX0:NX1] = np.clip(part * (1 - feather) + shop * feather, 0, 255).astype(np.uint8)
 print("3. Newsstand window cleared for the real covers")
 
-# 4. the Speakeasy sign: only SPEAK is lit. EASY (x 164 to 220) has almost worn away: its gilt fades into the
-#    dark glass (a little of it still shows), and SPEAK gets a warm glow, as if lit from behind
-SX0, SX1, SY0, SY1 = 88, 222, 704, 744
+# 4. the poster window: the painted poster (its words and the book) goes back to the plain black board.
+#    The board's own colour is taken from its edges, with a soft lift toward the bulbs at either side.
+PX0, PY0, PX1, PY1 = 539, 684, 716, 927
+f = im.astype(np.float32)
+board = np.median(np.concatenate([f[PY0:PY1, PX0 - 2:PX0 + 2].reshape(-1, 3), f[PY0:PY1, PX1 - 2:PX1 + 2].reshape(-1, 3)]), axis=0)
+board = np.full(3, min(float(board.mean()), 20), np.float32)   # neutral black: the glass's tint left out
+ph, pw = PY1 - PY0, PX1 - PX0
+yy, xx = np.mgrid[0:ph, 0:pw]
+side = np.minimum(xx, pw - 1 - xx) / pw       # 0 at the sides, .5 in the middle
+fill = board[None, None, :] * (1 + .35 * np.clip(.18 - side, 0, .18)[..., None] / .18)   # a touch lighter by the bulbs
+fill = fill + rng.normal(0, 1.2, (ph, pw, 1))
+edge = np.clip(np.minimum.reduce([xx / 4, (pw - 1 - xx) / 4, yy / 4, (ph - 1 - yy) / 4]), 0, 1)[..., None]
+f[PY0:PY1, PX0:PX1] = f[PY0:PY1, PX0:PX1] * (1 - edge) + fill * edge
+im = np.clip(f, 0, 255).astype(np.uint8)
+print("4. poster window painted back to its black board")
+
+# 5. the Speakeasy sign: SPEAK lit, EASY faded but readable. The glass is found by lifting the letters out
+#    (a morphological opening); EASY and the right end of the swash under it are laid back at EASY_LEFT of their
+#    strength, and SPEAK gets a warm glow, as if lit from behind.
+SX0, SX1, SY0, SY1 = 332, 446, 679, 716
+SPLIT = 398                                   # between the K of SPEAK and the E of EASY
+EASY_LEFT = .38                               # how much of EASY's gilt is left (1 = as painted, 0 = gone)
 f = im.astype(np.float32)
 sign = f[SY0:SY1, SX0:SX1]
-dark = cv2.morphologyEx(sign, cv2.MORPH_OPEN, np.ones((7, 7), np.uint8))     # the glass with the letters lifted out
-split = 164 - SX0
-worn = dark + (sign - dark) * .16
-sign[:, split - 2:] = worn[:, split - 2:]
+dark = cv2.morphologyEx(sign, cv2.MORPH_OPEN, np.ones((7, 7), np.uint8))
+worn = dark + (sign - dark) * EASY_LEFT
+ramp = np.clip((np.arange(SX0, SX1) - (SPLIT - 2)) / 4, 0, 1)[None, :, None]   # a 4-pixel blend at the split
+sign = sign * (1 - ramp) + worn * ramp
 b_, g_, r_ = sign[..., 0], sign[..., 1], sign[..., 2]
 gilt = ((r_ > 120) & (r_ - b_ > 30)).astype(np.float32)
-gilt[:, split - 2:] = 0                                                         # SPEAK's letters only
-glow = cv2.GaussianBlur(gilt, (0, 0), 4)[..., None] * np.array([70, 150, 235], np.float32) * .85   # warm light (blue, green, red)
-sign = sign + glow + gilt[..., None] * sign * .12
+gilt[:, SPLIT - SX0 - 1:] = 0                 # SPEAK's letters only
+gilt[SY1 - SY0 - 12:, :] = 0                  # not the swash
+glow = cv2.GaussianBlur(gilt, (0, 0), 4)[..., None] * np.array([70, 150, 235], np.float32) * .6   # warm light (blue, green, red)
+sign = sign + glow + gilt[..., None] * sign * .1
 f[SY0:SY1, SX0:SX1] = sign
 im = np.clip(f, 0, 255).astype(np.uint8)
-print("4. Speakeasy sign: SPEAK lit, EASY worn away")
+print("5. Speakeasy sign: SPEAK lit, EASY faded")
 
-# 5. save
+# 6. save
 pic = Image.fromarray(cv2.cvtColor(im, cv2.COLOR_BGR2RGB))
-desk = pic.resize((round(1295 * 1.5), round(1215 * 1.5)), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.2, 45, 2))
+if len(sys.argv) > 1: pic.save(sys.argv[1])    # (a full-size copy to check, if asked for)
+desk = pic.resize((round(W0 * 1.5), round(H0 * 1.5)), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.2, 45, 2))
 desk.save(os.path.join(OUT, "winter-desk-stage.webp"), "WEBP", quality=80, method=6)
-for f in ("winter-desk-stage.webp",):           # (phones have their own picture: tools/make-phone-stage.py)
-    print("5.", f, os.path.getsize(os.path.join(OUT, f)) // 1024, "KB")
+print("6. winter-desk-stage.webp", desk.size, os.path.getsize(os.path.join(OUT, "winter-desk-stage.webp")) // 1024, "KB")
