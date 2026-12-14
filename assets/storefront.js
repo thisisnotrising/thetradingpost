@@ -2033,6 +2033,7 @@
       root.querySelectorAll("[data-link]").forEach(a => {
         if (a.dataset.wired) return;
         a.dataset.wired = "1";
+        if (a.classList.contains("nrsf-door")) a.dataset.sound = "door";   // (Dec 14, assets/sound.js) a door sounds like a door
         const key = a.dataset.link;
         a.setAttribute("href", LINKS[key] || key);
         a.addEventListener("click", e => {

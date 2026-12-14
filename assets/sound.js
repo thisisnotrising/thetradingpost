@@ -22,15 +22,34 @@
       before it goes in the folder.
    6. Turning the music on starts it straight away (Kathi, Dec 14: no needle drop).
 
+   BACKSTAGE (Dec 14): until LIVE below is true, the rooms make no sound for visitors: sound.js stops right at the
+   start and nothing appears. It plays only in a browser that has opened the sound check page (soundcheck.html) or any
+   room with ?backstage at the end of its address; ?backstage=off turns that browser back to what visitors get.
+   To turn sound on for everyone: change LIVE to true (one word), and bump the ?v= number where the rooms load this file.
+
    FOR A NEW ROOM: one script tag for assets/sound.js (the path counted from that page). The buttons appear by
    themselves. To leave the buttons off a page: <html data-nr-sound="none">. To move them down: set the CSS
-   variable --nr-sound-top on that page (e.g. html { --nr-sound-top: 64px; }).
+   variable --nr-sound-top on that page (e.g. html { --nr-sound-top: 64px; }). For a light page whose top is taken
+   (the Newsstand): <html data-nr-sound-place="bottom" data-nr-sound-tone="dark"> puts them in the bottom-right corner
+   with dark icons.
    A room shown inside another room's popup (the Newsstand inside THE POST) gets no buttons and plays no music of
    its own: the room around it does. Its clicks follow the same switches.
    ============================================================ */
 (function () {
   "use strict";
   if (window.NRSound) return;                                        // loaded twice: keep the first
+
+  /* ---------- 0. BACKSTAGE: only Kathi's browser hears the rooms until LIVE is true ---------- */
+  const LIVE = false;                                                // true = every visitor gets the two buttons
+  const backstage = (() => {
+    try {
+      const q = new URLSearchParams(location.search).get("backstage");
+      if (q === "off") localStorage.removeItem("nr-sound-backstage");
+      else if (q !== null || window.NR_SOUND_TEST) localStorage.setItem("nr-sound-backstage", "1");   // (the sound check page)
+      return localStorage.getItem("nr-sound-backstage") === "1";
+    } catch (e) { return !!window.NR_SOUND_TEST; }
+  })();
+  if (!LIVE && !backstage) return;                                   // a visitor: no buttons, no sound, nothing loads
 
   /* ---------- 1. WHAT PLAYS ---------- */
   const SCRIPT = document.currentScript;                             // this file, so we can find the folder next to it
@@ -40,11 +59,11 @@
     door: ["door.mp3"]                                               // Pixabay: "Opening Door" by soundreality
   };
   const MUSIC = window.NR_MUSIC || [                                 // the playlist (in assets/sound/music/): in order,
-    { file: "music/december-night.mp3", title: "December Night", artist: "Home for the Holidays" },          // then round
-    { file: "music/everlasting-yule.mp3", title: "Everlasting Yule", artist: "Home for the Holidays" },      // again
-    { file: "music/nothing-on-my-christmas-list.mp3", title: "Nothing on My Christmas List but You", artist: "Mindme" },
-    { file: "music/together-for-christmas.mp3", title: "Together for Christmas", artist: "Home for the Holidays" }
-  ];
+    { file: "music/everlasting-yule.mp3", title: "Everlasting Yule", artist: "Home for the Holidays" },      // then round
+    { file: "music/nothing-on-my-christmas-list.mp3", title: "Nothing on My Christmas List but You", artist: "Mindme" },   // again
+    { file: "music/together-for-christmas.mp3", title: "Together for Christmas", artist: "Home for the Holidays" },
+    { file: "music/december-night.mp3", title: "December Night", artist: "Home for the Holidays" }
+  ];                                                                 // (Kathi, Dec 14: Everlasting Yule first)
   // the credit (Kathi, Dec 14: credit them and link out, like Yoke Lore in the theater). Each song's name shows under
   // the buttons for a few seconds when it starts; tapping it opens a small card, and the card's button is the way out.
   const CREDIT = { via: "Epidemic Sound", link: "https://www.epidemicsound.com/", button: "Hear more at Epidemic Sound" };
@@ -169,7 +188,7 @@
     const a = e.target.closest && e.target.closest("a[href][data-sound=door]");   // a door to another page waits a
     if (!a || e.defaultPrevented || !on.sound) return;              // moment, so the door is heard
     if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (a.target && a.target !== "_self") return;
+    if (a.target && a.target !== "_self" && !(a.target === "_top" && !nested)) return;   // (a new tab: no wait)
     const to = new URL(a.href, location.href);
     if (to.origin === location.origin && to.pathname === location.pathname && to.search === location.search) return;   // same page
     e.preventDefault(); mark(); setTimeout(() => { location.href = to.href; }, 450);   // (the door already played above)
@@ -197,6 +216,9 @@
   .nr-sound-bar button[aria-pressed="false"] { opacity: .72; }
   .nr-sound-bar button:hover, .nr-sound-bar button:focus-visible { background-color: rgba(255,255,255,.16); outline: none; }
   .nr-sound-bar button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  html[data-nr-sound-place="bottom"] body > .nr-sound-bar { top: auto; bottom: max(14px, env(safe-area-inset-bottom, 0px)); }
+  html[data-nr-sound-tone="dark"] .nr-sound-bar button { color: #1b1b1b; filter: none; background-color: rgba(255,255,255,.62);
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.95), 0 3px 12px rgba(0,0,0,.18); }
   .nr-sound-tip { position: fixed; z-index: 8; pointer-events: none; padding: 7px 10px; border-radius: 4px; color: #fff; background: rgba(20,14,10,.8);
     font: 700 10px/1 "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif; letter-spacing: .18em; text-transform: uppercase; opacity: 0; transition: opacity .3s; }
   .nr-sound-tip.on { opacity: 1; }
@@ -221,6 +243,7 @@
   const btn = { music: document.createElement("button"), sound: document.createElement("button") };
   const tip = document.createElement("span"); tip.className = "nr-sound-tip"; tip.setAttribute("aria-hidden", "true");
   let tipT = 0;
+  const low = () => bar.getBoundingClientRect().top > innerHeight / 2;   // the buttons sit at the bottom: tips go above them
   function show(flashKind) {
     [["music", "Music"], ["sound", "Sound"]].forEach(([k, word]) => {
       const b = btn[k]; b.type = "button"; b.innerHTML = ICON[k + (on[k] ? "On" : "Off")];
@@ -230,8 +253,9 @@
     if (flashKind) {
       const r = btn[flashKind].getBoundingClientRect();
       tip.textContent = btn[flashKind].title; (bar.parentNode || document.body).appendChild(tip);
-      tip.style.top = (r.bottom + 8) + "px"; tip.style.right = Math.max(8, innerWidth - r.right - 10) + "px"; tip.classList.add("on");
+      tip.style.top = (low() ? r.top - tip.offsetHeight - 8 : r.bottom + 8) + "px"; tip.style.right = Math.max(8, innerWidth - r.right - 10) + "px"; tip.classList.add("on");
       clearTimeout(tipT); tipT = setTimeout(() => tip.classList.remove("on"), 1400);
+      tag.classList.remove("on");                                    // (one note at a time under the buttons)
     }
   }
   // the song's name, under the buttons for a few seconds; tap it for the credit card
@@ -244,7 +268,8 @@
     tag.append(k, document.createTextNode(`${m.title} · ${m.artist}`));
     tag.setAttribute("aria-label", `Now playing: ${m.title} by ${m.artist}. Open the credit`);
     (bar.parentNode || document.body).appendChild(tag);
-    tag.style.top = (r.bottom + 10) + "px"; tag.style.right = Math.max(8, innerWidth - r.right) + "px";
+    tag.style.top = (low() ? r.top - tag.offsetHeight - 10 : r.bottom + 10) + "px"; tag.style.right = Math.max(8, innerWidth - r.right) + "px";
+    tip.classList.remove("on");                                      // (one note at a time under the buttons)
     tag.classList.add("on"); clearTimeout(tagT); tagT = setTimeout(() => tag.classList.remove("on"), 6000);
   }
   const card = document.createElement("dialog"); card.className = "nr-credit"; card.setAttribute("aria-label", "Now playing");
@@ -269,7 +294,8 @@
     if (kind === "sound") { mixer(); if (on.sound) play("click"); }
     if (kind === "music") { if (on.music) { stoppedHere = false; mixer(); startMusic(); tagged = track; showTag(); } else { stoppedHere = true; stopMusic(); } }
     if (!on.music) session("ambient");
-    show(kind); listeners.forEach(f => { try { f(kind, on[kind]); } catch (e) {} });
+    show(kind === "music" && on.music && MUSIC.length ? null : kind);   // (music on: the "Now playing" tag says so, no extra note)
+    listeners.forEach(f => { try { f(kind, on[kind]); } catch (e) {} });
   }
   btn.music.addEventListener("click", () => set("music", !on.music));
   btn.sound.addEventListener("click", () => { if (on.sound) play("click"); set("sound", !on.sound); });
