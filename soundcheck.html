@@ -36,6 +36,7 @@
   <h1>Sound check</h1>
   <div class="kicker" id="room">Room 1</div>
   <div id="status" aria-live="polite">Tap anywhere to start.</div>
+  <p style="margin:-10px 0 22px;font-size:13px;opacity:.75">Opening this page also turns on sound in the rooms for this browser only (backstage). Visitors don't hear anything until it goes live.</p>
 
   <div class="row">
     <button class="crystal" type="button" id="tap">Tap me</button>
@@ -69,7 +70,8 @@
   document.getElementById("open").addEventListener("click", () => pop.showModal());
   document.getElementById("close").addEventListener("click", () => pop.close());
 </script>
-<script src="assets/sound.js?v=2" defer></script>   <!-- the version makes browsers fetch the new sound.js, never a stale copy -->
+<script>window.NR_SOUND_TEST = true;   // this page always has sound, and opening it turns on backstage sound in the rooms for this browser</script>
+<script src="assets/sound.js?v=3" defer></script>   <!-- the version makes browsers fetch the new sound.js, never a stale copy -->
 <script>
   // the status line: what the sound feature is doing right now, updated twice a second
   const fmt = t => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
