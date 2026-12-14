@@ -69,7 +69,7 @@
   document.getElementById("open").addEventListener("click", () => pop.showModal());
   document.getElementById("close").addEventListener("click", () => pop.close());
 </script>
-<script src="assets/sound.js" defer></script>
+<script src="assets/sound.js?v=2" defer></script>   <!-- the version makes browsers fetch the new sound.js, never a stale copy -->
 <script>
   // the status line: what the sound feature is doing right now, updated twice a second
   const fmt = t => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
