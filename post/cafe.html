@@ -62,7 +62,7 @@
   fairy-light canopy, the twinkling bulbs, the candles' flicker and the floor's shimmer (its bulb map:
   room2/post-lights.json). Two more spots, the Jukebox and the Bookstand, open their popups
   (assets/post-popups.css and .js; their pictures in img/post/jukebox/ and img/post/bookstand/), and the phone
-  directory gets their two buttons. (The sound switch, assets/sound.js, is off for now.) In every other season none of it loads.
+  directory gets their two buttons. (The Music and Sound buttons, assets/sound.js, load in every season: the last line of this page.) In every other season none of it loads.
 
   THIS FILE HAS THREE PARTS
     PART 1 · THE LOOK       (CSS, in the <style> below): the picture, the buttons, the popups
@@ -273,6 +273,7 @@ dialog.pop[open] { animation: fade-in .35s ease-out; }
 /* (Nov 4) While a magazine is open in there, the Newsstand labels this page "nr-reading" (newsstand.js, markPost) and the
    popup's × steps aside: the magazine's own × sits in the same corner and puts the magazine back first. */
 html.nr-reading #pop-newsstand > .close { opacity: 0; pointer-events: none; }
+html.nr-reading #pop-newsstand .nr-sound-bar { opacity: 0; pointer-events: none; }   /* (Dec 14) the Music and Sound buttons step aside too: the magazine's "Online" button sits there */
 
 /* 2 · Wishing Wall: the whole wall, as big as the screen allows. Click (or tap) it to zoom in and read; the zoomed
    wall is 3 times bigger and scrolls every way (swipe, or the scroll wheel); click again to see it all. */
@@ -544,7 +545,7 @@ body.leaving::before { opacity: 1; }
      ================================================================ -->
 
 <!-- The way back out: the street's full, secure address (https), so the address bar shows .../thetradingpost/ and never index.html -->
-<a class="back crystal" href="https://nebularising.media/thetradingpost/">← 777 Daydream St.</a>
+<a class="back crystal" data-sound="door" href="https://nebularising.media/thetradingpost/">← 777 Daydream St.</a>
 
 <!-- THE STAGE: the room's picture and its five buttons (data-pop = which popup; data-label = the name tag).
      <picture> lets each screen fetch only its own copy: the phone slice, the 1600 px room or the 2400 px room. -->
@@ -1250,10 +1251,13 @@ if (window.NRP_ROOM === "-winter") {
   window.NRP_HOST = true;                    // (this page's own door opens the two popups: see openPop)
   // (?v=5 on these two: a new name for their new versions, so a browser that kept the old ones fetches these fresh.
   //  Bump the number each time post-popups.css or post-popups.js changes.)
-  load("../assets/post-popups.js?v=12");          // (the sound switch, assets/sound.js, is off for now: add it back before this line)
+  load("../assets/post-popups.js?v=12");          // (the jukebox's coin, whir and crackle come from assets/sound.js, loaded below)
   fetch("../assets/img/post/room2/post-lights.json").then(r => r.json())
     .then(d => { d.top = 530; window.NRP_LIGHTS = d; return load("../assets/post-lights.js"); }).catch(() => {});
 }
 </script>
+<!-- (Dec 14) SOUND & MUSIC: the two buttons in the corner (they move beside a popup's ×), a click on every button, the door
+     on the way out, and the holiday music, which picks up where it was in the last room. Everything is in assets/sound.js. -->
+<script src="../assets/sound.js?v=3" defer></script>
 </body>
 </html>
