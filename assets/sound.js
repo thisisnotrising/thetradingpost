@@ -5,7 +5,7 @@
    HOW IT WORKS, IN PLAIN WORDS
    1. THE TWO BUTTONS are two light switches the browser remembers (in its "localStorage" notebook), so a choice made
       in one room holds in every room, and on the visitor's next visit. Kathi's choice (Dec 14): both start ON.
-   2. THE SOUNDS (clicks, the door, the needle drop) are short recordings in the assets/sound/ folder, listed in
+   2. THE SOUNDS (the clicks and the door) are short recordings in the assets/sound/ folder, listed in
       SOUNDS below. The browser's sound mixer ("Web Audio") plays them: it starts instantly and can play several at
       once. The jukebox's coin, whir and crackle are still made by code (MADE below), exactly as before.
    3. CLICKS AND DOORS NEED NO WIRING. Every button and link in a room clicks by itself. Anything marked
@@ -20,7 +20,7 @@
       mix with whatever the visitor is listening to, and follow the silent switch like keyboard clicks do.
       iPhones don't let a page turn its own audio up or down, so every recording is made at the right loudness
       before it goes in the folder.
-   6. Turning the music on drops the needle, then the music comes in.
+   6. Turning the music on starts it straight away (Kathi, Dec 14: no needle drop).
 
    FOR A NEW ROOM: one script tag for assets/sound.js (the path counted from that page). The buttons appear by
    themselves. To leave the buttons off a page: <html data-nr-sound="none">. To move them down: set the CSS
@@ -37,8 +37,7 @@
   const HERE = new URL("sound/", (SCRIPT && SCRIPT.src) || location.href).href;
   const SOUNDS = {                                                   // name: its recordings (several take turns)
     click: ["glass-1.mp3", "glass-2.mp3", "glass-3.mp3"],            // Kenney "Interface Sounds" glass 1-3 (CC0)
-    door: ["door.mp3"],                                              // Pixabay: "Opening Door" by soundreality
-    needle: ["needle.mp3"]                                           // Pixabay: "Vinyl Needle Drop" by u_xg7ssi08yr
+    door: ["door.mp3"]                                               // Pixabay: "Opening Door" by soundreality
   };
   const MUSIC = window.NR_MUSIC || [                                 // the playlist (in assets/sound/music/): in order,
     { file: "music/december-night.mp3", title: "December Night", artist: "Home for the Holidays" },          // then round
@@ -50,7 +49,6 @@
   // the buttons for a few seconds when it starts; tapping it opens a small card, and the card's button is the way out.
   const CREDIT = { via: "Epidemic Sound", link: "https://www.epidemicsound.com/", button: "Hear more at Epidemic Sound" };
   const DEFAULT = { sound: true, music: true };                      // Kathi, Dec 14: sound on, music on
-  const NEEDLE_GAP = 1100;                                           // ms between the needle landing and the music
 
   /* ---------- 2. THE SWITCHES (remembered in the browser) ---------- */
   const KEY = { sound: "nr-sound", music: "nr-music" }, SPOT = "nr-music-spot";
@@ -59,7 +57,7 @@
   const on = { sound: read("sound"), music: read("music") };
   const nested = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
 
-  /* ---------- 3. THE SOUND MIXER (clicks, door, needle, and the jukebox's made sounds) ---------- */
+  /* ---------- 3. THE SOUND MIXER (clicks, the door, and the jukebox's made sounds) ---------- */
   let ctx = null, out = null, running = [];
   const raw = {}, decoded = {}, turn = {};
   // the recordings are fetched as soon as the room has loaded (they're tiny: 70 KB together)...
@@ -82,7 +80,7 @@
     return ctx;
   }
   function play(name, ...args) {
-    if (name === "needle" ? !on.music : !on.sound) return;           // the needle belongs to the music
+    if (!on.sound) return;
     const c = mixer(); if (!c) return;
     if (MADE[name]) { MADE[name](c.currentTime + .02, ...args); return; }
     const list = buffers(name); if (!list || !list.length) return;
@@ -132,35 +130,30 @@
     if (t > 1) music.addEventListener("loadedmetadata", () => { try { music.currentTime = Math.min(t, (music.duration || t + 1) - 1); } catch (e) {} }, { once: true });
   }
   music.addEventListener("ended", () => { cue(track + 1, 0); music.play().catch(() => { waiting = true; }); mark(); });
-  music.addEventListener("playing", () => { if (music.currentTime < 3 && tagged !== track) { tagged = track; setTimeout(showTag, music.muted ? NEEDLE_GAP : 0); } });
+  music.addEventListener("playing", () => { if (music.currentTime < 3 && tagged !== track) { tagged = track; showTag(); } });   // a song starting
   let tagged = -1;
   music.addEventListener("timeupdate", () => { if (Date.now() - lastMark > 2000) { lastMark = Date.now(); mark(); } });
-  function startMusic(withNeedle) {
+  function startMusic() {                                           // from the bookmark, or from the first song
     if (nested || !on.music || !MUSIC.length) return;
     session("playback");
-    if (!music.src) { const b = bookmark(); if (b && b.i < MUSIC.length) cue(b.i, b.t); else { cue(0, 0); withNeedle = true; } }
-    if (withNeedle) {                                               // the needle drops, then the music comes in:
-      music.muted = true;                                            // start it silently inside the tap (that's what
-      play("needle");                                                // the browser allows), and let it be heard once
-      setTimeout(() => { music.muted = false; if (tagged !== track) { tagged = track; showTag(); } }, NEEDLE_GAP);   // the needle has landed
-    }
+    if (!music.src) { const b = bookmark(); if (b && b.i < MUSIC.length) cue(b.i, b.t); else cue(0, 0); }
     const p = music.play();
     waiting = false;
-    if (p && p.catch) p.catch(() => { waiting = true; music.muted = false; });
+    if (p && p.catch) p.catch(() => { waiting = true; });           // not allowed yet: the next tap tries again
   }
-  function stopMusic() { mark(); music.pause(); music.muted = false; waiting = false; session("ambient"); }
+  function stopMusic() { mark(); music.pause(); waiting = false; session("ambient"); }
 
   // the visitor's first tap in a room: the sound mixer wakes up, and the music (if it's on) comes back
   function firstTap(e) {
     if (e.target && e.target.closest && e.target.closest(".nr-sound-bar")) return;   // they're using the switches
     mixer();
-    if (on.music && (waiting || (!music.src || music.paused) && !pausedByHiding && !stoppedHere)) startMusic(!music.src && !bookmark());
+    if (on.music && (waiting || (!music.src || music.paused) && !pausedByHiding && !stoppedHere)) startMusic();
   }
   let stoppedHere = false;                                           // music paused by its button on this page
   ["pointerup", "touchend", "keydown", "click"].forEach(ev => addEventListener(ev, firstTap, { capture: true, passive: true }));
   document.addEventListener("visibilitychange", () => {             // the visitor switched tabs or locked the phone
     if (document.hidden) { mark(); if (!music.paused) { music.pause(); pausedByHiding = true; } }
-    else if (pausedByHiding) { pausedByHiding = false; if (on.music) startMusic(false); }
+    else if (pausedByHiding) { pausedByHiding = false; if (on.music) startMusic(); }
   });
   addEventListener("pagehide", mark);
 
@@ -274,7 +267,7 @@
   function set(kind, value) {
     on[kind] = !!value; write(kind, on[kind]);
     if (kind === "sound") { mixer(); if (on.sound) play("click"); }
-    if (kind === "music") { if (on.music) { stoppedHere = false; tagged = -1; mixer(); startMusic(true); } else { stoppedHere = true; stopMusic(); } }
+    if (kind === "music") { if (on.music) { stoppedHere = false; mixer(); startMusic(); tagged = track; showTag(); } else { stoppedHere = true; stopMusic(); } }
     if (!on.music) session("ambient");
     show(kind); listeners.forEach(f => { try { f(kind, on[kind]); } catch (e) {} });
   }
@@ -298,7 +291,7 @@
     document.head.appendChild(css); show(); follow();
     new MutationObserver(follow).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"] });
     // try the music straight away: some browsers allow it if the visitor has been here before; most wait for a tap
-    if (on.music && MUSIC.length && bookmark()) startMusic(false); else if (on.music && MUSIC.length) waiting = true;
+    if (on.music && MUSIC.length && bookmark()) startMusic(); else if (on.music && MUSIC.length) waiting = true;
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
 
@@ -307,7 +300,7 @@
     play, stop, go,                                                  // NRSound.play("door"); NRSound.go(url): door, then the page
     set, get sound() { return on.sound; }, get music() { return on.music; },
     onChange: f => listeners.push(f),
-    now: () => ({ title: MUSIC.length ? MUSIC[track].title : "", artist: MUSIC.length ? MUSIC[track].artist : "", t: music.currentTime || 0, playing: !music.paused && !music.muted, waiting }),
+    now: () => ({ title: MUSIC.length ? MUSIC[track].title : "", artist: MUSIC.length ? MUSIC[track].artist : "", t: music.currentTime || 0, playing: !music.paused, waiting }),
     credit: openCard, SOUNDS, MUSIC, CREDIT, MADE
   };
 })();
