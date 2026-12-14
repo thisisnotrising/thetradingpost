@@ -24,7 +24,7 @@
    7. MAKING WAY: when a room plays a song of its own (the Nebula Theater's film, World Wings), the music pauses, and
       picks up where it was once that song stops. Any audio or video on the page that is actually heard counts.
 
-   BACKSTAGE (Dec 14): until LIVE below is true, the rooms make no sound for visitors: sound.js stops right at the
+   BACKSTAGE (Dec 14; LIVE since Dec 14): while LIVE below is false, the rooms make no sound for visitors: sound.js stops right at the
    start and nothing appears. It plays only in a browser that has opened the sound check page (soundcheck.html) or any
    room with ?backstage at the end of its address (Nebula 9's nebularising.media/?backstage counts too); a Trading Post
    address ending in ?backstage=off turns that browser back to what visitors get.
@@ -46,7 +46,7 @@
   if (window.NRSound) return;                                        // loaded twice: keep the first
 
   /* ---------- 0. BACKSTAGE: only Kathi's browser hears the rooms until LIVE is true ---------- */
-  const LIVE = false;                                                // true = every visitor gets the two buttons
+  const LIVE = true;                                                 // true = every visitor gets the two buttons (live Dec 14)
   const backstage = (() => {
     try {
       const q = new URLSearchParams(location.search).get("backstage");
