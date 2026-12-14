@@ -314,6 +314,7 @@ button.crystal, a.crystal { border: 0; cursor: pointer; color: #fff; }
 
 .topbar { position: fixed; z-index: 6; top: calc(env(safe-area-inset-top, 0px) + 10px); right: max(16px, env(safe-area-inset-right, 0px)); padding: 7px 10px; border-radius: 3px; }
 .topbar:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+html:has(#topbar:not([hidden])) { --nr-sound-top: 46px; }   /* (Dec 14) the Music and Sound buttons sit just under "The Bar →" when it's there */
 @media (hover: hover) { .back:hover, .topbar:hover { background-color: rgba(255,255,255,.14); } }
 .back { position: fixed; z-index: 6; top: calc(env(safe-area-inset-top, 0px) + 10px); left: max(16px, env(safe-area-inset-left, 0px)); text-decoration: none; padding: 7px 10px; border-radius: 3px; }
 .back:focus-visible, .go:focus-visible, .panel button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
@@ -811,6 +812,9 @@ const ROOMS = { passage: $("room-passage"), hall: $("room-hall"), stage: $("room
 const BACK = { passage: ["\u2190\uFE0E 777 Daydream St.", null], hall: ["\u2190\uFE0E The passage", "passage"], stage: ["\u2190\uFE0E Back to Hall", "hall"], bar: ["\u2190\uFE0E Back to Hall", "hall"], cellar: ["\u2190\uFE0E Back to Hall", "hall"], rest: ["\u2190\uFE0E Back to Hall", "hall"] };
 const TOP = { stage: ["The Bar \u2192\uFE0E", "bar"] };
 const veil = $("veil"), back = $("back"), topbar = $("topbar");
+/* SOUND (Dec 14, assets/sound.js): every button clicks by itself; these are doors, so they play the door instead:
+   the passage's iron door (and its "Open the door"), the red cellar door, and the restroom door, in the picture and on the panel. */
+document.querySelectorAll('#room-passage [data-room="hall"], [data-room="cellar"], [data-room="rest"]').forEach(d => { d.dataset.sound = "door"; });
 let room = null, hallY = 0;
 function show(to, from) {
   chatOff();
@@ -820,6 +824,7 @@ function show(to, from) {
   $("pcue").classList.toggle("gone", to !== "passage"); $("hcue").classList.toggle("gone", to !== "hall");
   const [text, prev] = BACK[to]; back.textContent = text;
   if (prev) { back.href = "#" + prev; back.dataset.room = prev; } else { back.href = "https://nebularising.media/thetradingpost/"; delete back.dataset.room; }
+  back.dataset.sound = prev ? "click" : "door";                             // (sound.js) out to Daydream St. is a door; back to the hall, a click
   scrollTo(0, to === "passage" ? (from ? ROOMS.passage.offsetHeight - innerHeight : 0) : to === "hall" && (from === "stage" || from === "bar" || from === "cellar" || from === "rest") ? hallY : 0);
   const img = ROOMS[to].querySelector("img");
   return new Promise(res => { if (img.complete && img.naturalWidth) res(); else { img.loading = "eager"; img.addEventListener("load", res, { once: true }); img.addEventListener("error", res, { once: true }); } })
@@ -957,6 +962,7 @@ document.addEventListener("touchend", e => {
   const under = document.elementFromPoint(c.clientX, c.clientY);
   if (!under || under.closest("[data-room]") !== a.d) return;
   e.preventDefault();                                                       // (no click after it: one tap, one door)
+  if (window.NRSound) NRSound.play(a.d.dataset.sound === "door" ? "door" : "click");   // (so its sound plays here: there's no click for sound.js to hear)
   if (chatOn && !a.d.closest("#chat, #b-kathi")) chatOff();
   go(a.d.dataset.room);
 }, { passive: false });
@@ -1038,6 +1044,9 @@ go(location.hash.slice(1) in ROOMS ? location.hash.slice(1) : "passage", true);
 </script>
 <!-- THE DOLLAR BILL BAR: everything it does (after the page's own script, which opens it like every other popup) -->
 <script src="../assets/dollar-bill-bar.js?v=2026-12-01c"></script>
+<!-- (Dec 14) SOUND & MUSIC: the two buttons in the corner, a click on every button, the doors, and the holiday music,
+     which keeps playing as you walk between THE SPEAK's rooms (they're all this one page). Everything is in assets/sound.js. -->
+<script src="../assets/sound.js?v=3" defer></script>
 </body>
 </html>
 
