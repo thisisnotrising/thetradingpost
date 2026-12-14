@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-nr-sound-place="bottom" data-nr-sound-tone="dark">   <!-- (Dec 14) the Music and Sound buttons: bottom right, dark icons (the signposts and marquee fill the top) -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -47,8 +47,8 @@ html.from-light body::after { content: ""; position: fixed; inset: 0; z-index: 2
 <body>
 <!-- NOT RISING Newsstand: the kiosk (what you see on the page) -->
 <div class="nrns stand" id="nrns-stand" lang="en">
-  <a class="nrns-back" href="https://nebularising.media/thetradingpost/" target="_top">← 777 Daydream St.</a>
-  <a class="nrns-back nrns-fwd nrns-cafe" href="../post/cafe">Nebula Cafe →</a>
+  <a class="nrns-back" data-sound="door" href="https://nebularising.media/thetradingpost/" target="_top">← 777 Daydream St.</a>
+  <a class="nrns-back nrns-fwd nrns-cafe" data-sound="door" href="../post/cafe">Nebula Cafe →</a>
   <header class="sign"><div class="lights" id="nrns-sign-lights" aria-hidden="true"></div><div class="board"><h1 id="nrns-marquee" aria-label="Now Soaring">NOW SOARING</h1></div></header>
   <span class="awning" aria-hidden="true"></span>
   <div class="tabs" role="tablist" id="nrns-tabs" aria-label="Issues"></div>
@@ -59,8 +59,8 @@ html.from-light body::after { content: ""; position: fixed; inset: 0; z-index: 2
   </section>
   <!-- The same two signposts again at the bottom, so nobody has to scroll back up to leave -->
   <nav class="nrns-foot" aria-label="Leave the newsstand">
-    <a class="nrns-back" href="https://nebularising.media/thetradingpost/" target="_top">← 777 Daydream St.</a>
-    <a class="nrns-back nrns-fwd nrns-cafe" href="../post/cafe">Nebula Cafe →</a>
+    <a class="nrns-back" data-sound="door" href="https://nebularising.media/thetradingpost/" target="_top">← 777 Daydream St.</a>
+    <a class="nrns-back nrns-fwd nrns-cafe" data-sound="door" href="../post/cafe">Nebula Cafe →</a>
   </nav>
   <!-- Camera flashes are added here by the script -->
   <div class="flashes" aria-hidden="true"></div>
@@ -114,5 +114,8 @@ html.from-light body::after { content: ""; position: fixed; inset: 0; z-index: 2
 <script src="../assets/data.js?v=2026-12-01-20days"></script>
 <script src="../assets/vendor/page-flip.browser.js"></script>
 <script src="../assets/newsstand.js?v=2026-12-01-20days"></script>
+<!-- (Dec 14) SOUND & MUSIC: on its own, this page gets the two buttons (bottom right, see the top of the page), clicks,
+     and doors on its two signposts. Inside THE POST's popup it only clicks: THE POST around it has the buttons and the music. -->
+<script src="../assets/sound.js?v=3" defer></script>
 </body>
 </html>
