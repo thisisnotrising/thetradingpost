@@ -21,6 +21,8 @@
       iPhones don't let a page turn its own audio up or down, so every recording is made at the right loudness
       before it goes in the folder.
    6. Turning the music on starts it straight away (Kathi, Dec 14: no needle drop).
+   7. MAKING WAY: when a room plays a song of its own (the Nebula Theater's film, World Wings), the music pauses, and
+      picks up where it was once that song stops. Any audio or video on the page that is actually heard counts.
 
    BACKSTAGE (Dec 14): until LIVE below is true, the rooms make no sound for visitors: sound.js stops right at the
    start and nothing appears. It plays only in a browser that has opened the sound check page (soundcheck.html) or any
@@ -31,7 +33,10 @@
    themselves. To leave the buttons off a page: <html data-nr-sound="none">. To move them down: set the CSS
    variable --nr-sound-top on that page (e.g. html { --nr-sound-top: 64px; }). For a light page whose top is taken
    (the Newsstand): <html data-nr-sound-place="bottom" data-nr-sound-tone="dark"> puts them in the bottom-right corner
-   with dark icons.
+   with dark icons. To dress them in the page's own buttons' style (Nebula 9): <html data-nr-sound-class="crystal">,
+   and --nr-sound-radius for their corners (e.g. 3px).
+   ANOTHER SITE ON THE SAME ADDRESS (Nebula 9, at nebularising.media): load /thetradingpost/assets/sound.js. The music
+   files come from next to it, and the switches and the bookmark are shared, so the music walks through door 9 too.
    A room shown inside another room's popup (the Newsstand inside THE POST) gets no buttons and plays no music of
    its own: the room around it does. Its clicks follow the same switches.
    ============================================================ */
@@ -154,13 +159,29 @@
   music.addEventListener("timeupdate", () => { if (Date.now() - lastMark > 2000) { lastMark = Date.now(); mark(); } });
   function startMusic() {                                           // from the bookmark, or from the first song
     if (nested || !on.music || !MUSIC.length) return;
+    if (holding) { heldFor = true; return; }                         // another song is playing: wait for it to finish
     session("playback");
     if (!music.src) { const b = bookmark(); if (b && b.i < MUSIC.length) cue(b.i, b.t); else cue(0, 0); }
     const p = music.play();
     waiting = false;
     if (p && p.catch) p.catch(() => { waiting = true; });           // not allowed yet: the next tap tries again
   }
-  function stopMusic() { mark(); music.pause(); waiting = false; session("ambient"); }
+  function stopMusic() { mark(); music.pause(); waiting = false; heldFor = false; session("ambient"); }
+
+  // MAKING WAY (7 above): any other audio or video on the page that is playing and not muted pauses the music
+  let holding = false, heldFor = false;
+  const others = new Set();
+  const heard = m => !m.paused && !m.ended && !m.muted && m.volume > 0;
+  function makeWay() {
+    const busy = [...others].some(heard);
+    if (busy && !holding) { holding = true; if (!music.paused) { mark(); music.pause(); heldFor = true; } }
+    else if (!busy && holding) { holding = false; if (heldFor && on.music && !stoppedHere) { heldFor = false; startMusic(); } }
+  }
+  ["play", "playing", "pause", "ended", "volumechange", "emptied"].forEach(ev => document.addEventListener(ev, e => {
+    const m = e.target;
+    if (!(m instanceof HTMLMediaElement) || m === music) return;
+    others.add(m); makeWay();
+  }, true));
 
   // the visitor's first tap in a room: the sound mixer wakes up, and the music (if it's on) comes back
   function firstTap(e) {
@@ -172,7 +193,7 @@
   ["pointerup", "touchend", "keydown", "click"].forEach(ev => addEventListener(ev, firstTap, { capture: true, passive: true }));
   document.addEventListener("visibilitychange", () => {             // the visitor switched tabs or locked the phone
     if (document.hidden) { mark(); if (!music.paused) { music.pause(); pausedByHiding = true; } }
-    else if (pausedByHiding) { pausedByHiding = false; if (on.music) startMusic(); }
+    else if (pausedByHiding) { pausedByHiding = false; if (on.music) startMusic(); }   // (startMusic waits if another song plays)
   });
   addEventListener("pagehide", mark);
 
@@ -207,11 +228,13 @@
   .nr-sound-bar { position: fixed; z-index: 7; display: flex; gap: 8px;
     top: calc(var(--nr-sound-top, 0px) + max(10px, env(safe-area-inset-top, 0px))); right: max(12px, env(safe-area-inset-right, 0px)); }
   dialog .nr-sound-bar { right: calc(max(10px, env(safe-area-inset-right, 0px)) + 54px); top: max(10px, env(safe-area-inset-top, 0px)); }
-  .nr-sound-bar button { width: 40px; height: 40px; padding: 9px; border: 0; border-radius: 50%; cursor: pointer; color: #fff; isolation: isolate;
+  .nr-sound-bar button { width: 40px; height: 40px; padding: 9px; border: 0; border-radius: var(--nr-sound-radius, 50%); cursor: pointer; color: #fff;
+    -webkit-tap-highlight-color: transparent; }
+  .nr-sound-bar button:not(.nr-own) { isolation: isolate;
     background: linear-gradient(135deg, rgba(255,255,255,.34), rgba(255,255,255,.08) 42%, rgba(255,255,255,.04) 58%, rgba(255,255,255,.2));
     -webkit-backdrop-filter: blur(6px) saturate(1.5) brightness(1.08); backdrop-filter: blur(6px) saturate(1.5) brightness(1.08);
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), inset 0 1px 0 rgba(255,255,255,.9), 0 4px 14px rgba(0,0,0,.28);
-    filter: drop-shadow(0 1px 1px rgba(0,0,0,.45)); -webkit-tap-highlight-color: transparent; }
+    filter: drop-shadow(0 1px 1px rgba(0,0,0,.45)); }
   .nr-sound-bar svg { display: block; width: 100%; height: 100%; pointer-events: none; }
   .nr-sound-bar button[aria-pressed="false"] { opacity: .72; }
   .nr-sound-bar button:hover, .nr-sound-bar button:focus-visible { background-color: rgba(255,255,255,.16); outline: none; }
@@ -222,7 +245,7 @@
   .nr-sound-tip { position: fixed; z-index: 8; pointer-events: none; padding: 7px 10px; border-radius: 4px; color: #fff; background: rgba(20,14,10,.8);
     font: 700 10px/1 "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif; letter-spacing: .18em; text-transform: uppercase; opacity: 0; transition: opacity .3s; }
   .nr-sound-tip.on { opacity: 1; }
-  .nr-sound-tag { position: fixed; z-index: 7; max-width: min(72vw, 340px); padding: 8px 12px; border: 0; border-radius: 4px; cursor: pointer; text-align: right;
+  .nr-sound-tag { position: fixed; z-index: 7; max-width: min(72vw, 340px); padding: 8px 12px; border: 0; border-radius: min(4px, var(--nr-sound-radius, 4px)); cursor: pointer; text-align: right;
     color: #fff; background: rgba(20,14,10,.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); font: 500 12px/1.3 "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif;
     opacity: 0; transform: translateY(-4px); transition: opacity .5s, transform .5s; pointer-events: none; }
@@ -299,6 +322,8 @@
   }
   btn.music.addEventListener("click", () => set("music", !on.music));
   btn.sound.addEventListener("click", () => { if (on.sound) play("click"); set("sound", !on.sound); });
+  const own = document.documentElement.dataset.nrSoundClass;      // the page's own button style (Nebula 9's crystal)
+  if (own) [btn.music, btn.sound].forEach(b => b.classList.add(...own.split(/\s+/), "nr-own"));
   bar.append(btn.music, btn.sound);
   // the buttons follow the visitor into whichever popup is open (a popup covers everything else on the page)
   function follow() {
