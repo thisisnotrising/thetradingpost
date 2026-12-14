@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Sound check · 777 Daydream St.</title>
+<!-- SOUND CHECK: a hidden test page for the two buttons (Music and Sound) before they go into the rooms.
+     Nothing links here. It loads assets/sound.js exactly as a room would, and has one of everything to try:
+     a crystal button (the click), a popup (the buttons move beside its ×), and a door to a second "room"
+     (this same page with ?room=2), so you can hear the door and check the music picks up where it left off. -->
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; min-height: 100%; background: #0d0d0e; color: #f1ece2; }
+  body { font: 15px/1.5 "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif; padding: max(72px, env(safe-area-inset-top)) 22px 48px; }
+  main { max-width: 520px; margin: 0 auto; }
+  .kicker { font-weight: 700; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: #c9b98f; }
+  h1 { margin: 6px 0 4px; font: 900 34px/1.05 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .02em; }
+  #status { margin: 14px 0 22px; padding: 10px 12px; border-radius: 6px; background: rgba(255,255,255,.06); font-size: 13px; min-height: 2.6em; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 26px; }
+  /* the crystal glass of the site's navigation panels */
+  .crystal { display: inline-flex; align-items: center; gap: 8px; padding: 12px 16px; border: 0; border-radius: 0; cursor: pointer;
+    color: #fff; text-decoration: none; font: 700 12px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .16em; text-transform: uppercase;
+    background: linear-gradient(135deg, rgba(255,255,255,.34), rgba(255,255,255,.08) 42%, rgba(255,255,255,.04) 58%, rgba(255,255,255,.2));
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), inset 0 1px 0 rgba(255,255,255,.9), 0 4px 14px rgba(0,0,0,.28); }
+  .crystal:active { transform: translateY(1px); }
+  ol { padding-left: 1.2em; margin: 0; } li { margin: 0 0 10px; } b { color: #fff; }
+  dialog { width: min(88vw, 420px); border: 0; padding: 56px 24px 28px; color: #f1ece2; background: #1a1614; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  .x { position: absolute; top: max(10px, env(safe-area-inset-top, 0px)); right: 10px; width: 40px; height: 40px; border: 0; background: none; color: #fff; font-size: 28px; line-height: 1; cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">777 Daydream St. · backstage</div>
+  <h1>Sound check</h1>
+  <div class="kicker" id="room">Room 1</div>
+  <div id="status" aria-live="polite">Tap anywhere to start.</div>
+
+  <div class="row">
+    <button class="crystal" type="button" id="tap">Tap me</button>
+    <button class="crystal" type="button" id="open">Open a popup</button>
+    <a class="crystal" id="door" data-sound="door" href="soundcheck.html?room=2">Walk through the door →</a>
+  </div>
+
+  <ol>
+    <li>Turn your phone's ringer <b>on</b> (silent switch off). <b>Tap anywhere</b>: the needle drops, then the music starts.</li>
+    <li><b>Tap me</b>: a glass click. Tap again: it takes turns between three.</li>
+    <li><b>Walk through the door</b>: you hear the door, then the next room opens. <b>Tap once</b> there: the music picks up where it was.</li>
+    <li><b>Open a popup</b>: the two buttons move beside its ×.</li>
+    <li>Turn the silent switch <b>on</b>: the music keeps playing. Turn the <b>music off</b> (♪): the clicks go quiet too, like keyboard clicks.</li>
+    <li>Turn the <b>music back on</b>: the needle drops again.</li>
+    <li>When a song starts, its name shows under the buttons for a few seconds. <b>Tap it</b>: the credit card, with its link out and a Back button.</li>
+  </ol>
+</main>
+
+<dialog id="pop" aria-label="A test popup">
+  <button class="x" type="button" id="close" aria-label="Close">×</button>
+  <p>This is a popup. The Music and Sound buttons are up here now, beside the ×.</p>
+  <button class="crystal" type="button" id="tap2">Tap me in here</button>
+</dialog>
+
+<script>
+  // which room this is (the door leads to the other one)
+  const two = new URLSearchParams(location.search).get("room") === "2";
+  document.getElementById("room").textContent = two ? "Room 2" : "Room 1";
+  document.getElementById("door").href = two ? "soundcheck.html" : "soundcheck.html?room=2";
+  const pop = document.getElementById("pop");
+  document.getElementById("open").addEventListener("click", () => pop.showModal());
+  document.getElementById("close").addEventListener("click", () => pop.close());
+</script>
+<script src="assets/sound.js" defer></script>
+<script>
+  // the status line: what the sound feature is doing right now, updated twice a second
+  const fmt = t => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+  setInterval(() => {
+    const S = window.NRSound; if (!S) return;
+    const n = S.now(), el = document.getElementById("status");
+    const music = !S.MUSIC.length ? "no music loaded yet" : !S.music ? "off" :
+      n.playing ? `playing “${n.title}” · ${fmt(n.t)}` : n.waiting ? "on · waiting for your tap" : `on · “${n.title}” · ${fmt(n.t)}`;
+    el.textContent = `Music: ${music}. Sound: ${S.sound ? "on" : "off"}.`;
+  }, 500);
+</script>
+</body>
+</html>
