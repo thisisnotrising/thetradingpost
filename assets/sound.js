@@ -26,7 +26,8 @@
 
    BACKSTAGE (Dec 14): until LIVE below is true, the rooms make no sound for visitors: sound.js stops right at the
    start and nothing appears. It plays only in a browser that has opened the sound check page (soundcheck.html) or any
-   room with ?backstage at the end of its address; ?backstage=off turns that browser back to what visitors get.
+   room with ?backstage at the end of its address (Nebula 9's nebularising.media/?backstage counts too); a Trading Post
+   address ending in ?backstage=off turns that browser back to what visitors get.
    To turn sound on for everyone: change LIVE to true (one word), and bump the ?v= number where the rooms load this file.
 
    FOR A NEW ROOM: one script tag for assets/sound.js (the path counted from that page). The buttons appear by
@@ -50,7 +51,9 @@
     try {
       const q = new URLSearchParams(location.search).get("backstage");
       if (q === "off") localStorage.removeItem("nr-sound-backstage");
-      else if (q !== null || window.NR_SOUND_TEST) localStorage.setItem("nr-sound-backstage", "1");   // (the sound check page)
+      else if (q !== null || window.NR_SOUND_TEST                       // ?backstage, or the sound check page, or
+        || sessionStorage.getItem("nebula9-backstage") === "1")           // Nebula 9's own ?backstage (Nebula 9 tidies the
+        localStorage.setItem("nr-sound-backstage", "1");                  // word out of the address before this file runs)
       return localStorage.getItem("nr-sound-backstage") === "1";
     } catch (e) { return !!window.NR_SOUND_TEST; }
   })();
