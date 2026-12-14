@@ -219,8 +219,9 @@ dialog.pop.pop-books { background: #0d0c0b; }
 .bt-shelf[hidden] { display: none; }
 .bt-shelf-in { display: grid; justify-items: center; gap: 16px; width: min(100%, 1000px); animation: lift .45s ease-out; }
 .bt-shelf-h { margin: 0; font: 700 11px/1 "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif; letter-spacing: .26em; text-transform: uppercase; opacity: .85; }
-.bt-shelf-books { margin: 0; padding: 0; list-style: none; width: 100%; display: grid; grid-template-columns: repeat(var(--cols-wide, 3), minmax(0, 1fr)); row-gap: 22px; }
-@media (max-width: 600px) { .bt-shelf-books { grid-template-columns: repeat(var(--cols-narrow, 3), minmax(0, 1fr)); } }
+/* (Dec 14) rows of --cols books, and a short last row sits in the middle of the shelf, not off to the left */
+.bt-shelf-books { margin: 0; padding: 0; list-style: none; width: 100%; display: flex; flex-wrap: wrap; justify-content: center; row-gap: 22px; --cols: var(--cols-wide, 3); }
+@media (max-width: 600px) { .bt-shelf-books { --cols: var(--cols-narrow, 3); } }
 /* (Nov 30) the curator's credit: a quiet line, like a gallery label, under the bookcase and under the shelf's heading */
 .bt-credit { font: 400 10px/1.3 "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif; letter-spacing: .16em; text-transform: uppercase;
   color: rgba(241,236,226,.86); text-decoration: none; text-shadow: 0 1px 3px rgba(0,0,0,.85); text-align: center; pointer-events: auto; }
@@ -235,7 +236,7 @@ dialog.pop.pop-books { background: #0d0c0b; }
 .bt-row .bt-credit { position: absolute; z-index: 1; translate: -50% -100%; }
 /* on the shelf: the same two-line label, under "On the Bookstand" */
 .bt-shelf-in .bt-credit { margin-top: -6px; }
-.bt-shelf-books li { display: flex; }
+.bt-shelf-books li { display: flex; flex: 0 0 calc(100% / var(--cols)); min-width: 0; }
 .bt-shelf-book { flex: 1; display: grid; grid-template-rows: auto auto auto; justify-items: center; align-content: start; gap: 3px; padding: 0 8px;
   border: 0; background: none; color: inherit; cursor: pointer; text-align: center; font: inherit; }
 .bt-shelf-book img { height: min(31vw, 190px, 30vh); width: auto; max-width: 100%; object-fit: cover; border-radius: 1px; position: relative; z-index: 1;
@@ -243,12 +244,12 @@ dialog.pop.pop-books { background: #0d0c0b; }
 .bt-shelf-book::before { content: ""; grid-row: 1; grid-column: 1; align-self: end; justify-self: stretch; height: 9px; margin: 0 -8px -9px;
   background: linear-gradient(180deg, #e8b87a, #c4874a 45%, #8e5a2b); box-shadow: 0 8px 12px rgba(0,0,0,.5); }   /* the oak board */
 .bt-shelf-book img { grid-row: 1; grid-column: 1; }
-.bt-shelf-book b { margin-top: 14px; font: 700 12px/1.25 Arimo, Arial, sans-serif; letter-spacing: .02em; }
+.bt-shelf-book b { margin-top: 14px; font: 700 12px/1.25 Arimo, Arial, sans-serif; letter-spacing: .02em; text-wrap: balance; }   /* (Dec 14) a long title splits into even lines, never one word alone */
 .bt-shelf-book small { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
 .bt-shelf-book:hover img, .bt-shelf-book:focus-visible img { transform: translateY(-4px) scale(1.03); }
 .bt-shelf-book:focus-visible { outline: none; }
 .bt-shelf-book:focus-visible b { text-decoration: underline; }
-@media (min-width: 760px) { .bt-shelf-books { grid-template-columns: repeat(6, minmax(0, 1fr)); } .bt-shelf-book img { height: min(14vw, 210px, 38vh); } }
+@media (min-width: 760px) { .bt-shelf-books { --cols: var(--cols-desk, 6); } .bt-shelf-book img { height: min(14vw, 210px, 38vh); } }
 /* the book you picked, up close */
 .bt-card { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; padding: 70px 16px 24px;
   background: rgba(8,7,6,.5); -webkit-backdrop-filter: blur(10px) brightness(.8); backdrop-filter: blur(10px) brightness(.8); }   /* the room still there, softly */
