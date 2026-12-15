@@ -254,6 +254,31 @@ html.locked .post-sign { filter: opacity(0); }           /* walking up to a plac
   .directory .new { margin-left: auto; font-size: 6.5px; letter-spacing: .14em; color: #e9c46a; }   /* (Dec 1) NEW, in gold */
   html.nrp-holiday .cue { bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 112px); }   /* so the cue sits a row higher */
 }
+/* (Dec 15, Kathi) THE DIRECTORY ON WIDE SCREENS TOO. Here the whole room shows, so the bottom of the screen is taken
+   (the NEBULA sign and the "Jukebox" and "Bookstand" signs sit there): the directory goes along the TOP, in the middle,
+   between "777 Daydream St." and the sound buttons, in the same lettering as "777 Daydream St." (10px). The buttons are
+   in the room's own order, left to right (CSS "order" moves them; the phone's grid keeps the HTML order):
+       NEWSSTAND | JUKEBOX | WISHING WALL | CAFE | BOOKSTAND | GALLERY
+   one row on a laptop; on a narrower wide screen (an iPad sideways) two rows of three. */
+@media (min-aspect-ratio: 9/10) {
+  .directory { display: grid; grid-auto-flow: column; gap: 5px; position: fixed; z-index: 5; padding: 5px; border-radius: 6px;
+    left: 50%; transform: translateX(-50%); top: max(10px, env(safe-area-inset-top, 0px)); }
+  .directory button { border: 0; margin: 0; cursor: pointer; padding: 7px 11px; border-radius: 3px; white-space: nowrap;
+    font: 700 10px/1 "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif; letter-spacing: .2em; text-transform: uppercase;
+    font-variant-emoji: text; }
+  .directory button:active { background-color: rgba(255,255,255,.3); }
+  html.nrp-holiday .directory .d-holiday { display: flex; align-items: center; gap: 6px; }
+  .directory .new { font-size: 7.5px; letter-spacing: .14em; color: #e9c46a; }
+  .directory [data-pop="newsstand"] { order: 1; } .directory [data-pop="juke"] { order: 2; } .directory [data-pop="wall"] { order: 3; }
+  .directory [data-pop="cafe"] { order: 4; } .directory [data-pop="books"] { order: 5; } .directory [data-pop="gallery"] { order: 6; }
+}
+@media (min-aspect-ratio: 9/10) and (max-width: 1099px) {
+  .directory { grid-auto-flow: row; grid-template-columns: repeat(3, auto); }
+}
+@media (min-aspect-ratio: 9/10) and (max-width: 779px) {   /* (a small window: three rows of two, as on a phone) */
+  .directory { grid-template-columns: repeat(2, auto); }
+}
+@media (min-aspect-ratio: 9/10) and (hover: hover) { .directory button:hover { background-color: rgba(255,255,255,.18); } }
 
 /* --- THE POPUPS. Each popup is a <dialog>: the browser's own popup box. It covers the screen, keeps the keyboard
    inside itself while open, and closes with the Escape key all by itself. --- */
@@ -602,7 +627,7 @@ body.leaving::before { opacity: 1; }
 <div class="tag crystal" id="tag" hidden></div>
 <p class="cue" id="cue" aria-hidden="true">Scroll down</p>
 
-<!-- The directory by the door (shows on phones only): the same four places as buttons.
+<!-- The directory by the door (on phones; since Dec 15 on wide screens too, along the top: see its styles): the same four places as buttons.
      (Nov 1) The 2 x 2 grid fills left to right, top to bottom, so the order of the buttons here IS the order on
      screen:   WISHING WALL | CAFE
                NEWSSTAND    | GALLERY
@@ -997,7 +1022,7 @@ if (window.NRP_ROOM === "-winter" && window.NRSnowfall) {
     pop.showModal();
     pop.scrollTop = 0;                                      // every popup opens at its beginning, however you left it last time
     pop.dispatchEvent(new Event("opened"));                 // (the Jukebox and the Bookstand set themselves up on this)
-    if (MAP_STAR[name] && window.NRMap) window.NRMap.stamp(MAP_STAR[name]);   // (THE MAP OF NEBULA: a star, see STEP 8½)
+    if (MAP_STAR[name]) mapStar(MAP_STAR[name]);            // (THE MAP OF NEBULA: a star, see STEP 8½)
   }                                                         // (after it's open: a closed popup has nothing to scroll)
   // (one listener for the whole page: it catches a click on any button with data-pop, in the room or the directory)
   document.addEventListener("click", e => { const b = e.target.closest("[data-pop]"); if (b) openPop(b.dataset.pop); });
@@ -1207,7 +1232,8 @@ if (window.NRP_ROOM === "-winter" && window.NRSnowfall) {
   }
   drawJar();
   const wj = $("wj"), msg = $("wj-msg");
-  function openJar() { wj.hidden = false; msg.textContent = ""; msg.classList.remove("err"); setTimeout(() => $("wj-name").focus(), 50); }
+  function openJar() { wj.hidden = false; msg.textContent = ""; msg.classList.remove("err"); setTimeout(() => $("wj-name").focus(), 50);
+    if (typeof mapStar === "function") mapStar("wordjar"); }   // (THE MAP OF NEBULA: the Word Jar's star lights as it opens)
   function closeJar() { wj.hidden = true; }
   popCafe.querySelectorAll("[data-jar]").forEach(j => j.addEventListener("click", openJar));
   $("wj-x").addEventListener("click", closeJar);
@@ -1227,7 +1253,7 @@ if (window.NRP_ROOM === "-winter" && window.NRSnowfall) {
     save(load().concat({ name, words: w.join(" "), at: Date.now() })); drawJar();          // into this visitor's own jar, right away
     sendStrip({ name, words: w.join(" "), website: $("wj-site").value });                // and on to the sheet, for Kathi to approve
     msg.textContent = `Thank you, ${name}. Your strip is in the jar.`;
-    if (window.NRMap) window.NRMap.stamp("wordjar");        // (THE MAP OF NEBULA: Leave a kind word in the Word Jar)
+    mapStar("wordjar");                                     // (THE MAP OF NEBULA: Leave a kind word in the Word Jar)
     $("wj-words").value = ""; $("wj-count").textContent = `0 of ${MAX_WORDS} words`;
   });
 
@@ -1237,6 +1263,9 @@ if (window.NRP_ROOM === "-winter" && window.NRSnowfall) {
      arrive with the place in the address (cafe#juke, #books, #wordjar; also #gallery, #cafe, #newsstand, #wall), which
      opens it as soon as the room can. */
   const MAP_STAR = { juke: "jukebox", books: "bookstand" };
+  function mapStar(id) {                                    // (if the map's file hasn't loaded yet, the star waits for it)
+    if (window.NRMap) window.NRMap.stamp(id); else (window.NRMapQ = window.NRMapQ || []).push(id);
+  }
   function goTo(card) {
     if (card === "wordjar") { openPop("cafe"); setTimeout(openJar, 450); return; }
     openPop(card);
@@ -1282,6 +1311,6 @@ if (window.NRP_ROOM === "-winter") {
      on the way out, and the holiday music, which picks up where it was in the last room. Everything is in assets/sound.js. -->
 <script src="../assets/sound.js?v=3" defer></script>
 <!-- THE MAP OF NEBULA: the Winter Ball's star chart, shared by every room (assets/map.js) -->
-<script src="../assets/map.js?v=1" defer></script>
+<script src="../assets/map.js?v=2" defer></script>
 </body>
 </html>
