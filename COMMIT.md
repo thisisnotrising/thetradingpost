@@ -1,3 +1,15 @@
+# Holiday Special teaser: prints go on sale Dec 20 (Dec 15)
+
+Newsstand, commit messages: "Newsstand: Holiday Special teaser's last page announces the prints (1/3: picture)",
+"(2/3: link)", "(3/3: notes)"
+- Kathi: the teaser's last page (assets/img/tbh-holiday-teaser/p13.webp) now reads PRINTS GO ON SALE EXCLUSIVELY AT THE
+  TRADING POST ON DEC 20., with GET YOUR COPY AT NEBULARISING.MEDIA as its bottom line (was TEA TIME STARTS WED 11:11 AM
+  SLC / READ ON SUBSTACK.). Same page design: the header, the cream paper and the brown ink stay; the headline is set in
+  Inter Tight Bold and the bottom line in Roboto Medium, matched letter for letter to the old page.
+- The bottom line is a link to nebularising.media (links in ISSUES["to-be-human-holiday-special"], data.js); it used to
+  open Episode 1 on Substack. Its invisible button was widened to fit the longer line.
+- Browsers can hold the old page for a few minutes; a hard refresh (Ctrl/Cmd+Shift+R) shows the new one.
+
 # The street gets door 9: Nebula 9 (Dec 9)
 
 Storefront, commit messages: "Storefront: door 9 (1/6: pictures)", "(2/6: link card)", "(3/6: code)", "(4/6: page)",
