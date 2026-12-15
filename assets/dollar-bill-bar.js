@@ -442,6 +442,7 @@ $("db-form").addEventListener("submit", async e => {
   const note = await ready(1200); if (note) drawBill(wcv, draft, 1200, note);   // THUNK: the bar's stamp lands (and INCOGNITO HUMAN, if no name)
   const wrap = $("db-wrap"); wrap.classList.remove("thunk"); void wrap.offsetWidth; wrap.classList.add("thunk");
   await wait(reduceMotion ? 0 : 700);
+  if (window.NRMap) window.NRMap.stamp("dollar");           // (THE MAP OF NEBULA: Leave a note at the Dollar Bill Bar, assets/map.js)
   const heart = { serial: draft.serial, note: text, name, at: draft.at };
   saveMine(mine().filter(m => m.serial !== heart.serial).concat(heart));   // remembered in this browser ("You left this")
   shared = shared.filter(b => b.serial !== heart.serial).concat(heart);     // and up on the ceiling straight away
