@@ -21,6 +21,9 @@
       iPhones don't let a page turn its own audio up or down, so every recording is made at the right loudness
       before it goes in the folder.
    6. Turning the music on starts it straight away (Kathi, Dec 14: no needle drop).
+   8. THE GLOW (Kathi, Dec 15): browsers only let a page make sound after a tap, click or key (scrolling doesn't count),
+      so while the music is on but waiting for that tap, the music button glows softly and a small note under it says
+      "Tap anywhere for music". Tapping the glowing button itself starts the music too (it doesn't turn it off).
    7. MAKING WAY: when a room plays a song of its own (the Nebula Theater's film, World Wings), the music pauses, and
       picks up where it was once that song stops. Any audio or video on the page that is actually heard counts.
 
@@ -156,7 +159,7 @@
     music.src = HERE + MUSIC[track].file;
     if (t > 1) music.addEventListener("loadedmetadata", () => { try { music.currentTime = Math.min(t, (music.duration || t + 1) - 1); } catch (e) {} }, { once: true });
   }
-  music.addEventListener("ended", () => { cue(track + 1, 0); music.play().catch(() => { waiting = true; }); mark(); });
+  music.addEventListener("ended", () => { cue(track + 1, 0); music.play().catch(() => { setWaiting(true); }); mark(); });
   music.addEventListener("playing", () => { if (music.currentTime < 3 && tagged !== track) { tagged = track; showTag(); } });   // a song starting
   let tagged = -1;
   music.addEventListener("timeupdate", () => { if (Date.now() - lastMark > 2000) { lastMark = Date.now(); mark(); } });
@@ -166,10 +169,17 @@
     session("playback");
     if (!music.src) { const b = bookmark(); if (b && b.i < MUSIC.length) cue(b.i, b.t); else cue(0, 0); }
     const p = music.play();
-    waiting = false;
-    if (p && p.catch) p.catch(() => { waiting = true; });           // not allowed yet: the next tap tries again
+    setWaiting(false);
+    if (p && p.catch) p.catch(() => { setWaiting(true); });         // not allowed yet: the next tap tries again (and it glows)
   }
-  function stopMusic() { mark(); music.pause(); waiting = false; heldFor = false; session("ambient"); }
+  function stopMusic() { mark(); music.pause(); setWaiting(false); heldFor = false; session("ambient"); }
+  // THE GLOW (8 above): while the music is on but waiting for a tap, the music button glows and the note shows
+  function setWaiting(v) {
+    waiting = !!v;
+    const lit = waiting && on.music && !nested;
+    btn.music.classList.toggle("nr-wait", lit); hint.classList.toggle("on", lit);
+    show();                                                          // (the button's spoken label says so too)
+  }
 
   // MAKING WAY (7 above): any other audio or video on the page that is playing and not muted pauses the music
   let holding = false, heldFor = false;
@@ -248,6 +258,18 @@
   .nr-sound-tip { position: fixed; z-index: 8; pointer-events: none; padding: 7px 10px; border-radius: 4px; color: #fff; background: rgba(20,14,10,.8);
     font: 700 10px/1 "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif; letter-spacing: .18em; text-transform: uppercase; opacity: 0; transition: opacity .3s; }
   .nr-sound-tip.on { opacity: 1; }
+  .nr-sound-bar button { position: relative; }
+  .nr-sound-bar button.nr-wait::after { content: ""; position: absolute; inset: -3px; border-radius: inherit; pointer-events: none;
+    box-shadow: 0 0 14px 3px rgba(255,236,196,.8), inset 0 0 8px rgba(255,236,196,.55); animation: nr-glow 2.6s ease-in-out infinite; }
+  html[data-nr-sound-tone="dark"] .nr-sound-bar button.nr-wait::after { box-shadow: 0 0 14px 3px rgba(196,150,62,.7), inset 0 0 6px rgba(196,150,62,.45); }
+  @keyframes nr-glow { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+  .nr-sound-hint { position: absolute; right: 0; top: calc(100% + 10px); white-space: nowrap; padding: 7px 10px; pointer-events: none;
+    border-radius: min(4px, var(--nr-sound-radius, 4px)); color: #fff; background: rgba(20,14,10,.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); font: 700 9.5px/1 "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif;
+    letter-spacing: .2em; text-transform: uppercase; opacity: 0; transition: opacity .6s; }
+  .nr-sound-hint.on { opacity: 1; }
+  html[data-nr-sound-place="bottom"] body > .nr-sound-bar .nr-sound-hint { top: auto; bottom: calc(100% + 10px); }
+  @media (prefers-reduced-motion: reduce) { .nr-sound-bar button.nr-wait::after { animation: none; opacity: .85; } }
   .nr-sound-tag { position: fixed; z-index: 7; max-width: min(72vw, 340px); padding: 8px 12px; border: 0; border-radius: min(4px, var(--nr-sound-radius, 4px)); cursor: pointer; text-align: right;
     color: #fff; background: rgba(20,14,10,.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); font: 500 12px/1.3 "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif;
@@ -274,14 +296,15 @@
     [["music", "Music"], ["sound", "Sound"]].forEach(([k, word]) => {
       const b = btn[k]; b.type = "button"; b.innerHTML = ICON[k + (on[k] ? "On" : "Off")];
       b.setAttribute("aria-pressed", on[k]); b.setAttribute("aria-label", `${word} ${on[k] ? "on" : "off"}. Turn ${word.toLowerCase()} ${on[k] ? "off" : "on"}`);
+      if (k === "music" && on.music && waiting && !nested) b.setAttribute("aria-label", "Music on, waiting for a tap. Start the music");
       b.title = `${word} ${on[k] ? "on" : "off"}`;
     });
     if (flashKind) {
       const r = btn[flashKind].getBoundingClientRect();
       tip.textContent = btn[flashKind].title; (bar.parentNode || document.body).appendChild(tip);
       tip.style.top = (low() ? r.top - tip.offsetHeight - 8 : r.bottom + 8) + "px"; tip.style.right = Math.max(8, innerWidth - r.right - 10) + "px"; tip.classList.add("on");
-      clearTimeout(tipT); tipT = setTimeout(() => tip.classList.remove("on"), 1400);
-      tag.classList.remove("on");                                    // (one note at a time under the buttons)
+      clearTimeout(tipT); tipT = setTimeout(() => { tip.classList.remove("on"); setWaiting(waiting); }, 1400);
+      tag.classList.remove("on"); hint.classList.remove("on");       // (one note at a time under the buttons)
     }
   }
   // the song's name, under the buttons for a few seconds; tap it for the credit card
@@ -295,7 +318,7 @@
     tag.setAttribute("aria-label", `Now playing: ${m.title} by ${m.artist}. Open the credit`);
     (bar.parentNode || document.body).appendChild(tag);
     tag.style.top = (low() ? r.top - tag.offsetHeight - 10 : r.bottom + 10) + "px"; tag.style.right = Math.max(8, innerWidth - r.right) + "px";
-    tip.classList.remove("on");                                      // (one note at a time under the buttons)
+    tip.classList.remove("on"); hint.classList.remove("on");          // (one note at a time under the buttons)
     tag.classList.add("on"); clearTimeout(tagT); tagT = setTimeout(() => tag.classList.remove("on"), 6000);
   }
   const card = document.createElement("dialog"); card.className = "nr-credit"; card.setAttribute("aria-label", "Now playing");
@@ -323,11 +346,16 @@
     show(kind === "music" && on.music && MUSIC.length ? null : kind);   // (music on: the "Now playing" tag says so, no extra note)
     listeners.forEach(f => { try { f(kind, on[kind]); } catch (e) {} });
   }
-  btn.music.addEventListener("click", () => set("music", !on.music));
+  btn.music.addEventListener("click", () => {
+    if (on.music && waiting) { mixer(); startMusic(); tagged = track; showTag(); return; }   // glowing: this tap starts it
+    set("music", !on.music);
+  });
   btn.sound.addEventListener("click", () => { if (on.sound) play("click"); set("sound", !on.sound); });
+  const hint = document.createElement("span"); hint.className = "nr-sound-hint"; hint.setAttribute("aria-hidden", "true");
+  hint.textContent = matchMedia("(hover: hover) and (pointer: fine)").matches ? "Click anywhere for music" : "Tap anywhere for music";
   const own = document.documentElement.dataset.nrSoundClass;      // the page's own button style (Nebula 9's crystal)
   if (own) [btn.music, btn.sound].forEach(b => b.classList.add(...own.split(/\s+/), "nr-own"));
-  bar.append(btn.music, btn.sound);
+  bar.append(btn.music, btn.sound, hint);
   // the buttons follow the visitor into whichever popup is open (a popup covers everything else on the page)
   function follow() {
     const open = [...document.querySelectorAll("dialog[open]:not(.nr-credit)")].pop(), home = open || document.body;   // (not the small credit card)
@@ -345,7 +373,7 @@
     document.head.appendChild(css); show(); follow();
     new MutationObserver(follow).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"] });
     // try the music straight away: some browsers allow it if the visitor has been here before; most wait for a tap
-    if (on.music && MUSIC.length && bookmark()) startMusic(); else if (on.music && MUSIC.length) waiting = true;
+    if (on.music && MUSIC.length && bookmark()) startMusic(); else if (on.music && MUSIC.length) setWaiting(true);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
 
