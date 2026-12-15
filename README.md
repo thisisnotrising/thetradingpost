@@ -16,6 +16,15 @@ speakeasy/index.html    THE SPEAK (behind door 9¾), as a STAGE SET like THE POS
                         RESTROOM door (its walls open Kevin Kermes's 3x5 Napkin), with everything live laid on top in percentages of each
                         picture. Its look, bones and behaviour are all in this one file. What's on the stage, what Dan says
                         on it, and what Kathi says at the bar: assets/data.js, PART 4.
+assets/map.js           THE MAP OF NEBULA (Dec 2026): the Winter Ball's scavenger hunt, the constellation Aquarius, eleven stars
+                        that light up gold as guests explore, in the order of the street: Nebula 9 (wings and crowns, a
+                        pose, the Giving Tree, the guestbook, the theater), THE SPEAK (the Dollar Bill Bar, THE CELLAR,
+                        THE REST), Nebula Cafe (the Jukebox, the Word Jar, the Bookstand).
+                        One file for every room, Nebula 9 included (it loads /thetradingpost/assets/map.js): the stars are kept in
+                        the browser, so a star lit in one room is lit in all of them. Its button joins the Music and Sound buttons
+                        in each room's corner (from Dec 20; backstage browsers before). The list of stars, their words and their
+                        doors (Nebula 9 ?go=, THE POST cafe#juke, THE SPEAK #dollar/#cellar/#rest) are at the top of the file; each room's own
+                        file says where it lights its stars (search for NRMap).
 assets/dollar-bill-bar.js / .css   THE DOLLAR BILL BAR, at THE SPEAK's bar (Dec 2026): visitors write a secret note on a 1 HEART
                         note, sign THE HUMAN line (or stay Incognito Human) and staple it to the bar's ceiling for every visitor; THE LEDGER
                         keeps every one. The bills live in Kathi's "Dollar Bill Bar" Google Sheet (tick Hide to take one down).
