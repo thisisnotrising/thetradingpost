@@ -1043,8 +1043,8 @@ document.querySelectorAll("canvas.dust").forEach(canvas => {
    Dollar Bill Bar lights one (assets/dollar-bill-bar.js); walking into THE CELLAR or THE REST lights theirs (show,
    above: mapStar). Their stars on the map open them right here (NRMap.local); from another room they arrive as
    #dollar (THE SPEAK opens in the bar, and the card opens once the lights are up), #cellar or #rest. */
-function mapStar(id) {                                                       // (the map's file loads after this page's own script)
-  if (window.NRMap) window.NRMap.stamp(id); else addEventListener("nr-map-ready", () => window.NRMap.stamp(id), { once: true });
+function mapStar(id) {                                                       // (the map's file loads after this page's own script:
+  if (window.NRMap) window.NRMap.stamp(id); else (window.NRMapQ = window.NRMapQ || []).push(id);   // the star waits for it)
 }
 function toDollar() {
   if (room !== "bar") go("bar");
@@ -1063,12 +1063,12 @@ if (mapDollar) toDollar();
 })();
 </script>
 <!-- THE DOLLAR BILL BAR: everything it does (after the page's own script, which opens it like every other popup) -->
-<script src="../assets/dollar-bill-bar.js?v=2026-12-01c"></script>
+<script src="../assets/dollar-bill-bar.js?v=2026-12-15"></script>
 <!-- (Dec 14) SOUND & MUSIC: the two buttons in the corner, a click on every button, the doors, and the holiday music,
      which keeps playing as you walk between THE SPEAK's rooms (they're all this one page). Everything is in assets/sound.js. -->
 <script src="../assets/sound.js?v=3" defer></script>
 <!-- THE MAP OF NEBULA: the Winter Ball's star chart, shared by every room (assets/map.js) -->
-<script src="../assets/map.js?v=1" defer></script>
+<script src="../assets/map.js?v=2" defer></script>
 </body>
 </html>
 
