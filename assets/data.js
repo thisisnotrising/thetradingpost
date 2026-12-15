@@ -414,8 +414,9 @@ window.NR = {
        the back cover (memoir02TeaserBack). Same spreads as the full Episode 1: EPISODE 1 faces OH SHIT., PROLOGUE
        faces its photo. (Nov 10, later) p05 now reads EPISODE 1 instead of CHAPTER 1 (redrawn in the same Sora Light,
        same size and spot), and two closing pages from Kathi's holiday designs come after the last page of text:
-       p12 THIS IS NOT HALLMARK. (it faces that last page) and p13 TEA TIME STARTS WED 11:11 AM SLC, whose bottom
-       line reads READ ON SUBSTACK. and is a link. Her 1080 x 1350 designs are scaled to the page width with their
+       p12 THIS IS NOT HALLMARK. (it faces that last page) and p13, whose bottom line is a link. (Dec 15) p13 now reads
+       PRINTS GO ON SALE EXCLUSIVELY AT THE TRADING POST ON DEC 20., and its bottom line GET YOUR COPY AT
+       NEBULARISING.MEDIA links to nebularising.media (was TEA TIME STARTS WED 11:11 AM SLC / READ ON SUBSTACK.). Her 1080 x 1350 designs are scaled to the page width with their
        own background extended top and bottom. One inside back cover in the PDF's own red (#a70804) evens the page
        count, so TEA TIME faces red and the back cover sits alone. The contents row for Episode 1 (p03) jumps to its
        opener (p05); Episodes 2-5 aren't in the teaser, so their rows aren't buttons. */
@@ -425,7 +426,7 @@ window.NR = {
       insideFront: false, insideBack: "#a70804",
       links: [
         { page: 3, to: 5, label: "Episode 1: Oh Shit.", x: 268, y: 166, w: 410, h: 138 },
-        { page: 13, href: "https://chiefabsurdistofficer.substack.com/p/episode-1-oh-shit", label: "Read Episode 1 on Substack (opens a new tab)", x: 69, y: 920, w: 234, h: 42 }
+        { page: 13, href: "https://nebularising.media", label: "Get your copy at nebularising.media (opens a new tab)", x: 69, y: 920, w: 449, h: 42 }
       ]
     },
 
