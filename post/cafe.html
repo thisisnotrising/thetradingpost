@@ -997,6 +997,7 @@ if (window.NRP_ROOM === "-winter" && window.NRSnowfall) {
     pop.showModal();
     pop.scrollTop = 0;                                      // every popup opens at its beginning, however you left it last time
     pop.dispatchEvent(new Event("opened"));                 // (the Jukebox and the Bookstand set themselves up on this)
+    if (MAP_STAR[name] && window.NRMap) window.NRMap.stamp(MAP_STAR[name]);   // (THE MAP OF NEBULA: a star, see STEP 8½)
   }                                                         // (after it's open: a closed popup has nothing to scroll)
   // (one listener for the whole page: it catches a click on any button with data-pop, in the room or the directory)
   document.addEventListener("click", e => { const b = e.target.closest("[data-pop]"); if (b) openPop(b.dataset.pop); });
@@ -1226,8 +1227,29 @@ if (window.NRP_ROOM === "-winter" && window.NRSnowfall) {
     save(load().concat({ name, words: w.join(" "), at: Date.now() })); drawJar();          // into this visitor's own jar, right away
     sendStrip({ name, words: w.join(" "), website: $("wj-site").value });                // and on to the sheet, for Kathi to approve
     msg.textContent = `Thank you, ${name}. Your strip is in the jar.`;
+    if (window.NRMap) window.NRMap.stamp("wordjar");        // (THE MAP OF NEBULA: Leave a kind word in the Word Jar)
     $("wj-words").value = ""; $("wj-count").textContent = `0 of ${MAX_WORDS} words`;
   });
+
+  /* STEP 8½ · THE MAP OF NEBULA (Dec 15, assets/map.js): three of the Winter Ball's eleven stars are here, under
+     "Nebula Cafe". Walking into the Jukebox or the Bookstand lights theirs (in enter, STEP 6); a strip in the Word Jar
+     lights its own. The map's stars for THE POST open their place right here (NRMap.local), and from another room they
+     arrive with the place in the address (cafe#juke, #books, #wordjar; also #gallery, #cafe, #newsstand, #wall), which
+     opens it as soon as the room can. */
+  const MAP_STAR = { juke: "jukebox", books: "bookstand" };
+  function goTo(card) {
+    if (card === "wordjar") { openPop("cafe"); setTimeout(openJar, 450); return; }
+    openPop(card);
+  }
+  const mapHere = () => window.NRMap.local("post", goTo);
+  if (window.NRMap) mapHere(); else addEventListener("nr-map-ready", mapHere, { once: true });
+  const asked = location.hash.slice(1);
+  if (/^(juke|books|gallery|wordjar|cafe|newsstand|wall)$/.test(asked)) {
+    history.replaceState(null, "", location.pathname + location.search);
+    let tries = 0;                                          // (the Jukebox and the Bookstand need their script first)
+    const when = () => { if ((asked === "juke" || asked === "books") && !window.NRP_walkUp && ++tries < 40) return setTimeout(when, 200); goTo(asked); };
+    setTimeout(when, 900);
+  }
 
   /* STEP 9 · LEAVING: back out to Daydream St. through white light (the storefront fades in from it) */
   document.querySelector(".back").addEventListener("click", e => {
@@ -1259,5 +1281,7 @@ if (window.NRP_ROOM === "-winter") {
 <!-- (Dec 14) SOUND & MUSIC: the two buttons in the corner (they move beside a popup's ×), a click on every button, the door
      on the way out, and the holiday music, which picks up where it was in the last room. Everything is in assets/sound.js. -->
 <script src="../assets/sound.js?v=3" defer></script>
+<!-- THE MAP OF NEBULA: the Winter Ball's star chart, shared by every room (assets/map.js) -->
+<script src="../assets/map.js?v=1" defer></script>
 </body>
 </html>
