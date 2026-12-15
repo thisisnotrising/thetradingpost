@@ -337,6 +337,7 @@ function drawWall(landingSerial) {
 }
 new ResizeObserver(() => { if (dialog.open && columns() !== lastCols) drawWall(); }).observe(wall);   // a phone turned sideways: rows redone
 function opened() {
+  if (window.NRMap) window.NRMap.stamp("dollar"); else (window.NRMapQ = window.NRMapQ || []).push("dollar");   // (THE MAP OF NEBULA: lights as you walk up to the bar)
   const bar = barRoom.querySelector("img"); backImg.src = bar.currentSrc || bar.src;   // the bar itself, blurred behind
   dialog.scrollTop = 0;
   drawWall();
@@ -442,7 +443,7 @@ $("db-form").addEventListener("submit", async e => {
   const note = await ready(1200); if (note) drawBill(wcv, draft, 1200, note);   // THUNK: the bar's stamp lands (and INCOGNITO HUMAN, if no name)
   const wrap = $("db-wrap"); wrap.classList.remove("thunk"); void wrap.offsetWidth; wrap.classList.add("thunk");
   await wait(reduceMotion ? 0 : 700);
-  if (window.NRMap) window.NRMap.stamp("dollar");           // (THE MAP OF NEBULA: Leave a note at the Dollar Bill Bar, assets/map.js)
+  if (window.NRMap) window.NRMap.stamp("dollar"); else (window.NRMapQ = window.NRMapQ || []).push("dollar");   // (THE MAP OF NEBULA: Leave a note at the Dollar Bill Bar, assets/map.js)
   const heart = { serial: draft.serial, note: text, name, at: draft.at };
   saveMine(mine().filter(m => m.serial !== heart.serial).concat(heart));   // remembered in this browser ("You left this")
   shared = shared.filter(b => b.serial !== heart.serial).concat(heart);     // and up on the ceiling straight away

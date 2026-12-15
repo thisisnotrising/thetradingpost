@@ -8,7 +8,9 @@
       site on the same address, loads /thetradingpost/assets/map.js). Every room on the same address shares one
       browser notebook ("localStorage"), so a star lit in THE SPEAK is already lit when the guest walks into Nebula 9.
    2. THE STARS are listed once, in STARS below: what to do, where it is, and the door that takes you there.
-   3. A ROOM LIGHTS A STAR with one line: window.NRMap && NRMap.stamp("jukebox"). (Each room's own file says where.)
+   3. A ROOM LIGHTS A STAR with one line: NRMap.stamp("jukebox"), or, if this file hasn't loaded yet (a slow phone),
+      (window.NRMapQ = window.NRMapQ || []).push("jukebox"), and the star lights as soon as it does. (Each room's own
+      file says where.)
       A small note slides in at the top ("Star 7 of 11 lit"); tapping it opens the map.
    4. THE MAP BUTTON sits with the Music and Sound buttons in the corner (sound.js's bar), dressed like them. If a
       room has no sound bar, the map makes its own corner button.
@@ -48,7 +50,7 @@
     { id: "wings",     group: "Nebula 9",    short: "Wings and crowns", what: "Try on wings and crowns",             where: "The Dressing Room and the Glam Chair", place: "nebula", card: "dressing", star: "88 Aquarii (the foot)",      x: 41,  y: 185, lx: 11,  ly: 3 },
     { id: "pose",      group: "Nebula 9",    short: "Strike a pose",    what: "Strike a pose",                       where: "The Photobooth",                       place: "nebula", card: "booth",    star: "Tau (the knee)",             x: 76,  y: 132, lx: 11,  ly: 3 },
     { id: "giving",    group: "Nebula 9",    short: "Meet the 20",      what: "Meet the 20",                         where: "The Giving Tree",                      place: "nebula", card: "vol1",     star: "b1 Aquarii (the water)",     x: 18,  y: 177, lx: 0,   ly: -9 },
-    { id: "guestbook", group: "Nebula 9",    short: "The guestbook",    what: "Sign the guestbook",                  where: "Hang your cover on the Photo Wall",    place: "nebula", card: "booth",    star: "Psi-1 (above the water)",    x: 30,  y: 100, lx: -11, ly: 3 },
+    { id: "guestbook", group: "Nebula 9",    short: "The guestbook",    what: "Sign the guestbook",                  where: "Hang your cover on the Photo Wall",    place: "nebula", card: "wall",     star: "Psi-1 (above the water)",    x: 30,  y: 100, lx: -11, ly: 3 },
     { id: "theater",   group: "Nebula 9",    short: "The theater",      what: "Visit the theater",                   where: "Nebula Theater",                       place: "nebula", card: "theater",  star: "Eta (the jar's tip)",        x: 96,  y: 36,  lx: -11, ly: 3 },
     { id: "dollar",    group: "THE SPEAK",   short: "Dollar Bill Bar",  what: "Leave a note at the Dollar Bill Bar", where: "The bar",                              place: "speak",  card: "dollar",   star: "Ancha (the hip)",            x: 132, y: 91,  lx: 11,  ly: 3 },
     { id: "cellar",    group: "THE SPEAK",   short: "THE CELLAR",       what: "Visit THE CELLAR",                    where: "Through the red door",                 place: "speak",  card: "cellar",   star: "Sigma (below the hip, left)", x: 108, y: 111, lx: -9,  ly: -5 },
@@ -235,7 +237,6 @@
   }
 
   /* ---------- the card ---------- */
-  const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen"];
   let dlg = null;
   function build() {
     if (dlg) return dlg;
@@ -244,10 +245,10 @@
       f.href = "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Oswald:wght@500;600&display=swap";
       document.head.appendChild(f);
     }
-    dlg = document.createElement("dialog"); dlg.className = "nr-map"; dlg.setAttribute("aria-label", "A Map of Nebula");
+    dlg = document.createElement("dialog"); dlg.className = "nr-map"; dlg.setAttribute("aria-label", "Explore Nebula 9: the map");
     dlg.innerHTML = `<button class="x" type="button" aria-label="Close">&times;</button>
-      <p class="k">NOT RISING &middot; Winter Ball 2026</p><h2 tabindex="-1" autofocus>A Map of Nebula</h2>
-      <p class="sub">Find all ${WORDS[STARS.length] || STARS.length} stars. Each one lights up as you go.</p>
+      <p class="k">NOT RISING &middot; Winter Ball 2026</p><h2 tabindex="-1" autofocus>Explore Nebula 9</h2>
+      <p class="sub">Find all ${STARS.length} stars. Each one lights up as you go.</p>
       <div class="sky"></div><p class="count" aria-live="polite"></p><p class="all" hidden>You lit up all of Nebula.</p><ol></ol>
       <p class="fine">Just for fun, at your own pace. Your stars are kept on this phone or computer.</p>`;
     document.body.appendChild(dlg);
@@ -255,7 +256,11 @@
     dlg.addEventListener("click", e => {
       if (e.target === dlg) { const r = dlg.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close(); }
       const st = e.target.closest(".st"); if (st) { const row = dlg.querySelectorAll("ol .go")[+st.dataset.i]; if (row) { row.focus(); row.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" }); } }
-      const b = e.target.closest("button.go"); if (b) { const s = STARS[+b.dataset.i]; dlg.close(); locals[s.place](s.card); }
+      // GO lights the star (Kathi, Dec 15: "after they've hit Go or entered the room"). Here: the place opens, and
+      // lights its own star as it does; a moment later the map makes sure. A door to another room: the star waits
+      // in this tab (sessionStorage) and lights in that room soon after you arrive, if walking in hasn't already.
+      const b = e.target.closest("button.go"); if (b) { const s = STARS[+b.dataset.i]; dlg.close(); locals[s.place](s.card); setTimeout(() => stamp(s.id), 1500); }
+      const a = e.target.closest("a.go"); if (a) { try { sessionStorage.setItem("nr-map-go", STARS[+a.dataset.i].id); } catch (err) {} }
     });
     dlg.addEventListener("close", () => { fresh = null; });
     return dlg;
@@ -273,7 +278,7 @@
       const inner = `<span class="n" aria-hidden="true">${i + 1}</span><span><b>${s.what}</b>${s.where ? `<small>${s.where}</small>` : ""}</span><i>${on ? "&#x2726;&#xFE0E; Lit" : "Go &#x2192;&#xFE0E;"}</i>`;
       const label = `Star ${i + 1}, ${on ? "lit" : "not lit yet"}: ${s.what}, ${s.group}${s.where ? ", " + s.where : ""}. Go there`;
       return head + `<li>${here ? `<button class="go${on ? " on" : ""}" type="button" data-i="${i}" aria-label="${label}">${inner}</button>`
-        : `<a class="go${on ? " on" : ""}" href="${DOOR[s.place](s.card)}" data-sound="door" aria-label="${label}">${inner}</a>`}</li>`;
+        : `<a class="go${on ? " on" : ""}" href="${DOOR[s.place](s.card)}" data-i="${i}" data-sound="door" aria-label="${label}">${inner}</a>`}</li>`;
     }).join("");
   }
 
@@ -346,5 +351,13 @@
   };
   paintButton();
   if (document.body) seatLater(); else addEventListener("DOMContentLoaded", seatLater);
+  // stars lit before this file loaded (a room's own script can run first on a slow phone) waited in NRMapQ: light them now
+  const waiting = Array.isArray(window.NRMapQ) ? window.NRMapQ.splice(0) : [];
+  window.NRMapQ = { push: id => stamp(id) };                         // (and anything pushed from now on lights at once)
+  waiting.forEach(id => stamp(id));
+  try {                                                              // (a star whose Go brought you through a door: see the map's clicks)
+    const went = sessionStorage.getItem("nr-map-go"); sessionStorage.removeItem("nr-map-go");
+    if (went) setTimeout(() => stamp(went), 4000);
+  } catch (err) {}
   dispatchEvent(new Event("nr-map-ready"));
 })();
