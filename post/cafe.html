@@ -229,6 +229,7 @@ html.locked .post-sign { filter: opacity(0); }           /* walking up to a plac
   font: 700 10px/1 "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif; letter-spacing: .2em; text-transform: uppercase;
   text-decoration: none; padding: 6px 9px; border-radius: 3px; }   /* (crystal glass: see above) */
 .back:hover { background-color: rgba(255,255,255,.12); }
+@media (max-width: 359px) { .back { letter-spacing: .04em; font-size: 9px; left: 10px; } }   /* (the tiniest phones: clear of the corner's three buttons, Map, Music, Sound) */
 .back:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
 .cue { position: fixed; z-index: 5; left: 50%; bottom: max(16px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); margin: 0;
@@ -1306,8 +1307,8 @@ if (window.NRP_ROOM === "-winter") {
 </script>
 <!-- (Dec 14) SOUND & MUSIC: the two buttons in the corner (they move beside a popup's ×), a click on every button, the door
      on the way out, and the holiday music, which picks up where it was in the last room. Everything is in assets/sound.js. -->
-<script src="../assets/sound.js?v=3" defer></script>
+<script src="../assets/sound.js?v=7" defer></script>
 <!-- THE MAP OF NEBULA: the Winter Ball's star chart, shared by every room (assets/map.js) -->
-<script src="../assets/map.js?v=3" defer></script>
+<script src="../assets/map.js?v=7" defer></script>
 </body>
 </html>

@@ -318,6 +318,9 @@ html:has(#topbar:not([hidden])) { --nr-sound-top: 46px; }   /* (Dec 14) the Musi
 @media (hover: hover) { .back:hover, .topbar:hover { background-color: rgba(255,255,255,.14); } }
 .back { position: fixed; z-index: 6; top: calc(env(safe-area-inset-top, 0px) + 10px); left: max(16px, env(safe-area-inset-left, 0px)); text-decoration: none; padding: 7px 10px; border-radius: 3px; }
 .back:focus-visible, .go:focus-visible, .panel button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (max-width: 359px) { .back.label, .back { letter-spacing: .04em; font-size: 9px; padding: 7px 7px; left: 10px; } }   /* (the tiniest phones: clear of the corner's three buttons, Map, Music, Sound) */
+/* (Dec 16) a phone on its side: the corner has three buttons now, so a card's x moves to its top left corner, clear of them */
+@media (orientation: landscape) and (max-height: 559px) { dialog.pop .close { right: auto; left: -14px; } }
 .tag { position: fixed; z-index: 7; pointer-events: none; white-space: nowrap; transform: translate(14px, 14px); padding: 8px 12px; border-radius: 3px; }
 .cue { position: fixed; z-index: 5; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); transform: translateX(-50%); margin: 0;
   display: grid; justify-items: center; gap: 6px; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.8); pointer-events: none; transition: opacity .4s; }
@@ -351,9 +354,13 @@ html:has(#topbar:not([hidden])) { --nr-sound-top: 46px; }   /* (Dec 14) the Musi
 
 /* ---- THE POPUPS: built like THE POST's (the room dimmed and blurred behind, a card, a crystal button, a round x) ---- */
 dialog.pop { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 16px; border: 0; box-sizing: border-box;
-  background: rgba(6,6,8,.84); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); color: var(--ink); overscroll-behavior: contain; }
+  background: rgba(6,6,8,.84); color: var(--ink); overscroll-behavior: contain; }
 dialog.pop[open] { display: grid; place-items: center; animation: fade .35s ease-out; }
-dialog.pop::backdrop { background: transparent; }
+/* (Dec 16) the blur is on the sheet behind the card (::backdrop), not on the card: a blur on the card itself pinned the
+   corner's Map, Music and Sound buttons to the card, so they scrolled away with it. (opacity .999 on the card:
+   too little to see, but it keeps the glass inside as clear as before; without it the panes turn milky.) */
+dialog.pop { opacity: .999; }
+dialog.pop::backdrop { background: transparent; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 @keyframes fade { from { opacity: 0; } }
 .box { position: relative; display: grid; justify-items: center; gap: 20px; outline: none; animation: pop .35s cubic-bezier(.2,.7,.2,1); }
 @keyframes pop { from { opacity: 0; scale: .92; } }
@@ -1060,9 +1067,9 @@ go(location.hash.slice(1) in ROOMS ? location.hash.slice(1) : "passage", true);
 <script src="../assets/dollar-bill-bar.js?v=2026-12-15"></script>
 <!-- (Dec 14) SOUND & MUSIC: the two buttons in the corner, a click on every button, the doors, and the holiday music,
      which keeps playing as you walk between THE SPEAK's rooms (they're all this one page). Everything is in assets/sound.js. -->
-<script src="../assets/sound.js?v=3" defer></script>
+<script src="../assets/sound.js?v=7" defer></script>
 <!-- THE MAP OF NEBULA: the Winter Ball's star chart, shared by every room (assets/map.js) -->
-<script src="../assets/map.js?v=3" defer></script>
+<script src="../assets/map.js?v=7" defer></script>
 </body>
 </html>
 

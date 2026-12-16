@@ -340,9 +340,15 @@
   const own = document.documentElement.dataset.nrSoundClass;      // the page's own button style (Nebula 9's crystal)
   if (own) [btn.music, btn.sound].forEach(b => b.classList.add(...own.split(/\s+/), "nr-own"));
   bar.append(btn.music, btn.sound, hint);
-  // the buttons follow the visitor into whichever popup is open (a popup covers everything else on the page)
+  // the buttons follow the visitor into whichever popup is open (a popup covers everything else on the page). When one
+  // popup opens over another (a close-up over the Glam Chair, the map over any card), they go to the one that opened
+  // LAST, the one on top: `pile` remembers the order (Dec 16; before, it was the last one written in the page, so over
+  // the Glam Chair's close-up the buttons were stuck underneath)
+  let pile = [];
   function follow() {
-    const open = [...document.querySelectorAll("dialog[open]")].pop(), home = open || document.body;
+    const opened = [...document.querySelectorAll("dialog[open]")];
+    pile = pile.filter(d => opened.includes(d)); opened.forEach(d => { if (!pile.includes(d)) pile.push(d); });
+    const home = pile[pile.length - 1] || document.body;
     if (bar.parentNode !== home) home.appendChild(bar);
   }
   // another room in this browser (another tab, or the popup's inner room) changed a switch: follow it
