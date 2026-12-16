@@ -18,7 +18,11 @@
 <meta property="og:image:alt" content="The Post at 777 Daydream St.: a black-and-gold shopfront with a lit Newsstand window, a red door marked 9¾ and a black door marked 10.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Oswald:wght@600&family=Arimo:ital,wght@0,400..700;1,400..700&display=swap">
+<!-- THE FONTS NEVER HOLD THE PAGE UP (Dec 16): a plain stylesheet link makes the browser show nothing until Google answers.
+     media="print" means "not needed for the screen", so the page carries on; once the file arrives, onload switches it to "all"
+     and the lettering swaps in. (noscript: the plain link, for a browser without JavaScript.) -->
+<link rel="stylesheet" id="fonts-css" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Oswald:wght@600&family=Arimo:ital,wght@0,400..700;1,400..700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Oswald:wght@600&family=Arimo:ital,wght@0,400..700;1,400..700&display=swap"></noscript>
 <style>
   /* basic reset: no page margin, phone notches respected */
   html { box-sizing: border-box; } *, *::before, *::after { box-sizing: inherit; }
@@ -113,7 +117,7 @@ html.from-light body::after { content: ""; position: fixed; inset: 0; z-index: 2
 <script>window.NRNS_BASE = "../assets/img/";</script>
 <script src="../assets/data.js?v=2026-12-16-vol1"></script>
 <script src="../assets/vendor/page-flip.browser.js"></script>
-<script src="../assets/newsstand.js?v=2026-12-16-vol1"></script>
+<script src="../assets/newsstand.js?v=2026-12-16-steady"></script>
 <!-- (Dec 14) SOUND & MUSIC: on its own, this page gets the two buttons (bottom right, see the top of the page), clicks,
      and doors on its two signposts. Inside THE POST's popup it only clicks: THE POST around it has the buttons and the music. -->
 <script src="../assets/sound.js?v=7" defer></script>
