@@ -80,7 +80,11 @@
   ------------------------------------------------------------------
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Arimo:wght@400;700&family=Caveat:wght@700&display=swap">
+<!-- THE FONTS NEVER HOLD THE PAGE UP (Dec 16): a plain stylesheet link makes the browser show nothing until Google answers.
+     media="print" means "not needed for the screen", so the page carries on; once the file arrives, onload switches it to "all"
+     and the lettering swaps in. (noscript: the plain link, for a browser without JavaScript.) -->
+<link rel="stylesheet" id="fonts-css" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Arimo:wght@400;700&family=Caveat:wght@700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Arimo:wght@400;700&family=Caveat:wght@700&display=swap"></noscript>
 <style>
 /* ================================================================
    PART 1 · THE LOOK
