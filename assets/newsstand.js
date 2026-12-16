@@ -416,11 +416,10 @@
         return { html, goto };
       }
 
-      await Promise.all([
+      await Promise.race([new Promise(r => setTimeout(r, 15000)), Promise.all([   // (15 seconds at most, so a picture that never comes can't hold the magazine)
         loadImages(imagesFor(f, is)),
-        document.fonts ? document.fonts.ready : null,
         ...(document.fonts ? ["700 16px Arimo", "500 16px Arimo", "400 16px Arimo", "italic 700 16px Arimo"].map(s => document.fonts.load(s).catch(() => {})) : [])
-      ]);
+      ])]);
 
       room.innerHTML = "";
       const pages = [], goto = {};
@@ -864,7 +863,7 @@
       const two = fit((r.width - 2 * m) / 2, r.height - 2 * m);                 // each page of a spread
       const one = fit(r.width - 2 * m, r.height - 2 * BAR);                     // one page alone
       const spread = two >= 140 && two >= one * 0.75;
-      const w = spread ? two : one;
+      const w = Math.max(60, spread ? two : one);              // (never zero: if the popup around it closes mid-opening, there's no room to measure for a moment)
       return { w, h: Math.floor(w / ratio), spread, gutter: Math.floor((r.width - (spread ? 2 * w : w)) / 2) };
     }
 
@@ -908,6 +907,7 @@
     }
 
     function updateCounter(i) {
+      if (!book) return;                                        // (the magazine was put back while a page was still turning)
       const n = book.getPageCount(), open = openPages(i);
       counter.textContent = `${open.map(p => p + 1).join("–")} / ${n}`;   // "6–7 / 58" on a spread
       btnPrev.disabled = i <= 0;
@@ -992,6 +992,8 @@
       try { await showIssue(f, btn); } finally { opening = false; }
     }
 
+    // an animation's end, or a moment after it should have ended: some phones never report it (locked mid-flight, say)
+    const ended = (anim, ms) => Promise.race([anim.finished.catch(() => {}), new Promise(r => setTimeout(r, ms + 400))]);
     async function showIssue(f, btn) {
       openBtn = btn;
       history.replaceState(null, "", "#" + f.issue);              // the address bar now shows this magazine's own link
@@ -1023,11 +1025,11 @@
       if (flyer.decode) await Promise.race([flyer.decode().catch(() => {}), new Promise(r => setTimeout(r, 150))]);   // picture ready before it moves (never wait more than 0.15 s)
       const dx = to.left - from.left, dy = to.top - from.top, s = to.width / from.width;
       reader.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, delay: 250, fill: "forwards", easing: "ease-out" });
-      await flyer.animate([
+      await ended(flyer.animate([
         { transform: "translate(0,0) scale(1) rotate(0deg)", transformOrigin: "0 0" },
         { transform: `translate(${dx * 0.45}px, ${dy * 0.45 - 40}px) scale(${1 + (s - 1) * 0.5}) rotate(-3deg)`, transformOrigin: "0 0", offset: 0.45 },
         { transform: `translate(${dx}px, ${dy}px) scale(${s}) rotate(0deg)`, transformOrigin: "0 0" }
-      ], { duration: 700, easing: "cubic-bezier(.3,.7,.2,1)", fill: "forwards" }).finished;
+      ], { duration: 700, easing: "cubic-bezier(.3,.7,.2,1)", fill: "forwards" }), 700);
       reader.style.opacity = "1";
       flyer.remove();
       btnClose.focus();
@@ -1051,7 +1053,7 @@
         }
       };
       if (reduceMotion) return done();
-      reader.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250 }).finished.then(done);
+      ended(reader.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250 }), 250).then(done);
     }
 
     btnClose.addEventListener("click", closeReader);
@@ -1231,6 +1233,7 @@
     else addEventListener("load", () => whenQuiet(preBuild), { once: true });
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  // (Dec 16) this file is loaded after the stand's own HTML, so it can start at once, without waiting for sound.js and map.js
+  if (document.readyState === "loading" && !document.getElementById("nrns-toast")) document.addEventListener("DOMContentLoaded", start);
   else start();
 })();

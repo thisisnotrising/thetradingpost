@@ -2083,6 +2083,9 @@
     let built = false;
     if (LIVE) fontsReady.then(() => built && build());
     const ready = LIVE ? Promise.all([textures(), Promise.race([fontsReady, new Promise(r => setTimeout(r, 3000))])]) : Promise.resolve();
+    // NEVER STUCK ON TELEPORTING (Dec 16): the street's picture gets 12 seconds; then the sign fades anyway, so the doors and
+    // signs can be used, and the picture is painted in whenever it does arrive. (arrive() twice does no harm.)
+    setTimeout(arrive, 12000);
     ready.then(() => { const p = build(); built = true; return p; }).then(() => { arrive(); startFalling(); });
     if ("ResizeObserver" in window) {
       let t, lastW = root.clientWidth;                         // only repaint when the width really changes
@@ -2090,6 +2093,8 @@
     }
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  // (Dec 16) this file is loaded after the street's own HTML, so it can start at once. Waiting for the whole page would also
+  // wait for sound.js and map.js, and if either of those stalled, the street would never open.
+  if (document.readyState === "loading" && !document.getElementById("nrsf-teleport")) document.addEventListener("DOMContentLoaded", start);
   else start();
 })();
