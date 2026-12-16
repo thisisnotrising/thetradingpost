@@ -27,8 +27,9 @@
       pauses it, NRSound.hold(false) lets it come back (Kathi, Dec 15: in the Nebula Theater, the film's own Sound
       button is the only one, so the holiday music stays away the whole time the film is showing).
    8. THE GLOW (Kathi, Dec 15): browsers only let a page make sound after a tap, click or key (scrolling doesn't count),
-      so while the music is on but waiting for that tap, the music button glows softly and a small note under it says
-      "Tap anywhere for music". Tapping the glowing button itself starts the music too (it doesn't turn it off).
+      so while the music is on but waiting for that tap, the music button glows softly (Dec 16: no note under it any
+      more, "Tap anywhere for music": it made the page too busy). Tapping the glowing button itself starts the music
+      too (it doesn't turn it off), and so does a tap anywhere else.
    9. THE SHUFFLE (Kathi, Dec 15: so people don't hear the same song every time): each visit deals the playlist like a
       deck of cards, in a fresh random order, and a visit never opens with the song that opened the visitor's last visit
       (the browser remembers that one song). The order then holds for the whole visit: it rides along with the bookmark
@@ -206,7 +207,7 @@
   function setWaiting(v) {
     waiting = !!v;
     const lit = waiting && on.music && !nested && !held;               // (not while a room holds the music: a tap wouldn't start it there)
-    btn.music.classList.toggle("nr-wait", lit); hint.classList.toggle("on", lit);
+    btn.music.classList.toggle("nr-wait", lit);                      // (Dec 16, Kathi: no "Tap anywhere for music" note: the page looked too busy; the button's soft glow is enough)
     show();                                                          // (the button's spoken label says so too)
   }
 
