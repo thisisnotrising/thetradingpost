@@ -21,14 +21,16 @@
       iPhones don't let a page turn its own audio up or down, so every recording is made at the right loudness
       before it goes in the folder.
    6. Turning the music on starts it straight away (Kathi, Dec 14: no needle drop).
+   7. MAKING WAY: when a room plays a song of its own (the Nebula Theater's film, World Wings), the music pauses, and
+      picks up where it was once that song stops. Any audio or video on the page that is actually heard counts.
    8. THE GLOW (Kathi, Dec 15): browsers only let a page make sound after a tap, click or key (scrolling doesn't count),
       so while the music is on but waiting for that tap, the music button glows softly and a small note under it says
       "Tap anywhere for music". Tapping the glowing button itself starts the music too (it doesn't turn it off).
-   7. MAKING WAY: when a room plays a song of its own (the Nebula Theater's film, World Wings), the music pauses, and
-      picks up where it was once that song stops. Any audio or video on the page that is actually heard counts.
-      A room can also hold the music for as long as it likes, whether its own sound is on or off: NRSound.hold(true)
-      pauses it, NRSound.hold(false) lets it come back (Kathi, Dec 15: in the Nebula Theater, the film's own Sound
-      button is the only one, so the holiday music stays away the whole time the film is showing).
+   9. THE SHUFFLE (Kathi, Dec 15: so people don't hear the same song every time): each visit deals the playlist like a
+      deck of cards, in a fresh random order, and a visit never opens with the song that opened the visitor's last visit
+      (the browser remembers that one song). The order then holds for the whole visit: it rides along with the bookmark
+      through every door (door 9 too). When every song has played, the deck is shuffled again, never repeating the song
+      that just ended. No song names or credit card on screen (Kathi, Dec 15: it crowded the phone view).
 
    BACKSTAGE (Dec 14; LIVE since Dec 14): while LIVE below is false, the rooms make no sound for visitors: sound.js stops right at the
    start and nothing appears. It plays only in a browser that has opened the sound check page (soundcheck.html) or any
@@ -72,19 +74,18 @@
     click: ["glass-1.mp3", "glass-2.mp3", "glass-3.mp3"],            // Kenney "Interface Sounds" glass 1-3 (CC0)
     door: ["door.mp3"]                                               // Pixabay: "Opening Door" by soundreality
   };
-  const MUSIC = window.NR_MUSIC || [                                 // the playlist (in assets/sound/music/): in order,
-    { file: "music/everlasting-yule.mp3", title: "Everlasting Yule", artist: "Home for the Holidays" },      // then round
-    { file: "music/nothing-on-my-christmas-list.mp3", title: "Nothing on My Christmas List but You", artist: "Mindme" },   // again
-    { file: "music/together-for-christmas.mp3", title: "Together for Christmas", artist: "Home for the Holidays" },
-    { file: "music/december-night.mp3", title: "December Night", artist: "Home for the Holidays" }
-  ];                                                                 // (Kathi, Dec 14: Everlasting Yule first)
-  // the credit (Kathi, Dec 14: credit them and link out, like Yoke Lore in the theater). Each song's name shows under
-  // the buttons for a few seconds when it starts; tapping it opens a small card, and the card's button is the way out.
-  const CREDIT = { via: "Epidemic Sound", link: "https://www.epidemicsound.com/", button: "Hear more at Epidemic Sound" };
+  const MUSIC = window.NR_MUSIC || [                                 // the playlist (in assets/sound/playlist/), Kathi's
+    { file: "playlist/here-comes-lofi-claus.mp3", title: "Here Comes Lofi Claus", artist: "Guustavv" },     // "Tuned" set
+    { file: "playlist/santas-beard.mp3", title: "Santa's Beard", artist: "Frook" },                         // (Dec 15).
+    { file: "playlist/sleigh-it-aint-so.mp3", title: "Sleigh It Ain't So", artist: "Jobii" },               // Played in a
+    { file: "playlist/shotgunning-eggnog.mp3", title: "Shotgunning Eggnog", artist: "Timothy Infinite" },   // shuffled
+    { file: "playlist/sad-christmas.mp3", title: "Sad Christmas", artist: "Justnormal" },                   // order (9
+    { file: "playlist/santas-plus-one.mp3", title: "Santa's Plus One", artist: "Mizlo" }                    // above)
+  ];
   const DEFAULT = { sound: true, music: true };                      // Kathi, Dec 14: sound on, music on
 
   /* ---------- 2. THE SWITCHES (remembered in the browser) ---------- */
-  const KEY = { sound: "nr-sound", music: "nr-music" }, SPOT = "nr-music-spot";
+  const KEY = { sound: "nr-sound", music: "nr-music" }, SPOT = "nr-music-spot", LAST = "nr-music-last";
   function read(k) { try { const v = localStorage.getItem(KEY[k]); return v === null ? DEFAULT[k] : v !== "off"; } catch (e) { return DEFAULT[k]; } }
   function write(k, on) { try { localStorage.setItem(KEY[k], on ? "on" : "off"); } catch (e) {} }
   const on = { sound: read("sound"), music: read("music") };
@@ -151,26 +152,48 @@
     }
   };
 
-  /* ---------- 4. THE MUSIC (one audio player, a playlist, and a bookmark) ---------- */
+  /* ---------- 4. THE MUSIC (one audio player, a shuffled playlist, and a bookmark) ---------- */
   const music = new Audio(); music.preload = "none"; music.setAttribute("playsinline", "");
   let track = 0, waiting = false, pausedByHiding = false, lastMark = 0;
+  // THE SHUFFLE (9 above). order = this visit's running order (song numbers from MUSIC, e.g. [3, 0, 5, 1, 4, 2]);
+  // at = how far along that order we are. The song playing is MUSIC[order[at]].
+  let order = [], at = 0;
+  function deal(avoid) {                                             // a freshly shuffled deck, not starting with `avoid`
+    const o = MUSIC.map((_, i) => i);
+    for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }   // (Fisher-Yates:
+    if (o.length > 1 && o[0] === avoid) { const j = 1 + Math.floor(Math.random() * (o.length - 1)); [o[0], o[j]] = [o[j], o[0]]; }   // every order equally likely)
+    return o;
+  }
   function session(type) { try { if (navigator.audioSession && navigator.audioSession.type !== type) navigator.audioSession.type = type; } catch (e) {} }
-  function bookmark() { try { return JSON.parse(sessionStorage.getItem(SPOT)); } catch (e) { return null; } }
-  function mark() { if (!music.src) return; try { sessionStorage.setItem(SPOT, JSON.stringify({ i: track, t: music.currentTime || 0 })); } catch (e) {} }
-  function cue(i, t) {                                              // load track i, ready to start t seconds in
-    track = ((i % MUSIC.length) + MUSIC.length) % MUSIC.length;
+  function bookmark() {                                              // this visit's bookmark, if it fits this playlist
+    try {
+      const b = JSON.parse(sessionStorage.getItem(SPOT));
+      const fits = b && Array.isArray(b.o) && b.o.length === MUSIC.length && b.o.every(n => MUSIC[n]) && MUSIC[b.o[b.a]];
+      return fits ? b : null;                                        // (an old or broken bookmark: a fresh deal instead)
+    } catch (e) { return null; }
+  }
+  function mark() { if (!music.src) return; try { sessionStorage.setItem(SPOT, JSON.stringify({ o: order, a: at, t: music.currentTime || 0 })); } catch (e) {} }
+  function cue(a, t) {                                               // load the song at place a in the order, ready t seconds in
+    if (a >= order.length) { order = deal(order[order.length - 1]); a = 0; }   // the deck ran out: shuffle again
+    at = a; track = order[at];
     music.src = HERE + MUSIC[track].file;
     if (t > 1) music.addEventListener("loadedmetadata", () => { try { music.currentTime = Math.min(t, (music.duration || t + 1) - 1); } catch (e) {} }, { once: true });
   }
-  music.addEventListener("ended", () => { cue(track + 1, 0); music.play().catch(() => { setWaiting(true); }); mark(); });
-  music.addEventListener("playing", () => { if (music.currentTime < 3 && tagged !== track) { tagged = track; showTag(); } });   // a song starting
-  let tagged = -1;
+  music.addEventListener("ended", () => { cue(at + 1, 0); music.play().catch(() => { setWaiting(true); }); mark(); });
   music.addEventListener("timeupdate", () => { if (Date.now() - lastMark > 2000) { lastMark = Date.now(); mark(); } });
-  function startMusic() {                                           // from the bookmark, or from the first song
+  function startMusic() {                                           // from the bookmark, or from a fresh deal
     if (nested || !on.music || !MUSIC.length) return;
     if (holding) { heldFor = true; return; }                         // another song is playing: wait for it to finish
     session("playback");
-    if (!music.src) { const b = bookmark(); if (b && b.i < MUSIC.length) cue(b.i, b.t); else cue(0, 0); }
+    if (!music.src) {
+      const b = bookmark();
+      if (b) { order = b.o; cue(b.a, b.t); }                         // same visit, another room: carry on
+      else {                                                         // a new visit: deal, and remember its first song
+        let last = -1; try { const v = localStorage.getItem(LAST); if (v !== null) last = +v; } catch (e) {}
+        order = deal(last); cue(0, 0);
+        try { localStorage.setItem(LAST, order[0]); } catch (e) {}
+      }
+    }
     const p = music.play();
     setWaiting(false);
     if (p && p.catch) p.catch(() => { setWaiting(true); });         // not allowed yet: the next tap tries again (and it glows)
@@ -179,17 +202,17 @@
   // THE GLOW (8 above): while the music is on but waiting for a tap, the music button glows and the note shows
   function setWaiting(v) {
     waiting = !!v;
-    const lit = waiting && on.music && !nested && !held;               // (not while a room holds the music: a tap wouldn't start it there)
+    const lit = waiting && on.music && !nested;
     btn.music.classList.toggle("nr-wait", lit); hint.classList.toggle("on", lit);
     show();                                                          // (the button's spoken label says so too)
   }
 
   // MAKING WAY (7 above): any other audio or video on the page that is playing and not muted pauses the music
-  let holding = false, heldFor = false, held = false;             // (held: a room asked to hold the music: NRSound.hold)
+  let holding = false, heldFor = false;
   const others = new Set();
   const heard = m => !m.paused && !m.ended && !m.muted && m.volume > 0;
   function makeWay() {
-    const busy = held || [...others].some(heard);
+    const busy = [...others].some(heard);
     if (busy && !holding) { holding = true; if (!music.paused) { mark(); music.pause(); heldFor = true; } }
     else if (!busy && holding) { holding = false; if (heldFor && on.music && !stoppedHere) { heldFor = false; startMusic(); } }
   }
@@ -243,7 +266,7 @@
   css.textContent = `
   .nr-sound-bar { position: fixed; z-index: 7; display: flex; gap: 8px;
     top: calc(var(--nr-sound-top, 0px) + max(10px, env(safe-area-inset-top, 0px))); right: max(12px, env(safe-area-inset-right, 0px)); }
-  dialog .nr-sound-bar { top: max(10px, env(safe-area-inset-top, 0px)); }   /* (Kathi, Dec 15: in the top right corner in every card too, not moved in for a close button) */
+  dialog .nr-sound-bar { right: calc(max(10px, env(safe-area-inset-right, 0px)) + 54px); top: max(10px, env(safe-area-inset-top, 0px)); }
   .nr-sound-bar button { width: 40px; height: 40px; padding: 9px; border: 0; border-radius: var(--nr-sound-radius, 50%); cursor: pointer; color: #fff;
     -webkit-tap-highlight-color: transparent; }
   .nr-sound-bar button:not(.nr-own) { isolation: isolate;
@@ -272,24 +295,7 @@
     letter-spacing: .2em; text-transform: uppercase; opacity: 0; transition: opacity .6s; }
   .nr-sound-hint.on { opacity: 1; }
   html[data-nr-sound-place="bottom"] body > .nr-sound-bar .nr-sound-hint { top: auto; bottom: calc(100% + 10px); }
-  @media (prefers-reduced-motion: reduce) { .nr-sound-bar button.nr-wait::after { animation: none; opacity: .85; } }
-  .nr-sound-tag { position: fixed; z-index: 7; max-width: min(72vw, 340px); padding: 8px 12px; border: 0; border-radius: min(4px, var(--nr-sound-radius, 4px)); cursor: pointer; text-align: right;
-    color: #fff; background: rgba(20,14,10,.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); font: 500 12px/1.3 "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif;
-    opacity: 0; transform: translateY(-4px); transition: opacity .5s, transform .5s; pointer-events: none; }
-  .nr-sound-tag.on { opacity: 1; transform: none; pointer-events: auto; }
-  .nr-sound-tag small { display: block; font-size: 9.5px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; opacity: .75; }
-  dialog.nr-credit { box-sizing: border-box; width: min(88vw, 380px); border: 0; padding: 54px 26px 26px; color: #f1ece2; background: rgba(22,17,14,.94);
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), 0 24px 70px rgba(0,0,0,.6); font: 15px/1.45 "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif; text-align: center; }
-  dialog.nr-credit::backdrop { background: rgba(0,0,0,.55); }
-  .nr-credit .k { font-size: 10.5px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; color: #c9b98f; }
-  .nr-credit h2 { margin: 8px 0 4px; font: 800 24px/1.15 "Helvetica Neue", Helvetica, Arial, sans-serif; }
-  .nr-credit p { margin: 0 0 4px; } .nr-credit .via { margin: 10px 0 22px; font-size: 13px; opacity: .75; }
-  .nr-credit .go, .nr-credit .back { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin: 0 4px 10px; padding: 12px 16px; border: 0; cursor: pointer;
-    color: #fff; text-decoration: none; font: 700 11.5px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase;
-    background: linear-gradient(135deg, rgba(255,255,255,.34), rgba(255,255,255,.08) 42%, rgba(255,255,255,.04) 58%, rgba(255,255,255,.2));
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), inset 0 1px 0 rgba(255,255,255,.9), 0 4px 14px rgba(0,0,0,.28); }
-  .nr-credit .x { position: absolute; top: max(10px, env(safe-area-inset-top, 0px)); right: 10px; width: 40px; height: 40px; border: 0; background: none; color: #fff; font-size: 28px; line-height: 1; cursor: pointer; }`;
+  @media (prefers-reduced-motion: reduce) { .nr-sound-bar button.nr-wait::after { animation: none; opacity: .85; } }`;
   const bar = document.createElement("div"); bar.className = "nr-sound-bar"; bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Music and sound");
   const btn = { music: document.createElement("button"), sound: document.createElement("button") };
   const tip = document.createElement("span"); tip.className = "nr-sound-tip"; tip.setAttribute("aria-hidden", "true");
@@ -307,50 +313,21 @@
       tip.textContent = btn[flashKind].title; (bar.parentNode || document.body).appendChild(tip);
       tip.style.top = (low() ? r.top - tip.offsetHeight - 8 : r.bottom + 8) + "px"; tip.style.right = Math.max(8, innerWidth - r.right - 10) + "px"; tip.classList.add("on");
       clearTimeout(tipT); tipT = setTimeout(() => { tip.classList.remove("on"); setWaiting(waiting); }, 1400);
-      tag.classList.remove("on"); hint.classList.remove("on");       // (one note at a time under the buttons)
+      hint.classList.remove("on");                                    // (one note at a time under the buttons)
     }
   }
-  // the song's name, under the buttons for a few seconds; tap it for the credit card
-  const tag = document.createElement("button"); tag.type = "button"; tag.className = "nr-sound-tag"; tag.setAttribute("data-sound", "click");
-  let tagT = 0;
-  function showTag() {
-    if (nested || !bar.isConnected || !MUSIC.length) return;
-    const m = MUSIC[track], r = bar.getBoundingClientRect();
-    tag.innerHTML = ""; const k = document.createElement("small"); k.textContent = "Now playing";
-    tag.append(k, document.createTextNode(`${m.title} · ${m.artist}`));
-    tag.setAttribute("aria-label", `Now playing: ${m.title} by ${m.artist}. Open the credit`);
-    (bar.parentNode || document.body).appendChild(tag);
-    tag.style.top = (low() ? r.top - tag.offsetHeight - 10 : r.bottom + 10) + "px"; tag.style.right = Math.max(8, innerWidth - r.right) + "px";
-    tip.classList.remove("on"); hint.classList.remove("on");          // (one note at a time under the buttons)
-    tag.classList.add("on"); clearTimeout(tagT); tagT = setTimeout(() => tag.classList.remove("on"), 6000);
-  }
-  const card = document.createElement("dialog"); card.className = "nr-credit"; card.setAttribute("aria-label", "Now playing");
-  card.innerHTML = '<button class="x" type="button" aria-label="Close">×</button><div class="k">Now playing</div><h2></h2><p class="by"></p>' +
-    '<p class="via"></p><a class="go" target="_blank" rel="noopener"></a><br><button class="back" type="button">← Back</button>';
-  function openCard() {
-    const m = MUSIC[track];
-    card.querySelector("h2").textContent = m.title; card.querySelector(".by").textContent = m.artist;
-    card.querySelector(".via").textContent = "Music via " + CREDIT.via;
-    const go = card.querySelector(".go"); go.href = m.link || CREDIT.link; go.textContent = (m.button || CREDIT.button) + " →";
-    tag.classList.remove("on"); if (!card.isConnected) document.body.appendChild(card);
-    if (!card.open) card.showModal();
-  }
-  tag.addEventListener("click", openCard);
-  card.querySelector(".x").addEventListener("click", () => card.close());
-  card.querySelector(".back").addEventListener("click", () => card.close());
-  card.addEventListener("click", e => { if (e.target === card) card.close(); });   // a tap outside the card closes it
 
   const listeners = [];
   function set(kind, value) {
     on[kind] = !!value; write(kind, on[kind]);
     if (kind === "sound") { mixer(); if (on.sound) play("click"); }
-    if (kind === "music") { if (on.music) { stoppedHere = false; mixer(); startMusic(); tagged = track; showTag(); } else { stoppedHere = true; stopMusic(); } }
+    if (kind === "music") { if (on.music) { stoppedHere = false; mixer(); startMusic(); } else { stoppedHere = true; stopMusic(); } }
     if (!on.music) session("ambient");
-    show(kind === "music" && on.music && MUSIC.length ? null : kind);   // (music on: the "Now playing" tag says so, no extra note)
+    show(kind);                                                      // a quick "Music on" / "Sound off" note
     listeners.forEach(f => { try { f(kind, on[kind]); } catch (e) {} });
   }
   btn.music.addEventListener("click", () => {
-    if (on.music && waiting) { mixer(); startMusic(); tagged = track; showTag(); return; }   // glowing: this tap starts it
+    if (on.music && waiting) { mixer(); startMusic(); return; }      // glowing: this tap starts it
     set("music", !on.music);
   });
   btn.sound.addEventListener("click", () => { if (on.sound) play("click"); set("sound", !on.sound); });
@@ -361,7 +338,7 @@
   bar.append(btn.music, btn.sound, hint);
   // the buttons follow the visitor into whichever popup is open (a popup covers everything else on the page)
   function follow() {
-    const open = [...document.querySelectorAll("dialog[open]:not(.nr-credit)")].pop(), home = open || document.body;   // (not the small credit card)
+    const open = [...document.querySelectorAll("dialog[open]")].pop(), home = open || document.body;
     if (bar.parentNode !== home) home.appendChild(bar);
   }
   // another room in this browser (another tab, or the popup's inner room) changed a switch: follow it
@@ -386,7 +363,6 @@
     set, get sound() { return on.sound; }, get music() { return on.music; },
     onChange: f => listeners.push(f),
     now: () => ({ title: MUSIC.length ? MUSIC[track].title : "", artist: MUSIC.length ? MUSIC[track].artist : "", t: music.currentTime || 0, playing: !music.paused, waiting }),
-    hold: v => { held = !!v; makeWay(); setWaiting(waiting); },                         // NRSound.hold(true): the music steps aside until hold(false)
-    credit: openCard, SOUNDS, MUSIC, CREDIT, MADE
+    SOUNDS, MUSIC, MADE
   };
 })();
