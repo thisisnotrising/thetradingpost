@@ -254,29 +254,25 @@ html.locked .post-sign { filter: opacity(0); }           /* walking up to a plac
   .directory .new { margin-left: auto; font-size: 6.5px; letter-spacing: .14em; color: #e9c46a; }   /* (Dec 1) NEW, in gold */
   html.nrp-holiday .cue { bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 112px); }   /* so the cue sits a row higher */
 }
-/* (Dec 15, Kathi) THE DIRECTORY ON WIDE SCREENS TOO. Here the whole room shows, so the bottom of the screen is taken
-   (the NEBULA sign and the "Jukebox" and "Bookstand" signs sit there): the directory goes along the TOP, in the middle,
-   between "777 Daydream St." and the sound buttons, in the same lettering as "777 Daydream St." (10px). The buttons are
-   in the room's own order, left to right (CSS "order" moves them; the phone's grid keeps the HTML order):
-       NEWSSTAND | JUKEBOX | WISHING WALL | CAFE | BOOKSTAND | GALLERY
-   one row on a laptop; on a narrower wide screen (an iPad sideways) two rows of three. */
+/* (Dec 15, Kathi) THE DIRECTORY ON WIDE SCREENS TOO, just as on a phone: flush at the bottom in the middle, stacked
+   two across (WISHING WALL | CAFE, JUKEBOX | BOOKSTAND, NEWSSTAND | GALLERY), the same size. It fits between the room's
+   "Jukebox" and "Bookstand" signs, and the arrows still hold here (the Newsstand and the Jukebox are to the left, the
+   Wishing Wall up and left, the Cafe ahead, the Bookstand up and right, the LIFE Gallery to the right). The "Scroll
+   down" cue moves up above it, as on a phone. */
 @media (min-aspect-ratio: 9/10) {
-  .directory { display: grid; grid-auto-flow: column; gap: 5px; position: fixed; z-index: 5; padding: 5px; border-radius: 6px;
-    left: 50%; transform: translateX(-50%); top: max(10px, env(safe-area-inset-top, 0px)); }
-  .directory button { border: 0; margin: 0; cursor: pointer; padding: 7px 11px; border-radius: 3px; white-space: nowrap;
-    font: 700 10px/1 "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif; letter-spacing: .2em; text-transform: uppercase;
+  .directory { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; position: fixed; z-index: 5; padding: 5px; border-radius: 6px;
+    left: 50%; transform: translateX(-50%); bottom: max(14px, env(safe-area-inset-bottom, 0px)); }
+  .directory button { border: 0; margin: 0; cursor: pointer; padding: 8px 10px; border-radius: 3px; text-align: left; white-space: nowrap;
+    font: 700 8px/1 "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif; letter-spacing: .18em; text-transform: uppercase;
     font-variant-emoji: text; }
   .directory button:active { background-color: rgba(255,255,255,.3); }
   html.nrp-holiday .directory .d-holiday { display: flex; align-items: center; gap: 6px; }
-  .directory .new { font-size: 7.5px; letter-spacing: .14em; color: #e9c46a; }
-  .directory [data-pop="newsstand"] { order: 1; } .directory [data-pop="juke"] { order: 2; } .directory [data-pop="wall"] { order: 3; }
-  .directory [data-pop="cafe"] { order: 4; } .directory [data-pop="books"] { order: 5; } .directory [data-pop="gallery"] { order: 6; }
-}
-@media (min-aspect-ratio: 9/10) and (max-width: 1099px) {
-  .directory { grid-auto-flow: row; grid-template-columns: repeat(3, auto); }
-}
-@media (min-aspect-ratio: 9/10) and (max-width: 779px) {   /* (a small window: three rows of two, as on a phone) */
-  .directory { grid-template-columns: repeat(2, auto); }
+  .directory .new { margin-left: auto; font-size: 6.5px; letter-spacing: .14em; color: #e9c46a; }
+  .cue { bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 82px); }
+  html.nrp-holiday .cue { bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 112px); }
+  /* (here it sits over the white brick around the cafe's door, not the dark floor: a smoky glass behind the buttons,
+     like Nebula 9's menu, so the white lettering reads) */
+  .directory { background: linear-gradient(170deg, rgba(58,42,30,.6), rgba(30,22,16,.66)); }
 }
 @media (min-aspect-ratio: 9/10) and (hover: hover) { .directory button:hover { background-color: rgba(255,255,255,.18); } }
 
@@ -627,7 +623,7 @@ body.leaving::before { opacity: 1; }
 <div class="tag crystal" id="tag" hidden></div>
 <p class="cue" id="cue" aria-hidden="true">Scroll down</p>
 
-<!-- The directory by the door (on phones; since Dec 15 on wide screens too, along the top: see its styles): the same four places as buttons.
+<!-- The directory by the door (on phones; since Dec 15 on wide screens too, the same: see its styles): the same four places as buttons.
      (Nov 1) The 2 x 2 grid fills left to right, top to bottom, so the order of the buttons here IS the order on
      screen:   WISHING WALL | CAFE
                NEWSSTAND    | GALLERY
@@ -1258,11 +1254,11 @@ if (window.NRP_ROOM === "-winter" && window.NRSnowfall) {
   });
 
   /* STEP 8½ · THE MAP OF NEBULA (Dec 15, assets/map.js): three of the Winter Ball's eleven stars are here, under
-     "Nebula Cafe". Walking into the Jukebox or the Bookstand lights theirs (in enter, STEP 6); a strip in the Word Jar
-     lights its own. The map's stars for THE POST open their place right here (NRMap.local), and from another room they
-     arrive with the place in the address (cafe#juke, #books, #wordjar; also #gallery, #cafe, #newsstand, #wall), which
-     opens it as soon as the room can. */
-  const MAP_STAR = { juke: "jukebox", books: "bookstand" };
+     "Nebula Cafe". Walking into the Jukebox or the Bookstand lights theirs (in enter, STEP 6); walking into Nebula Cafe
+     (where Kathi says hi, and the Word Jar sits on the counter) lights the Word Jar's. The map's stars for THE POST open
+     their place right here (NRMap.local), and from another room they arrive with the place in the address (cafe#juke,
+     #books, #cafe; also #wordjar, #gallery, #newsstand, #wall), which opens it as soon as the room can. */
+  const MAP_STAR = { juke: "jukebox", books: "bookstand", cafe: "wordjar" };   // (Dec 15: the Word Jar's star lights as you walk into Nebula Cafe, where it sits)
   function mapStar(id) {                                    // (if the map's file hasn't loaded yet, the star waits for it)
     if (window.NRMap) window.NRMap.stamp(id); else (window.NRMapQ = window.NRMapQ || []).push(id);
   }
@@ -1311,6 +1307,6 @@ if (window.NRP_ROOM === "-winter") {
      on the way out, and the holiday music, which picks up where it was in the last room. Everything is in assets/sound.js. -->
 <script src="../assets/sound.js?v=3" defer></script>
 <!-- THE MAP OF NEBULA: the Winter Ball's star chart, shared by every room (assets/map.js) -->
-<script src="../assets/map.js?v=2" defer></script>
+<script src="../assets/map.js?v=3" defer></script>
 </body>
 </html>
