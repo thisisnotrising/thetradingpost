@@ -730,8 +730,8 @@ body {
    and any room view"). The Music and Sound buttons (and the map's) keep the top right corner here too, so:
    - On its own page, the stand starts under them, and "Nebula Cafe ->" sits just left of them. On a phone there isn't
      room beside them, so both signposts drop to a second row, under the buttons, and the stand starts under that.
-   - Reading a magazine, the reader's top right pair (Online and its x) sits just left of the buttons: three of them on
-     the Newsstand's own page (map, music, sound), two inside THE POST's popup (music, sound).
+   - Reading a magazine, the reader's top right pair (Online and its x) sits just left of the buttons: map, music, sound,
+     three of them, on the Newsstand's own page and inside a popup alike.
    (Inside THE POST's popup the stand already starts 64 px down: see INSIDE THE POST above.) */
 html:not(.in-post) .nrns.stand { padding-top: 64px; }
 html:not(.in-post) .nrns > a.nrns-back.nrns-fwd { right: calc(max(12px, env(safe-area-inset-right, 0px)) + 148px); }
@@ -743,4 +743,5 @@ html:not(.in-post) .nrns > a.nrns-back.nrns-fwd { right: calc(max(12px, env(safe
 html:not(.in-post) .nrns .r-tr { right: calc(max(12px, env(safe-area-inset-right, 0px)) + 146px); }
 html:not(.in-post) .nr-sound-bar { z-index: 100004; }               /* (above the reader, which covers the whole page) */
 html:not(.in-post) .nr-sound-tag, html:not(.in-post) .nr-sound-tip, html:not(.in-post) .nr-sound-hint { z-index: 100005; }
-.in-post .nrns .r-tr { right: calc(max(12px, env(safe-area-inset-right, 0px)) + 98px); }
+.in-post .nrns .r-tr { right: calc(max(12px, env(safe-area-inset-right, 0px)) + 146px); }   /* (Dec 16: the Map button is in every card now, so three here too) */
+@media (max-width: 760px) { .nrns .r-hint { top: calc(var(--t) + 54px); } }   /* (a phone: "Swipe to turn the page" waits under the corner's buttons, not on top of the x) */

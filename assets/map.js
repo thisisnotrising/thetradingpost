@@ -12,8 +12,11 @@
       (window.NRMapQ = window.NRMapQ || []).push("jukebox"), and the star lights as soon as it does. (Each room's own
       file says where.)
       A small note slides in at the top ("Star 7 of 11 lit"); tapping it opens the map.
-   4. THE MAP BUTTON sits with the Music and Sound buttons in the corner (sound.js's bar), dressed like them. If a
-      room has no sound bar, the map makes its own corner button.
+   4. THE MAP BUTTON sits with the Music and Sound buttons in the corner (sound.js's bar), dressed like them, in every
+      room AND in every card (Kathi, Dec 16: "universally across ALL cards"): the bar moves into whichever card is open,
+      and the three buttons move together. Tapping it opens the map over the card, and the map's x goes back to that
+      card. While the map is open the button is gold, and tapping it again closes the map. If a room has no sound bar,
+      the map makes its own corner button.
    5. GOING THERE. Every star on the map is a door: in the room it belongs to, it opens that place right there
       (the room tells the map how, with NRMap.local); from anywhere else it walks you through the door to that room,
       which opens the place when you arrive (Nebula 9: ?go=booth; THE POST: #juke; THE SPEAK: #bar).
@@ -126,7 +129,7 @@
     -webkit-backdrop-filter: blur(6px) saturate(1.5); backdrop-filter: blur(6px) saturate(1.5);
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), inset 0 1px 0 rgba(255,255,255,.9), 0 4px 14px rgba(0,0,0,.28); }
   .nr-map-btn[hidden] { display: none !important; }
-  dialog .nr-map-btn { display: none !important; }                   /* in the rooms only: inside a card, the corner keeps its two buttons */
+  dialog.nr-map .nr-map-btn { color: #f3dc9b !important; box-shadow: inset 0 0 0 1px rgba(243,220,155,.95), 0 0 14px rgba(243,217,140,.5) !important; }   /* (the map is open: its button is lit, and tapping it closes the map) */
   dialog.nr-map { box-sizing: border-box; width: min(94vw, 460px); max-height: min(94svh, 900px); overflow: auto; overscroll-behavior: contain; margin: auto; padding: 58px 20px 22px;
     border: 0; border-radius: 4px; color: #eef0ff; text-align: center; -webkit-font-smoothing: antialiased;
     background: radial-gradient(120% 70% at 20% 10%, rgba(120,90,200,.35), transparent 60%), radial-gradient(90% 60% at 90% 60%, rgba(220,120,180,.22), transparent 60%),
@@ -137,7 +140,18 @@
   dialog.nr-map[open] { animation: nr-map-in .45s cubic-bezier(.2,.8,.3,1); }
   @keyframes nr-map-in { from { opacity: 0; } }   /* (Dec 15: a fade only; a moving card would carry the Music and Sound buttons with it while it moved) */
   /* (Dec 15) on a phone the map starts below the Music and Sound buttons, which always keep the top right corner */
-  @media (max-width: 600px) { dialog.nr-map { margin-top: calc(max(10px, env(safe-area-inset-top, 0px)) + 52px); max-height: calc(100svh - max(10px, env(safe-area-inset-top, 0px)) - 66px); } }
+  @media (max-width: 780px) { dialog.nr-map { margin-top: calc(max(10px, env(safe-area-inset-top, 0px)) + 52px); max-height: calc(100svh - max(10px, env(safe-area-inset-top, 0px)) - 66px); } }
+  /* (Dec 16: three buttons in the corner now, so this holds up to 780 px wide, not 600) a phone on its side is too short
+     for that: there the map sits between the edges, narrow enough to clear the buttons */
+  @media (orientation: landscape) and (max-height: 559px) { dialog.nr-map { margin: auto; width: min(460px, calc(100vw - 328px)); max-height: calc(100svh - 20px); } }
+  /* THE MAP ON A WIDE SCREEN (Kathi, Dec 16: "the cards need to adapt to the screen width"): the chart on the left, the
+     eleven stops on the right, so the whole hunt shows at once. (On phones and tablets held upright: one column, as before.) */
+  @media (min-width: 900px) and (min-aspect-ratio: 1/1) and (min-height: 560px) {
+    dialog.nr-map { width: min(92vw, 1040px); padding: 40px 34px 30px; }
+    dialog.nr-map[open] { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); column-gap: 34px; align-items: start; }
+    .nr-map .side { grid-column: 1; align-self: center; } .nr-map .stops { grid-column: 2; padding-top: 12px; }
+    .nr-map ol { gap: 5px; } .nr-map .go { padding-top: 7px; padding-bottom: 7px; }
+  }
   .nr-map .x { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: #fff; font: 300 28px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; cursor: pointer; }
   .nr-map h2:focus { outline: none; }
   /* (every room has its own styles for p, small, b and buttons: the map sets its own, so it looks the same in all of them) */
@@ -287,10 +301,11 @@
     }
     dlg = document.createElement("dialog"); dlg.className = "nr-map"; dlg.setAttribute("aria-label", "Scavenger Hunt: the map of Nebula 9");
     dlg.innerHTML = `<button class="x" type="button" aria-label="Close">&times;</button>
-      <p class="k">NOT RISING &middot; Winter Ball 2026</p><h2 tabindex="-1" autofocus>Scavenger Hunt</h2>
+      <div class="side"><p class="k">NOT RISING &middot; Winter Ball 2026</p><h2 tabindex="-1" autofocus>Scavenger Hunt</h2>
       <p class="sub"><b>Find all ${STARS.length} stars</b><span>Each one lights up as you go.</span></p>
-      <div class="sky"></div><p class="count" aria-live="polite"></p><p class="all" hidden>You lit up all of Nebula.</p><button class="again" type="button" hidden>Play again <span aria-hidden="true">&#x21BB;&#xFE0E;</span></button> <button class="again pic" type="button" hidden>Your picture <span aria-hidden="true">&#x2726;&#xFE0E;</span></button><ol></ol>
-      <p class="fine">Just for fun, at your own pace. Your stars are kept on this phone or computer.</p>`;
+      <div class="sky"></div><p class="count" aria-live="polite"></p><p class="all" hidden>You lit up all of Nebula.</p><button class="again" type="button" hidden>Play again <span aria-hidden="true">&#x21BB;&#xFE0E;</span></button> <button class="again pic" type="button" hidden>Your picture <span aria-hidden="true">&#x2726;&#xFE0E;</span></button></div>
+      <div class="stops"><ol></ol>
+      <p class="fine">Just for fun, at your own pace. Your stars are kept on this phone or computer.</p></div>`;
     document.body.appendChild(dlg);
     dlg.querySelector(".x").addEventListener("click", () => dlg.close());
     dlg.querySelector(".again:not(.pic)").addEventListener("click", () => {   // PLAY AGAIN: every star out, the hunt from the start
@@ -308,7 +323,7 @@
       const a = e.target.closest("a.go"); if (a) { try { sessionStorage.setItem("nr-map-go", STARS[+a.dataset.i].id); } catch (err) {} }
     });
     dlg.querySelector(".again.pic").addEventListener("click", () => winPop());   // (the picture, any time after)
-    dlg.addEventListener("close", () => { fresh = null; dlg.classList.remove("cheer"); dlg.querySelectorAll(".nr-map-fairy, .nr-map-win").forEach(el => el.remove()); });
+    dlg.addEventListener("close", () => { paintButton(); fresh = null; dlg.classList.remove("cheer"); dlg.querySelectorAll(".nr-map-fairy, .nr-map-win").forEach(el => el.remove()); });
     return dlg;
   }
   function paint() {
@@ -336,11 +351,12 @@
     + '<path d="M18 .9c.35 1.9.75 2.3 2.6 2.6-1.85.35-2.25.75-2.6 2.6-.35-1.85-.75-2.25-2.6-2.6 1.85-.3 2.25-.7 2.6-2.6Z" fill="currentColor"/></svg>';
   const btn = document.createElement("button");
   btn.type = "button"; btn.className = "nr-map-btn"; btn.innerHTML = ICON; btn.hidden = true;
-  btn.addEventListener("click", () => open());
+  btn.addEventListener("click", () => { if (dlg && dlg.open) dlg.close(); else open(); });   // (open: tapping it again puts the map away)
   function paintButton() {
     btn.hidden = !live();
-    const n = lit(); btn.classList.toggle("cheer", n === STARS.length && !M.cheered);   // (all eleven, not yet celebrated) btn.title = `Map of Nebula: ${n} of ${STARS.length} stars`;
-    btn.setAttribute("aria-label", `Map of Nebula: ${n} of ${STARS.length} stars lit. Open the map`);
+    const n = lit(); btn.classList.toggle("cheer", n === STARS.length && !M.cheered);   // (all eleven, not yet celebrated)
+    btn.title = `Map of Nebula: ${n} of ${STARS.length} stars`;
+    btn.setAttribute("aria-label", `Map of Nebula: ${n} of ${STARS.length} stars lit. ${dlg && dlg.open ? "Close" : "Open"} the map`);
   }
   // join the sound bar when it's there (it moves into open cards, and the button moves with it); else a corner of its own
   let solo = null;
@@ -349,7 +365,7 @@
     if (nested || document.documentElement.dataset.nrMap === "none") return true;
     const bar = document.querySelector(".nr-sound-bar");
     if (bar) {
-      if (btn.parentNode !== bar) { const twin = bar.querySelector("button"); if (twin) btn.className = twin.className + " nr-map-btn";   // (dressed like its neighbours)
+      if (btn.parentNode !== bar) { const twin = bar.querySelector("button"); if (twin) btn.className = twin.className.replace(/\bnr-wait\b/, "").trim() + " nr-map-btn";   // (dressed like its neighbours, but without the Music button's "waiting for a tap" glow: Dec 16)
         bar.insertBefore(btn, bar.firstChild); }
       if (solo) { solo.remove(); solo = null; }
       return true;
@@ -388,6 +404,7 @@
     if (usher) { M.handed = true; save(); }
     const d = build(); changed();                                    // (and the room's own counts catch up)
     if (!d.open) d.showModal();
+    paintButton();                                                   // (its label says Close now)
     d.scrollTop = 0;
     if (lit() === STARS.length && !M.cheered) { M.cheered = true; save(); paintButton(); cheer(); }
   }
