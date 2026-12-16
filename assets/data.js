@@ -794,8 +794,29 @@ window.NRSF = {
   BAKED: ["fall", "winter"],
 
   /* The poster window: one poster, styled like a best-seller poster.
-     (The Now Playing bills for the Speakeasy come back when it opens.) */
+     (The Now Playing bills for the Speakeasy come back when it opens.)
+     WHICH ONE HANGS IN THE STOREFRONT WINDOW (Dec 16): the line with window: true. With none marked, the
+     "bestseller" does, as before. The bestseller is also the poster on THE POST's black wall (its picture is
+     WALL_POSTER, below), so leave that line in the list.
+     A poster's own words (leave any of these out and it says what a bestseller says):
+       line1, line2   the two lines at the top        (otherwise: #1 NOT RISING MAGAZINE / BEST STORYTELLER)
+       byline         the words before the author     (otherwise: NEW BOOK BY)
+       button         the button under it, up close   (otherwise: Buy it)
+       coverWidth     how much of the poster's width the cover takes, in hundredths (otherwise: 60) */
   POSTERS: [
+    {
+      kind: "series",
+      window: true,
+      line1: "NOT RISING MAGAZINE",
+      line2: "ORIGINAL SERIES",
+      byline: "A MICRO MEMOIR BY",
+      book: "To Be Human: Holiday Special",
+      author: "Kathi Eric Dalguntas",
+      cover: "memoir02-teaser-cover.webp",
+      coverWidth: 72,
+      button: "Read the preview",
+      link: "newsstand/#to-be-human-holiday-special"     // its flipbook on the Newsstand's Memoirs shelf
+    },
     {
       kind: "bestseller",
       rank: "#1",
