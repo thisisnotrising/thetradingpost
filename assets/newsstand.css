@@ -694,6 +694,12 @@ body {
   .nrns .tab { padding: 3px; } .nrns .tab .tb { font-size: 14px; padding: 6px 9px 5px; }
   .nrns .tab.memoirs::before { display: none; }
 }
+/* (Dec 16) with the Volumes tab there are four tabs: on a phone they stay on one row (smaller lettering, snugger padding) */
+@media (max-width: 440px) {
+  .nrns .tabs { gap: 3px; padding-inline: 6px; }
+  .nrns .tab .tb { font-size: 12px; padding: 6px 6px 5px; letter-spacing: .04em; }
+}
+@media (max-width: 340px) { .nrns .tabs { gap: 2px; padding-inline: 4px; } .nrns .tab { padding: 2px; } .nrns .tab .tb { font-size: 10.5px; padding: 6px 3px 5px; letter-spacing: .02em; } }
 
 
 /* Way back out to the street (the newsstand is its own page now) */

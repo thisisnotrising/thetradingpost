@@ -44,6 +44,8 @@ window.NR = {
     memoir02TeaserBack: "memoir02-teaser-back.webp",     // its back cover (the last page of the teaser PDF)
     memoir03:"memoir03-cover.webp",          // To Be Human: Season 1 (Kathi)
     memoir03Back: "memoir03-back.webp",       // its back cover (the last page of the S1 ebook PDF)
+    vol1Cover: "vol1-cover.webp",             // (Dec 16) NOT RISING Vol. 1: its front cover (from the paperback's cover file; small copy in thumbs/)
+    vol1Back: "flip/vol1-back.webp",          // and its back cover
     memoir04: "memoir04-cover.webp",          // To Be Human: Season 3 (Amanda Jane Lee)
     memoir04Back: "memoir04-back.webp",       // its back cover
     cover14: "issue14-cover.webp",
@@ -99,6 +101,13 @@ window.NR = {
     { name: "To Be Human: Season 2 · Garrett Rees", tag: "TBH · S2", cover: "memoir01", issue: "tbh-s2", url: "https://chiefabsurdistofficer.substack.com/p/s2-e1-fear-and-loathing-in-lake-powell" },
     { name: "To Be Human: Season 3 · Amanda Jane Lee", tag: "TBH · S3", cover: "memoir04", issue: "tbh-s3", url: "https://chiefabsurdistofficer.substack.com/p/s3-e1-shraddha", paper: "#fafbf8" },
     { name: "To Be Human: Holiday Special · Kathi Eric Dalguntas", tag: "TBH · HOLIDAY", cover: "memoir02Teaser", issue: "to-be-human-holiday-special", url: "https://chiefabsurdistofficer.substack.com/p/episode-1-oh-shit", paper: "#a70804" }
+  ],
+
+  /* VOLUMES (Dec 16): the Volumes tab, right of Memoirs. Same fields as MEMOIRS. Vol. 1's book here is its PREVIEW
+     ("vol-1" in ISSUES below): the opening pages and a few spreads from Issues 01-04, exactly as printed.
+     Its direct link (used by Merch's Preview button in Nebula 9): https://nebularising.media/thetradingpost/newsstand/#vol-1 */
+  VOLUMES: [
+    { name: "NOT RISING · Volume 1 · Preview", tag: "VOL. 1", cover: "vol1Cover", issue: "vol-1", paper: "#f4f3ef" }
   ],
 
   /* The masthead, shared by every issue. x and y place each group
@@ -404,6 +413,14 @@ window.NR = {
     },
     /* insideFront / insideBack: the colour of the blank inside cover, or false for none.
        Choose them so chapter openers face their photos and the page count is even. */
+    /* (Dec 16) NOT RISING Vol. 1, PREVIEW: page pictures from the paperback as printed (bleed trimmed off), in the
+       book's own spreads: the title page, The Team | Editor's Letter, In This Volume, the copyright page, then from
+       each of Issues 01-04 its cover, quote and name page, first Q&A spread and photo spread.
+       p01 = book page 1 · p02-p11 = 2-11 · p12-p19 = 26-33 · p20-p27 = 48-55 · p28-p35 = 68-75 */
+    "vol-1": {
+      kind: "pages", title: "NOT RISING · Volume 1 · Preview",
+      pageDir: "flip/vol1-", pageCount: 35, pageExt: "webp", back: "vol1Back", insideFront: "#fff", insideBack: false
+    },
     "tbh-holiday": {
       kind: "pages", title: "To Be Human · Holiday Special · Episode 1",
       pageDir: "tbh-holiday/", pageCount: 32, pageExt: "webp", back: "memoir02Back",

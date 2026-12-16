@@ -659,7 +659,7 @@
     const tabsEl = document.getElementById("nrns-tabs");
     const pocketsEl = document.getElementById("nrns-pockets");
     const monthYear = iso => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "long", year: "numeric" });
-    const { MEMOIRS = [], UPCOMING_NOTE = "Coming soon", RELEASE_MONTH = "December", READ_ONLINE = "" } = window.NR;
+    const { MEMOIRS = [], VOLUMES = [], UPCOMING_NOTE = "Coming soon", RELEASE_MONTH = "December", READ_ONLINE = "" } = window.NR;
     const noteEl = document.getElementById("nrns-note");
 
     // Tabs: every range that holds an issue, plus the next empty range (so readers
@@ -671,6 +671,7 @@
       else if (!tabs.some(t => t.upcoming)) tabs.push({ key: r.join("-"), label: `${two(r[0])}–${two(r[1])}`, range: r, upcoming: true });
     });
     tabs.push({ key: "memoirs", label: "Memoirs", memoirs: true });
+    if (VOLUMES.length) tabs.push({ key: "volumes", label: "Volumes", volumes: true });   // (Dec 16) the Volumes tab (VOLUMES in data.js), right of Memoirs
     // COLUMNS tab: switched off for now. To bring it back, delete the two slashes at the start of the next line.
     // tabs.push({ key: "columns", label: "Columns", columns: true, upcoming: true }); // COLUMNS: dimmed like an upcoming tab until the first column arrives
 
@@ -735,9 +736,9 @@
     function renderShelf(t) {
       pocketsEl.innerHTML = "";
       noteEl.hidden = true;
-      if (t.memoirs) {
-        const slots = Math.max(5, Math.ceil(MEMOIRS.length / 5) * 5);
-        for (let i = 0; i < slots; i++) pocketsEl.appendChild(pocket(MEMOIRS[i], MEMOIRS[i] ? (MEMOIRS[i].tag || `NO. ${two(i + 1)}`) : "", i + 1));
+      if (t.memoirs || t.volumes) {                                     // (Dec 16) the Volumes tab's shelf works like Memoirs'
+        const list = t.volumes ? VOLUMES : MEMOIRS, slots = Math.max(5, Math.ceil(list.length / 5) * 5);
+        for (let i = 0; i < slots; i++) pocketsEl.appendChild(pocket(list[i], list[i] ? (list[i].tag || `NO. ${two(i + 1)}`) : "", i + 1));
         return;
       }
       if (t.columns) { // COLUMNS: one row of empty glass sleeves and a "Coming soon" placard
@@ -1208,11 +1209,12 @@
       const key = decodeURIComponent(location.hash.slice(1));          // "#tbh-s1" -> "tbh-s1"
       if (!key || !ISSUES[key] || !reader.hidden) return;              // no hash, no such magazine, or one already open: do nothing
       const n = FEATURES.findIndex(f => f.issue === key || f.teaser === key) + 1;   // its issue number, or 0 if it is a memoir
-      const tab = n ? tabs.find(t => t.range && n >= t.range[0] && n <= t.range[1]) : tabs.find(t => t.memoirs);
+      const vol = !n && VOLUMES.some(m => m.issue === key);              // (Dec 16) a volume (#vol-1) opens on the Volumes tab
+      const tab = n ? tabs.find(t => t.range && n >= t.range[0] && n <= t.range[1]) : tabs.find(t => vol ? t.volumes : t.memoirs);
       if (!tab) return;
       renderTabs(tab.key); renderShelf(tab);                            // show the shelf that holds it
       // (Dec 1) an issue still waiting for its day opens its teaser if it has one (old teaser links keep working)
-      const item = n ? live(FEATURES[n - 1]) : MEMOIRS.find(m => m.issue === key);
+      const item = n ? live(FEATURES[n - 1]) : (vol ? VOLUMES : MEMOIRS).find(m => m.issue === key);
       const btn = item && item.issue && pocketsEl.querySelector(`.cover-btn[data-issue="${item.issue}"]`);   // find the cover by its name tag
       if (item && btn) openIssue(item, btn);
     }
