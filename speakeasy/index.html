@@ -836,7 +836,8 @@ function show(to, from) {
   back.dataset.sound = prev ? "click" : "door";                             // (sound.js) out to Daydream St. is a door; back to the hall, a click
   scrollTo(0, to === "passage" ? (from ? ROOMS.passage.offsetHeight - innerHeight : 0) : to === "hall" && (from === "stage" || from === "bar" || from === "cellar" || from === "rest") ? hallY : 0);
   const img = ROOMS[to].querySelector("img");
-  return new Promise(res => { if (img.complete && img.naturalWidth) res(); else { img.loading = "eager"; img.addEventListener("load", res, { once: true }); img.addEventListener("error", res, { once: true }); } })
+  return new Promise(res => { setTimeout(res, 10000);                         // (Dec 16: 10 seconds at most; then the room opens and its picture comes in when it can)
+    if (img.complete && img.naturalWidth) res(); else { img.loading = "eager"; img.addEventListener("load", res, { once: true }); img.addEventListener("error", res, { once: true }); } })
     .then(() => { $("teleport").classList.add("gone"); veil.classList.add("gone"); requestAnimationFrame(() => ROOMS[to].classList.add("lit")); walk(); warm(to);
       if (to === "rest") $("pop-napkin").querySelector("img").loading = "eager";   // in THE REST, the napkin comes down early, so it opens at once
       if (to === "bar") chatHint(1300); });                                 // at the bar, a quiet "…" by Kathi once the lights are up
