@@ -16,7 +16,7 @@
       room has no sound bar, the map makes its own corner button.
    5. GOING THERE. Every star on the map is a door: in the room it belongs to, it opens that place right there
       (the room tells the map how, with NRMap.local); from anywhere else it walks you through the door to that room,
-      which opens the place when you arrive (Nebula 9: ?go=booth; THE POST: #juke; THE SPEAK: #dollar).
+      which opens the place when you arrive (Nebula 9: ?go=booth; THE POST: #juke; THE SPEAK: #bar).
    6. WHEN. The map and its button appear from the Ball's first night, Dec 20 (OPENS). Before that, only a browser
       that has been backstage (any room's ?backstage, as for the sound) sees them, to test.
    7. THE STARS ARE AQUARIUS (Kathi, Dec 15), the Water Bearer, as it really is in the sky (east on the left, as on a
@@ -49,8 +49,8 @@
   const STARS = [
     { id: "wings",     group: "Nebula 9",    short: "Wings and crowns", what: "Try on wings and crowns",             where: "The Dressing Room and the Glam Chair", place: "nebula", card: "dressing", star: "88 Aquarii (the foot)",      x: 41,  y: 185, lx: 11,  ly: 3 },
     { id: "pose",      group: "Nebula 9",    short: "Strike a pose",    what: "Strike a pose",                       where: "The Photobooth",                       place: "nebula", card: "booth",    star: "Tau (the knee)",             x: 76,  y: 132, lx: 11,  ly: 3 },
-    { id: "giving",    group: "Nebula 9",    short: "Meet the 20",      what: "Meet the 20",                         where: "The Giving Tree",                      place: "nebula", card: "tree",     star: "b1 Aquarii (the water)",     x: 18,  y: 177, lx: 0,   ly: -9 },
-    { id: "guestbook", group: "Nebula 9",    short: "The guestbook",    what: "Sign the guestbook",                  where: "Hang your cover on the Photo Wall",    place: "nebula", card: "wall",     star: "Psi-1 (above the water)",    x: 30,  y: 100, lx: -11, ly: 3 },
+    { id: "giving",    group: "Nebula 9",    short: "Meet the 20",      what: "Meet the 20",                         where: "Merch: print copies",                  place: "nebula", card: "tree",     star: "b1 Aquarii (the water)",     x: 18,  y: 177, lx: 0,   ly: -9 },
+    { id: "guestbook", group: "Nebula 9",    short: "The guestbook",    what: "Sign the guestbook",                  where: "Hang your cover in the guestbook",     place: "nebula", card: "wall",     star: "Psi-1 (above the water)",    x: 30,  y: 100, lx: -11, ly: 3 },
     { id: "theater",   group: "Nebula 9",    short: "The theater",      what: "Visit the theater",                   where: "Nebula Theater",                       place: "nebula", card: "theater",  star: "Eta (the jar's tip)",        x: 96,  y: 36,  lx: -11, ly: 3 },
     { id: "dollar",    group: "THE SPEAK",   short: "Dollar Bill Bar",  what: "Leave a note at the Dollar Bill Bar", where: "The bar",                              place: "speak",  card: "bar",      star: "Ancha (the hip)",            x: 132, y: 91,  lx: 11,  ly: 3 },
     { id: "cellar",    group: "THE SPEAK",   short: "THE CELLAR",       what: "Visit THE CELLAR",                    where: "Through the red door",                 place: "speak",  card: "cellar",   star: "Sigma (below the hip, left)", x: 108, y: 111, lx: -9,  ly: -5 },
@@ -78,7 +78,7 @@
   const DOOR = {
     nebula: card => "/?go=" + card,
     post:   card => "/thetradingpost/post/cafe#" + card,
-    speak:  card => "/thetradingpost/speakeasy/#" + card,             // (#dollar, #cellar, #rest)
+    speak:  card => "/thetradingpost/speakeasy/#" + card,             // (#bar, #cellar, #rest)
   };
   const OPENS = new Date(2026, 11, 20);                              // the Ball's first night (midnight where the guest is)
   const KEY = "nr-map";
