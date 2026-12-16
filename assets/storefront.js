@@ -1732,11 +1732,16 @@
     // The poster's title always sits on one line: 7 (hundredths of the poster's width) for a short title,
     // smaller for a long one, so that its letters (about 0.74 of their size wide, each) fill no more than 86% of the width
     const titleSize = book => Math.min(7, 86 / (book.length * .74)).toFixed(2);
+    // The line above it ("NEW BOOK BY ...") works the same way: 3.7, or smaller when the words and the name are long
+    const bySize = words => Math.min(3.7, 88 / (words.length * .74)).toFixed(2);
+    // What the poster says (Dec 16): its own words from POSTERS in data.js, or the bestseller's when it has none
+    const posterWords = p => ({ l1: p.line1 || `${p.rank} NOT RISING MAGAZINE`, l2: p.line2 || "BEST STORYTELLER", by: p.byline || "NEW BOOK BY" });
     function buildPosters(gl) {
-      const host = $("nrsf-posters"), best = POSTERS.find(p => p.kind === "bestseller");
+      const host = $("nrsf-posters"), best = POSTERS.find(p => p.window) || POSTERS.find(p => p.kind === "bestseller");
+      const W = best && posterWords(best), name = best && best.author.toUpperCase();
       const bestHTML = (x, y, w) => best ? `<span class="nrsf-poster" style="${pos(x, y, w)}">
-          <span class="nrsf-p-best"><span class="l1"><em>${esc(best.rank)}</em> NOT RISING MAGAZINE</span><span class="l2">BEST STORYTELLER</span>
-          <span class="book"><img src="${img(best.cover)}" alt=""></span><span class="by">NEW BOOK BY <b>${esc(best.author.toUpperCase())}</b></span><span class="title" style="font-size:${titleSize(best.book)}cqw">${esc(best.book.toUpperCase())}</span></span></span>` : "";
+          <span class="nrsf-p-best"><span class="l1">${esc(W.l1)}</span><span class="l2">${esc(W.l2)}</span>
+          <span class="book"${best.coverWidth ? ` style="width:${+best.coverWidth}%"` : ""}><img src="${img(best.cover)}" alt=""></span><span class="by" style="font-size:${bySize(W.by + " " + name)}cqw">${esc(W.by)} <b>${esc(name)}</b></span><span class="title" style="font-size:${titleSize(best.book)}cqw">${esc(best.book.toUpperCase())}</span></span></span>` : "";
       // Same bulb sizes as the newsstand window next door, so the two match
       const P = G.phone ? { ring: 7, gap: 22, r: 3.6, posterW: 64 } : { ring: 13, gap: 30, r: 6.2, posterW: 172 };
       const pw = P.posterW, ph = pw * 1102 / 864;               // the poster's height follows from its shape (864 wide : 1102 tall)
@@ -1746,7 +1751,7 @@
       host.innerHTML = html;
       // Clicking the poster opens it up close first (with a BUY IT button), instead of going straight to the shop
       const posterEl = host.querySelector(".nrsf-poster");
-      if (posterEl && best) upClose(posterEl, `${best.book} by ${best.author}: ${best.rank} NOT RISING Magazine, Best Storyteller. See the poster up close`, () => openPoster(best, posterEl));
+      if (posterEl && best) upClose(posterEl, `${best.book} by ${best.author}: ${W.l1}, ${W.l2}. See the poster up close`, () => openPoster(best, posterEl));
     }
 
     /* ---------- Up close ----------
@@ -1758,7 +1763,7 @@
     addEventListener("keydown", () => (keyboardUser = true), true);           // remember whether the visitor is using keys or a mouse/finger,
     addEventListener("pointerdown", () => (keyboardUser = false), true);      // so focus only moves around for keyboard users
     function openPoster(best, from) {
-      openLb({ label: `${best.book} by ${best.author}`, art: from.innerHTML, button: "Buy it", href: LINKS[best.link] || best.link, from });
+      openLb({ label: `${best.book} by ${best.author}`, art: from.innerHTML, button: best.button || "Buy it", href: LINKS[best.link] || best.link, from });
     }
     // label = read aloud; kind = an extra class for the picture's frame (sets its shape); art = what's shown big;
     // button + href = the button under it (opens in a new tab, so the shop stays open behind); from = what to go back to
