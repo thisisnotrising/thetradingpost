@@ -283,7 +283,7 @@ dialog.pop { position: fixed; inset: 0; width: 100%; height: 100%; max-width: no
   font-family: Arimo, "Helvetica Neue", Arial, sans-serif; }
 dialog.pop[open] { animation: fade-in .35s ease-out; }
 @keyframes fade-in { from { opacity: 0; } }
-.close { position: fixed; z-index: 3; top: max(8px, env(safe-area-inset-top, 0px)); right: max(10px, env(safe-area-inset-right, 0px));
+.close { position: fixed; z-index: 3; top: max(8px, env(safe-area-inset-top, 0px)); left: max(10px, env(safe-area-inset-left, 0px));   /* (Dec 15: top left; the top right corner is the Music and Sound buttons') */
   width: 44px; height: 44px; border: 0; border-radius: 50%; padding: 0; cursor: pointer;
   font: 300 30px/1 "Helvetica Neue", Arial, sans-serif; }   /* (crystal glass: see above) */
 .close:hover, .close:focus-visible { outline: none; background-color: rgba(255,255,255,.18); }
@@ -294,7 +294,8 @@ dialog.pop[open] { animation: fade-in .35s ease-out; }
 /* (Nov 4) While a magazine is open in there, the Newsstand labels this page "nr-reading" (newsstand.js, markPost) and the
    popup's × steps aside: the magazine's own × sits in the same corner and puts the magazine back first. */
 html.nr-reading #pop-newsstand > .close { opacity: 0; pointer-events: none; }
-html.nr-reading #pop-newsstand .nr-sound-bar { opacity: 0; pointer-events: none; }   /* (Dec 14) the Music and Sound buttons step aside too: the magazine's "Online" button sits there */
+/* (Dec 15, Kathi: the Music and Sound buttons always in the corner) they stay while a magazine is open: the reader's
+   Online and x sit just left of them (THE CORNER, in assets/newsstand.css) */
 
 /* 2 · Wishing Wall: the whole wall, as big as the screen allows. Click (or tap) it to zoom in and read; the zoomed
    wall is 3 times bigger and scrolls every way (swipe, or the scroll wheel); click again to see it all. */
