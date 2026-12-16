@@ -854,7 +854,7 @@ window.NRPOST = {
      Leave "link" as "" for a sign that isn't clickable. */
   NEON: {
     lines: ["buy me a cosmo"],
-    link: "https://buymeacoffee.com/thisisnotrising"
+    link: "https://buymeacoffee.com/thisisnotrising/e/607471"   // (Dec 16, Kathi: the Nebula Cafe | Buy Me A Cosmo item in her shop)
   },
 
   /* THE WISHING WALL. Every cover feature's answer to the question below, spray-painted on the white brick around
@@ -999,7 +999,7 @@ window.NRSPEAK = {
     says: ["Kathi is creating journalism for the people", "so we can reclaim our critical thinking.", "The negative space is the work."] */
   },
   BAR: {
-    oldFashioned: "https://buymeacoffee.com/thisisnotrising",   // Buy Me An Old Fashioned: the glass on the bar, and the bar's OLD FASHIONED button
+    oldFashioned: "https://buymeacoffee.com/thisisnotrising/e/607470",   // Buy Me An Old Fashioned: the glass on the bar, and the bar's OLD FASHIONED button (Dec 16: the Dollar Bill Bar | Buy Me An Old-Fashioned item in Kathi's shop)
     says: [                                                      // what Kathi says at the bar: ONE bubble, its words changing at reading pace, line by line
       "Hi, Human.",
       "Welcome to the Dollar Bill Bar.",
