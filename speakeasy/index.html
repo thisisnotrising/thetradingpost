@@ -819,6 +819,7 @@ let room = null, hallY = 0;
 function show(to, from) {
   chatOff();
   if (to === "cellar" || to === "rest") mapStar(to);                          // (THE MAP OF NEBULA: Visit THE CELLAR, Visit THE REST)
+  if (to === "bar") mapStar("dollar");                                        // (and the Dollar Bill Bar: walking into THE BAR, where Kathi says hello)
   for (const k in ROOMS) { ROOMS[k].hidden = k !== to; ROOMS[k].classList.remove("lit"); }
   $("panel-hall").hidden = to !== "hall"; $("panel-stage").hidden = to !== "stage"; $("panel-bar").hidden = to !== "bar"; $("panel-cellar").hidden = to !== "cellar"; $("panel-rest").hidden = to !== "rest";
   topbar.hidden = !(to in TOP); if (to in TOP) { topbar.textContent = TOP[to][0]; topbar.dataset.room = TOP[to][1]; }
@@ -1039,27 +1040,20 @@ document.querySelectorAll("canvas.dust").forEach(canvas => {
   })(0);
 });
 
-/* THE MAP OF NEBULA (Dec 15, assets/map.js): three of the Winter Ball's eleven stars are here. Stapling a note at the
-   Dollar Bill Bar lights one (assets/dollar-bill-bar.js); walking into THE CELLAR or THE REST lights theirs (show,
-   above: mapStar). Their stars on the map open them right here (NRMap.local); from another room they arrive as
-   #dollar (THE SPEAK opens in the bar, and the card opens once the lights are up), #cellar or #rest. */
+/* THE MAP OF NEBULA (Dec 15, assets/map.js): three of the Winter Ball's eleven stars are here. Walking into THE BAR
+   (where Kathi says hello, under the Dollar Bill Bar's ceiling) lights the Dollar Bill Bar's (so does opening the
+   Dollar Bill Bar, assets/dollar-bill-bar.js); walking into THE CELLAR or THE REST lights theirs (show, above: mapStar).
+   Their stars on the map take you there right here (NRMap.local); from another room they arrive as #bar, #cellar or
+   #rest. (An old #dollar address lands in THE BAR too.) */
 function mapStar(id) {                                                       // (the map's file loads after this page's own script:
   if (window.NRMap) window.NRMap.stamp(id); else (window.NRMapQ = window.NRMapQ || []).push(id);   // the star waits for it)
 }
-function toDollar() {
-  if (room !== "bar") go("bar");
-  let tries = 0;
-  const when = () => { if ((room !== "bar" || !veil.classList.contains("gone")) && ++tries < 40) return setTimeout(when, 200); setTimeout(() => open("dollar"), 300); };
-  when();
-}
-const mapHere = () => window.NRMap.local("speak", card => { if (card === "dollar") toDollar(); else if (card in ROOMS) go(card); });
+const mapHere = () => window.NRMap.local("speak", card => { if (card === "dollar") go("bar"); else if (card in ROOMS) go(card); });
 if (window.NRMap) mapHere(); else addEventListener("nr-map-ready", mapHere, { once: true });
-const mapDollar = location.hash === "#dollar";
-if (mapDollar) history.replaceState(null, "", location.pathname + location.search + "#bar");
+if (location.hash === "#dollar") history.replaceState(null, "", location.pathname + location.search + "#bar");
 
 /* ARRIVING: the gold Teleporting sign until the first room's picture is in; then its lights come up */
 go(location.hash.slice(1) in ROOMS ? location.hash.slice(1) : "passage", true);
-if (mapDollar) toDollar();
 })();
 </script>
 <!-- THE DOLLAR BILL BAR: everything it does (after the page's own script, which opens it like every other popup) -->
@@ -1068,7 +1062,7 @@ if (mapDollar) toDollar();
      which keeps playing as you walk between THE SPEAK's rooms (they're all this one page). Everything is in assets/sound.js. -->
 <script src="../assets/sound.js?v=3" defer></script>
 <!-- THE MAP OF NEBULA: the Winter Ball's star chart, shared by every room (assets/map.js) -->
-<script src="../assets/map.js?v=2" defer></script>
+<script src="../assets/map.js?v=3" defer></script>
 </body>
 </html>
 
