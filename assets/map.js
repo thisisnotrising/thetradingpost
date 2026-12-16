@@ -84,7 +84,7 @@
   const KEY = "nr-map";
 
   /* ---------- the notebook ---------- */
-  const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || "{}"); return { stars: v && typeof v.stars === "object" && v.stars ? v.stars : {}, handed: !!(v && v.handed) }; } catch (e) { return { stars: {}, handed: false }; } };
+  const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || "{}"); return { stars: v && typeof v.stars === "object" && v.stars ? v.stars : {}, handed: !!(v && v.handed), cheered: !!(v && v.cheered) }; } catch (e) { return { stars: {}, handed: false, cheered: false }; } };
   let M = read();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(M)); } catch (e) {} };
   const backstage = (() => {
@@ -204,7 +204,34 @@
     animation: nr-map-note 4.2s ease-in-out both; }
   .nr-map-note b { color: #e8c46e; } .nr-map-note small { display: block; margin-top: 3px; font-size: 9px; letter-spacing: .2em; opacity: .75; }
   @keyframes nr-map-note { 0% { opacity: 0; transform: translateY(-8px); } 8%, 86% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-6px); } }
-  @media (prefers-reduced-motion: reduce) { .nr-map *, dialog.nr-map[open], .nr-map-note { animation: none !important; } .nr-map .line.fresh { stroke-dashoffset: 0; } }`;
+  /* ALL ELEVEN (Kathi, Dec 16: "a whimsical cosmic celebration"): the first time the map opens with every star lit, fairy
+     confetti falls over it, the whole figure glows, and a card pops up with a picture to keep: "I lit up the Winter
+     Ball on Nebula 9". Until then the corner's map button glows gold. */
+  .nr-map.cheer .st.on path { animation: nr-map-glow 1.6s ease-in-out infinite alternate; }
+  .nr-map.cheer .st.on .halo { animation: nr-map-halo 1.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+  .nr-map.cheer .line.on { stroke: #f6dc95; filter: drop-shadow(0 0 4px rgba(243,217,140,.95)); }
+  @keyframes nr-map-glow { from { transform: scale(1); filter: drop-shadow(0 0 2px rgba(255,236,170,.6)); } to { transform: scale(1.18); filter: drop-shadow(0 0 7px rgba(255,236,170,1)); } }
+  @keyframes nr-map-halo { from { transform: scale(1); opacity: .8; } to { transform: scale(1.5); opacity: 1; } }
+  .nr-map-fairy { position: fixed; inset: 0; z-index: 6; width: 100vw; height: 100vh; pointer-events: none; }
+  .nr-map-win { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; overflow: auto; box-sizing: border-box; padding: 62px 14px 18px;
+    background: rgba(4,6,20,.62); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); animation: nr-map-in .4s ease-out; }
+  .nr-map-win[hidden] { display: none; }
+  .nr-map-win .card { position: relative; box-sizing: border-box; width: min(92vw, 400px); padding: 22px 18px 18px; border-radius: 4px; text-align: center;
+    background: linear-gradient(170deg, #0a0f2c, #121a46 55%, #1b143f);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), inset 0 0 0 6px rgba(10,15,44,.6), inset 0 0 0 7px rgba(232,196,110,.55), 0 0 40px rgba(243,217,140,.35), 0 30px 80px rgba(0,0,0,.7);
+    animation: nr-map-win-in .7s cubic-bezier(.2,1.4,.4,1) both; }
+  @keyframes nr-map-win-in { from { transform: scale(.7); opacity: 0; } }
+  .nr-map-win .k { margin: 0 0 12px; }
+  .nr-map-win img { display: block; width: 100%; aspect-ratio: 4 / 5; margin: 0 auto 14px; border-radius: 2px; background: #0a0f2c; box-shadow: 0 10px 30px rgba(0,0,0,.55); }
+  .nr-map-win .again { display: inline-flex; margin: 0 auto 4px; }
+  .nr-map-win .nr-map-tomap { position: static; box-shadow: none; display: block; margin: 8px auto 0; padding: 8px 10px; border: 0; background: none; cursor: pointer; color: rgba(238,240,255,.8);
+    font: 500 13px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; text-decoration: underline; text-underline-offset: 3px; }
+  @media (orientation: landscape) and (max-height: 560px) {             /* a phone on its side: the picture beside its buttons */
+    .nr-map-win .card { width: min(94vw, 560px); display: grid; grid-template-columns: minmax(0, 46%) 1fr; gap: 0 18px; align-items: center; }
+    .nr-map-win img { grid-row: 1 / 4; grid-column: 1; margin: 0; width: min(100%, calc((100svh - 120px) * .8)); } }
+  .nr-map-btn.cheer { box-shadow: inset 0 0 0 1px rgba(243,220,155,.95), 0 0 16px 3px rgba(243,217,140,.75) !important; animation: nr-map-btn-cheer 1.4s ease-in-out infinite alternate; }
+  @keyframes nr-map-btn-cheer { to { box-shadow: inset 0 0 0 1px #fff3cf, 0 0 24px 6px rgba(243,217,140,.95); } }
+  @media (prefers-reduced-motion: reduce) { .nr-map *, dialog.nr-map[open], .nr-map-note, .nr-map-win, .nr-map-btn.cheer { animation: none !important; } .nr-map .line.fresh { stroke-dashoffset: 0; } }`;
   document.head.appendChild(css);
 
   /* ---------- the chart ---------- */
@@ -262,12 +289,12 @@
     dlg.innerHTML = `<button class="x" type="button" aria-label="Close">&times;</button>
       <p class="k">NOT RISING &middot; Winter Ball 2026</p><h2 tabindex="-1" autofocus>Scavenger Hunt</h2>
       <p class="sub"><b>Find all ${STARS.length} stars</b><span>Each one lights up as you go.</span></p>
-      <div class="sky"></div><p class="count" aria-live="polite"></p><p class="all" hidden>You lit up all of Nebula.</p><button class="again" type="button" hidden>Play again <span aria-hidden="true">&#x21BB;&#xFE0E;</span></button><ol></ol>
+      <div class="sky"></div><p class="count" aria-live="polite"></p><p class="all" hidden>You lit up all of Nebula.</p><button class="again" type="button" hidden>Play again <span aria-hidden="true">&#x21BB;&#xFE0E;</span></button> <button class="again pic" type="button" hidden>Your picture <span aria-hidden="true">&#x2726;&#xFE0E;</span></button><ol></ol>
       <p class="fine">Just for fun, at your own pace. Your stars are kept on this phone or computer.</p>`;
     document.body.appendChild(dlg);
     dlg.querySelector(".x").addEventListener("click", () => dlg.close());
-    dlg.querySelector(".again").addEventListener("click", () => {     // PLAY AGAIN: every star out, the hunt from the start
-      M = read(); M.stars = {}; save(); fresh = null;
+    dlg.querySelector(".again:not(.pic)").addEventListener("click", () => {   // PLAY AGAIN: every star out, the hunt from the start
+      M = read(); M.stars = {}; M.cheered = false; save(); fresh = null;   // (and lighting all eleven again celebrates again)
       try { sessionStorage.removeItem("nr-map-go"); } catch (e) {}
       changed(); dlg.scrollTop = 0; dlg.querySelector("h2").focus();
     });
@@ -280,7 +307,8 @@
       const b = e.target.closest("button.go"); if (b) { const s = STARS[+b.dataset.i]; dlg.close(); locals[s.place](s.card); setTimeout(() => stamp(s.id), 1500); }
       const a = e.target.closest("a.go"); if (a) { try { sessionStorage.setItem("nr-map-go", STARS[+a.dataset.i].id); } catch (err) {} }
     });
-    dlg.addEventListener("close", () => { fresh = null; });
+    dlg.querySelector(".again.pic").addEventListener("click", () => winPop());   // (the picture, any time after)
+    dlg.addEventListener("close", () => { fresh = null; dlg.classList.remove("cheer"); dlg.querySelectorAll(".nr-map-fairy, .nr-map-win").forEach(el => el.remove()); });
     return dlg;
   }
   function paint() {
@@ -289,7 +317,8 @@
     dlg.querySelector(".sky").innerHTML = chart();
     const n = lit();
     dlg.querySelector(".count").innerHTML = `<b>${n}</b> of ${STARS.length} stars lit`;
-    dlg.querySelector(".all").hidden = dlg.querySelector(".again").hidden = n < STARS.length;
+    dlg.querySelector(".all").hidden = n < STARS.length;
+    dlg.querySelectorAll(".again").forEach(b => { b.hidden = n < STARS.length; });
     dlg.querySelector("ol").innerHTML = STARS.map((s, i) => {
       const on = !!M.stars[s.id], here = !!locals[s.place];
       const head = !i || STARS[i - 1].group !== s.group ? `<li class="grp" aria-hidden="true">${s.group}</li>` : "";   // (the room's name, before its first star)
@@ -310,7 +339,7 @@
   btn.addEventListener("click", () => open());
   function paintButton() {
     btn.hidden = !live();
-    const n = lit(); btn.title = `Map of Nebula: ${n} of ${STARS.length} stars`;
+    const n = lit(); btn.classList.toggle("cheer", n === STARS.length && !M.cheered);   // (all eleven, not yet celebrated) btn.title = `Map of Nebula: ${n} of ${STARS.length} stars`;
     btn.setAttribute("aria-label", `Map of Nebula: ${n} of ${STARS.length} stars lit. Open the map`);
   }
   // join the sound bar when it's there (it moves into open cards, and the button moves with it); else a corner of its own
@@ -338,7 +367,8 @@
   /* ---------- lighting a star ---------- */
   function note(s, n) {
     const el = document.createElement("button"); el.type = "button"; el.className = "nr-map-note"; el.setAttribute("role", "status");
-    el.innerHTML = `&#x2726;&#xFE0E; Star ${n} of ${STARS.length} lit &middot; <b>${s.short}</b><small>Tap to see your map</small>`;
+    el.innerHTML = lit() === STARS.length && !M.cheered ? `&#x2726;&#xFE0E; All ${STARS.length} stars lit &middot; <b>${s.short}</b><small>Tap to celebrate</small>`
+      : `&#x2726;&#xFE0E; Star ${n} of ${STARS.length} lit &middot; <b>${s.short}</b><small>Tap to see your map</small>`;
     el.addEventListener("click", () => { el.remove(); open(); });
     const home = [...document.querySelectorAll("dialog[open]")].pop() || document.body;   // (inside an open card, so it shows over it)
     home.appendChild(el); setTimeout(() => el.remove(), 4400);
@@ -349,6 +379,7 @@
     M = read(); if (M.stars[id]) return false;                       // (already lit, maybe in another tab)
     M.stars[id] = Date.now(); save(); fresh = id;
     note(STARS[i], i + 1); changed();
+    if (lit() === STARS.length && !M.cheered) setTimeout(() => { if (!document.querySelector("dialog[open]")) open(); }, 2200);   // (the last one, with nothing else open: straight to the party)
     return true;
   }
   function open(usher) {
@@ -358,6 +389,136 @@
     const d = build(); changed();                                    // (and the room's own counts catch up)
     if (!d.open) d.showModal();
     d.scrollTop = 0;
+    if (lit() === STARS.length && !M.cheered) { M.cheered = true; save(); paintButton(); cheer(); }
+  }
+
+  /* ---------- ALL ELEVEN: the celebration ---------- */
+  function cheer() {
+    dlg.classList.add("cheer");
+    if (!reduce) fairy();
+    setTimeout(() => { if (dlg.open) winPop(); }, reduce ? 300 : 1700);
+  }
+  /* FAIRY CONFETTI: glowing motes in gold, blush, ice blue and lavender, a burst from the stars and then a slow,
+     fluttering fall over the whole screen, about seven seconds. Each colour's glow is drawn once and reused. */
+  function fairy() {
+    const cv = document.createElement("canvas"); cv.className = "nr-map-fairy"; cv.setAttribute("aria-hidden", "true");
+    const dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; dlg.appendChild(cv);
+    const x = cv.getContext("2d"); x.scale(dpr, dpr);
+    const COLS = ["255,236,170", "255,214,232", "200,232,255", "222,206,255", "255,255,255", "243,217,140"];
+    const sprite = c => { const g = document.createElement("canvas"); g.width = g.height = 32; const t = g.getContext("2d"), r = t.createRadialGradient(16, 16, 0, 16, 16, 16);
+      r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(.18, `rgba(${c},.95)`); r.addColorStop(.5, `rgba(${c},.28)`); r.addColorStop(1, `rgba(${c},0)`);
+      t.fillStyle = r; t.fillRect(0, 0, 32, 32); return g; };
+    const glows = COLS.map(sprite);
+    const sky = dlg.querySelector("svg.chart"), b = sky ? sky.getBoundingClientRect() : { left: W / 2 - 100, top: H / 3, width: 200, height: 150 };
+    const P = [], rnd = (a, z) => a + Math.random() * (z - a);
+    for (let i = 0; i < 90; i++) { const a = rnd(0, Math.PI * 2), v = rnd(2, 8);   // the burst, from across the figure
+      P.push({ x: b.left + rnd(.2, .8) * b.width, y: b.top + rnd(.15, .7) * b.height, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2.5, s: rnd(5, 13), c: i % COLS.length, t: 0, d: 0, star: Math.random() < .35, ph: rnd(0, 6.3) }); }
+    for (let i = 0; i < 150; i++)                                                     // and the fall, from above the screen
+      P.push({ x: rnd(0, W), y: rnd(-H * .9, -10), vx: rnd(-.4, .4), vy: rnd(.7, 1.8), s: rnd(5, 13), c: i % COLS.length, t: 0, d: rnd(0, 2400), star: Math.random() < .3, ph: rnd(0, 6.3) });
+    const t0 = performance.now(), END = 7200;
+    const starAt = (px, py, r) => { x.beginPath(); x.moveTo(px, py - r); x.quadraticCurveTo(px + r * .18, py - r * .18, px + r, py); x.quadraticCurveTo(px + r * .18, py + r * .18, px, py + r);
+      x.quadraticCurveTo(px - r * .18, py + r * .18, px - r, py); x.quadraticCurveTo(px - r * .18, py - r * .18, px, py - r); x.fill(); };
+    const tick = now => {
+      const el = now - t0; if (!cv.isConnected) return;
+      x.clearRect(0, 0, W, H); x.globalCompositeOperation = "lighter";
+      const fade = el > END - 1400 ? Math.max(0, (END - el) / 1400) : 1;
+      P.forEach(p => {
+        if (el < p.d) return;
+        p.vx *= .985; p.vy = p.vy * .985 + .045; p.ph += .06;
+        p.x += p.vx + Math.sin(p.ph) * .55; p.y += Math.min(p.vy, 2.6);
+        const tw = .55 + .45 * Math.sin(p.ph * 2.3), a = tw * fade;
+        x.globalAlpha = a; x.drawImage(glows[p.c], p.x - p.s, p.y - p.s, p.s * 2, p.s * 2);
+        if (p.star) { x.fillStyle = `rgba(${COLS[p.c]},${a})`; starAt(p.x, p.y, p.s * .7); }
+      });
+      x.globalAlpha = 1;
+      if (el < END) requestAnimationFrame(tick); else cv.remove();
+    };
+    requestAnimationFrame(tick);
+  }
+  /* THE PICTURE (4:5, for a post or a story): the night sky of the map, the whole figure of Aquarius lit gold, and
+     "I lit up the Winter Ball on Nebula 9", in the map's own typefaces (fetched with it) */
+  let picUrl = "";
+  const PIC_NAME = "I lit up the Winter Ball on Nebula 9.jpg";
+  function spaced(x, t, cx, y, gap) {                                // letter-spaced words, centred (canvas letterSpacing isn't everywhere yet)
+    const w = [...t].reduce((n, ch) => n + x.measureText(ch).width, 0) + gap * (t.length - 1); let at = cx - w / 2;
+    for (const ch of t) { x.fillText(ch, at, y); at += x.measureText(ch).width + gap; }
+  }
+  async function drawPic() {
+    if (picUrl) return picUrl;
+    const fonts = ['italic 600 72px "Cormorant Garamond"', '600 150px "Cormorant Garamond"', '600 30px Oswald'];
+    try { await Promise.race([Promise.all(fonts.map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
+    const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+    let g = x.createLinearGradient(0, 0, W * .35, H); g.addColorStop(0, "#0a0f2c"); g.addColorStop(.55, "#121a46"); g.addColorStop(1, "#1b143f");
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    [[230, 900, 420, "58,91,184", .45], [500, 640, 380, "107,79,196", .45], [880, 700, 400, "192,96,154", .35], [200, 180, 460, "120,90,200", .3], [950, 260, 360, "220,120,180", .2]].forEach(([cx, cy, r, col, a]) => {
+      const n = x.createRadialGradient(cx, cy, 0, cx, cy, r); n.addColorStop(0, `rgba(${col},${a})`); n.addColorStop(1, `rgba(${col},0)`); x.fillStyle = n; x.fillRect(0, 0, W, H); });
+    for (let i = 0; i < 260; i++) { x.globalAlpha = .2 + seeded(i + 2000) * .55; x.fillStyle = "#dfe6ff"; x.beginPath(); x.arc(seeded(i + 2600) * W, seeded(i + 3100) * H, .7 + seeded(i + 3700) * 1.9, 0, Math.PI * 2); x.fill(); }
+    x.globalAlpha = 1;
+    // the frame: the map's gold line inside a dark border
+    x.strokeStyle = "rgba(232,196,110,.6)"; x.lineWidth = 3; x.strokeRect(34, 34, W - 68, H - 68);
+    x.strokeStyle = "rgba(255,255,255,.18)"; x.lineWidth = 1.5; x.strokeRect(46, 46, W - 92, H - 92);
+    // the words
+    x.textAlign = "left"; x.textBaseline = "alphabetic";
+    x.font = '600 30px Oswald, "Arial Narrow", sans-serif'; x.fillStyle = "#e8c46e"; spaced(x, "NOT RISING \u00B7 WINTER BALL 2026", W / 2, 140, 8);
+    x.textAlign = "center";
+    x.shadowColor = "rgba(243,217,140,.55)"; x.shadowBlur = 24;
+    x.font = 'italic 600 74px "Cormorant Garamond", Georgia, serif'; x.fillStyle = "#fff"; x.fillText("I lit up the", W / 2, 258);
+    g = x.createLinearGradient(0, 290, 0, 410); g.addColorStop(0, "#fff6d6"); g.addColorStop(.5, "#f3d98c"); g.addColorStop(1, "#c9973a");
+    x.font = '600 158px "Cormorant Garamond", Georgia, serif'; x.fillStyle = g; x.shadowBlur = 36; x.fillText("Winter Ball", W / 2, 400);
+    x.font = 'italic 600 74px "Cormorant Garamond", Georgia, serif'; x.fillStyle = "#fff"; x.shadowBlur = 24; x.fillText("on Nebula 9", W / 2, 488);
+    x.shadowBlur = 0;
+    // the figure, every star lit
+    const S = 3.05, OX = (W - 312 * S) / 2 + 6 * S, OY = 545, P = (px, py) => [OX + px * S, OY + py * S];
+    const at = id => STARS.find(t => t.id === id) || DECOR.find(d => d.id === id) || JOINTS.find(j => j.id === id);
+    x.save(); x.translate(OX, OY); x.scale(S, S); x.strokeStyle = "rgba(205,215,255,.2)"; x.lineWidth = .9; x.lineCap = x.lineJoin = "round";
+    const bearer = BEARER.match(/d="[^"]+"/g) || []; bearer.forEach(d => { try { x.stroke(new Path2D(d.slice(3, -1))); } catch (e) {} }); x.restore();
+    x.strokeStyle = "#f3d98c"; x.lineWidth = 3.2; x.shadowColor = "rgba(243,217,140,.95)"; x.shadowBlur = 14;
+    LINES.forEach(([a, b]) => { const p = at(a), q = at(b); x.beginPath(); x.moveTo(...P(p.x, p.y)); x.lineTo(...P(q.x, q.y)); x.stroke(); });
+    x.shadowBlur = 0;
+    const spark = new Path2D(SPARK);
+    const starAt = (px, py, k) => {
+      const [cx, cy] = P(px, py), h = x.createRadialGradient(cx, cy, 0, cx, cy, 16 * S * k);
+      h.addColorStop(0, "rgba(243,217,140,.6)"); h.addColorStop(1, "rgba(243,217,140,0)"); x.fillStyle = h; x.beginPath(); x.arc(cx, cy, 16 * S * k, 0, Math.PI * 2); x.fill();
+      const gd = x.createRadialGradient(cx - 2, cy - 3, 0, cx, cy, 7 * S * 1.35 * k); gd.addColorStop(0, "#fffbe8"); gd.addColorStop(.45, "#f3d98c"); gd.addColorStop(1, "#c9973a");
+      x.save(); x.translate(cx, cy); x.scale(S * 1.35 * k, S * 1.35 * k); x.fillStyle = gd; x.shadowColor = "rgba(255,240,190,1)"; x.shadowBlur = 18; x.fill(spark); x.restore();
+    };
+    DECOR.forEach(d => starAt(d.x, d.y, .62)); STARS.forEach(t => starAt(t.x, t.y, 1));
+    x.font = '600 21px Oswald, "Arial Narrow", sans-serif'; x.fillStyle = "rgba(232,196,110,.78)"; x.textAlign = "left";
+    ROOMS.forEach(([t, rx, ry]) => { const [cx, cy] = P(rx, ry); spaced(x, t, cx, cy, 6); });
+    // fairy dust, kept off the words
+    for (let i = 0, n = 0; i < 300 && n < 34; i++) { const sx = 70 + seeded(i + 4100) * (W - 140), sy = 70 + seeded(i + 4600) * (H - 140);
+      if ((sy > 90 && sy < 520 && sx > 140 && sx < 940) || sy > 1225) continue; n++;
+      const col = ["255,236,170", "255,214,232", "200,232,255", "222,206,255"][i % 4], r = 6 + seeded(i + 5100) * 12;
+      const h = x.createRadialGradient(sx, sy, 0, sx, sy, r); h.addColorStop(0, `rgba(${col},.95)`); h.addColorStop(1, `rgba(${col},0)`); x.fillStyle = h; x.beginPath(); x.arc(sx, sy, r, 0, Math.PI * 2); x.fill(); }
+    x.font = '600 34px Oswald, "Arial Narrow", sans-serif'; x.fillStyle = "#e8c46e"; x.textAlign = "left"; spaced(x, "NEBULARISING.MEDIA", W / 2, 1278, 9);
+    picUrl = c.toDataURL("image/jpeg", .92);
+    return picUrl;
+  }
+  async function savePic() {
+    const url = await drawPic();
+    try {
+      const f = new File([await (await fetch(url)).blob()], PIC_NAME, { type: "image/jpeg" });
+      if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: "I lit up the Winter Ball on Nebula 9. nebularising.media" }); return; }
+    } catch (e) { if (e && e.name === "AbortError") return; }
+    const a = document.createElement("a"); a.href = url; a.download = PIC_NAME; document.body.appendChild(a); a.click(); a.remove();
+  }
+  function winPop() {
+    let w = dlg.querySelector(".nr-map-win");
+    if (!w) {
+      const coarse = matchMedia("(pointer: coarse)").matches;
+      w = document.createElement("div"); w.className = "nr-map-win"; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "I lit up the Winter Ball on Nebula 9");
+      w.innerHTML = `<div class="card"><p class="k">&#x2726;&#xFE0E; All ${STARS.length} stars lit &#x2726;&#xFE0E;</p>
+        <img alt="I lit up the Winter Ball on Nebula 9: the constellation Aquarius, every star lit gold. NOT RISING, Winter Ball 2026. nebularising.media">
+        <div><button class="again" type="button" disabled>${coarse ? "Share" : "Save"} <span aria-hidden="true">${coarse ? "&#x2197;&#xFE0E;" : "&#x2193;&#xFE0E;"}</span></button>
+        <button class="nr-map-tomap" type="button">Back to the map</button></div></div>`;
+      dlg.insertBefore(w, dlg.querySelector(".nr-map-fairy"));          // (under the confetti)
+      w.querySelector(".nr-map-tomap").addEventListener("click", () => { w.hidden = true; dlg.querySelector("h2").focus(); });
+      w.addEventListener("click", e => { if (e.target === w) w.hidden = true; });
+      w.querySelector(".again").addEventListener("click", savePic);
+    }
+    w.hidden = false;
+    drawPic().then(u => { w.querySelector("img").src = u; w.querySelector(".again").disabled = false; w.querySelector(".again").focus(); });
   }
 
   window.NRMap = {
