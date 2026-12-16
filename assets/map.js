@@ -135,14 +135,19 @@
     font: 400 14px/1.45 "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif; }
   dialog.nr-map::backdrop { background: rgba(4,6,20,.66); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
   dialog.nr-map[open] { animation: nr-map-in .45s cubic-bezier(.2,.8,.3,1); }
-  @keyframes nr-map-in { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+  @keyframes nr-map-in { from { opacity: 0; } }   /* (Dec 15: a fade only; a moving card would carry the Music and Sound buttons with it while it moved) */
+  /* (Dec 15) on a phone the map starts below the Music and Sound buttons, which always keep the top right corner */
+  @media (max-width: 600px) { dialog.nr-map { margin-top: calc(max(10px, env(safe-area-inset-top, 0px)) + 52px); max-height: calc(100svh - max(10px, env(safe-area-inset-top, 0px)) - 66px); } }
   .nr-map .x { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: #fff; font: 300 28px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; cursor: pointer; }
   .nr-map h2:focus { outline: none; }
   /* (every room has its own styles for p, small, b and buttons: the map sets its own, so it looks the same in all of them) */
   .nr-map p, .nr-map h2, .nr-map b, .nr-map small, .nr-map i { text-transform: none; letter-spacing: normal; white-space: normal; text-shadow: none; }
   .nr-map .k { margin: 0; font: 600 10px/1 Oswald, "Arial Narrow", sans-serif; letter-spacing: .32em; text-transform: uppercase; color: #e8c46e; }
   .nr-map h2 { margin: 8px 0 2px; font: 600 clamp(30px, 9vw, 40px)/1 "Cormorant Garamond", Cormorant, Georgia, serif; letter-spacing: .03em; color: #fff; }
-  .nr-map .sub { margin: 4px 0 0; font: italic 500 17px/1.3 "Cormorant Garamond", Cormorant, Georgia, serif; color: rgba(238,240,255,.86); }
+  /* (Kathi, Dec 15: "Scavenger Hunt"; the task, "Find all 11 stars", larger and easier to read: plain capitals, not script) */
+  .nr-map .sub { display: grid; justify-items: center; gap: 5px; margin: 10px 0 0; }
+  .nr-map .sub b { font: 600 clamp(19px, 5.6vw, 23px)/1.1 Oswald, "Arial Narrow", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #fff; }
+  .nr-map .sub span { font: 500 14px/1.35 Oswald, "Arial Narrow", sans-serif; letter-spacing: .04em; color: rgba(238,240,255,.82); }
   .nr-map svg.chart { display: block; width: 100%; height: auto; margin: 12px 0 4px; overflow: visible; }
   .nr-map .line { stroke: rgba(200,210,255,.28); stroke-width: 1; stroke-dasharray: 2 4; fill: none; }
   .nr-map .line.on { stroke: #e8c46e; stroke-width: 1.4; stroke-dasharray: none; filter: drop-shadow(0 0 3px rgba(232,196,110,.8)); }
@@ -169,6 +174,14 @@
   .nr-map .count { margin: 6px 0 14px; font: 500 11px/1 Oswald, "Arial Narrow", sans-serif; letter-spacing: .24em; text-transform: uppercase; color: rgba(238,240,255,.86); }
   .nr-map .count b { font: 600 28px/1 "Cormorant Garamond", Cormorant, Georgia, serif; letter-spacing: 0; color: #e8c46e; vertical-align: -4px; margin-right: 2px; }
   .nr-map .all { margin: -4px 0 14px; font: italic 600 19px/1.3 "Cormorant Garamond", Cormorant, Georgia, serif; color: #f3dc9b; text-shadow: 0 0 12px rgba(232,196,110,.6); }
+  /* PLAY AGAIN (Kathi, Dec 15): once all the stars are lit, a button under "You lit up all of Nebula" puts them all out,
+     so the hunt can start over */
+  .nr-map .again { display: inline-flex; align-items: center; gap: 8px; margin: -2px auto 16px; padding: 11px 18px; border: 0; border-radius: 3px; cursor: pointer;
+    font: 600 12px/1 Oswald, "Arial Narrow", sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #fff;
+    background: linear-gradient(135deg, rgba(255,255,255,.18), rgba(255,255,255,.05) 45%, rgba(255,255,255,.02) 60%, rgba(255,255,255,.12));
+    box-shadow: inset 0 0 0 1px rgba(232,196,110,.75), 0 0 16px rgba(232,196,110,.35); }
+  .nr-map .again[hidden] { display: none; }
+  .nr-map .again:hover, .nr-map .again:focus-visible { outline: none; box-shadow: inset 0 0 0 1px #f3dc9b, 0 0 22px rgba(243,220,155,.6); }
   .nr-map ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; text-align: left; }
   .nr-map .go { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; padding: 9px 12px 9px 8px;
     border: 0; border-radius: 3px; color: #fff; text-decoration: none; cursor: pointer; text-align: left; font: inherit;
@@ -245,14 +258,19 @@
       f.href = "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Oswald:wght@500;600&display=swap";
       document.head.appendChild(f);
     }
-    dlg = document.createElement("dialog"); dlg.className = "nr-map"; dlg.setAttribute("aria-label", "Explore Nebula 9: the map");
+    dlg = document.createElement("dialog"); dlg.className = "nr-map"; dlg.setAttribute("aria-label", "Scavenger Hunt: the map of Nebula 9");
     dlg.innerHTML = `<button class="x" type="button" aria-label="Close">&times;</button>
-      <p class="k">NOT RISING &middot; Winter Ball 2026</p><h2 tabindex="-1" autofocus>Explore Nebula 9</h2>
-      <p class="sub">Find all ${STARS.length} stars. Each one lights up as you go.</p>
-      <div class="sky"></div><p class="count" aria-live="polite"></p><p class="all" hidden>You lit up all of Nebula.</p><ol></ol>
+      <p class="k">NOT RISING &middot; Winter Ball 2026</p><h2 tabindex="-1" autofocus>Scavenger Hunt</h2>
+      <p class="sub"><b>Find all ${STARS.length} stars</b><span>Each one lights up as you go.</span></p>
+      <div class="sky"></div><p class="count" aria-live="polite"></p><p class="all" hidden>You lit up all of Nebula.</p><button class="again" type="button" hidden>Play again <span aria-hidden="true">&#x21BB;&#xFE0E;</span></button><ol></ol>
       <p class="fine">Just for fun, at your own pace. Your stars are kept on this phone or computer.</p>`;
     document.body.appendChild(dlg);
     dlg.querySelector(".x").addEventListener("click", () => dlg.close());
+    dlg.querySelector(".again").addEventListener("click", () => {     // PLAY AGAIN: every star out, the hunt from the start
+      M = read(); M.stars = {}; save(); fresh = null;
+      try { sessionStorage.removeItem("nr-map-go"); } catch (e) {}
+      changed(); dlg.scrollTop = 0; dlg.querySelector("h2").focus();
+    });
     dlg.addEventListener("click", e => {
       if (e.target === dlg) { const r = dlg.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close(); }
       const st = e.target.closest(".st"); if (st) { const row = dlg.querySelectorAll("ol .go")[+st.dataset.i]; if (row) { row.focus(); row.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" }); } }
@@ -271,7 +289,7 @@
     dlg.querySelector(".sky").innerHTML = chart();
     const n = lit();
     dlg.querySelector(".count").innerHTML = `<b>${n}</b> of ${STARS.length} stars lit`;
-    dlg.querySelector(".all").hidden = n < STARS.length;
+    dlg.querySelector(".all").hidden = dlg.querySelector(".again").hidden = n < STARS.length;
     dlg.querySelector("ol").innerHTML = STARS.map((s, i) => {
       const on = !!M.stars[s.id], here = !!locals[s.place];
       const head = !i || STARS[i - 1].group !== s.group ? `<li class="grp" aria-hidden="true">${s.group}</li>` : "";   // (the room's name, before its first star)

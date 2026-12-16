@@ -26,6 +26,9 @@
       "Tap anywhere for music". Tapping the glowing button itself starts the music too (it doesn't turn it off).
    7. MAKING WAY: when a room plays a song of its own (the Nebula Theater's film, World Wings), the music pauses, and
       picks up where it was once that song stops. Any audio or video on the page that is actually heard counts.
+      A room can also hold the music for as long as it likes, whether its own sound is on or off: NRSound.hold(true)
+      pauses it, NRSound.hold(false) lets it come back (Kathi, Dec 15: in the Nebula Theater, the film's own Sound
+      button is the only one, so the holiday music stays away the whole time the film is showing).
 
    BACKSTAGE (Dec 14; LIVE since Dec 14): while LIVE below is false, the rooms make no sound for visitors: sound.js stops right at the
    start and nothing appears. It plays only in a browser that has opened the sound check page (soundcheck.html) or any
@@ -176,17 +179,17 @@
   // THE GLOW (8 above): while the music is on but waiting for a tap, the music button glows and the note shows
   function setWaiting(v) {
     waiting = !!v;
-    const lit = waiting && on.music && !nested;
+    const lit = waiting && on.music && !nested && !held;               // (not while a room holds the music: a tap wouldn't start it there)
     btn.music.classList.toggle("nr-wait", lit); hint.classList.toggle("on", lit);
     show();                                                          // (the button's spoken label says so too)
   }
 
   // MAKING WAY (7 above): any other audio or video on the page that is playing and not muted pauses the music
-  let holding = false, heldFor = false;
+  let holding = false, heldFor = false, held = false;             // (held: a room asked to hold the music: NRSound.hold)
   const others = new Set();
   const heard = m => !m.paused && !m.ended && !m.muted && m.volume > 0;
   function makeWay() {
-    const busy = [...others].some(heard);
+    const busy = held || [...others].some(heard);
     if (busy && !holding) { holding = true; if (!music.paused) { mark(); music.pause(); heldFor = true; } }
     else if (!busy && holding) { holding = false; if (heldFor && on.music && !stoppedHere) { heldFor = false; startMusic(); } }
   }
@@ -240,7 +243,7 @@
   css.textContent = `
   .nr-sound-bar { position: fixed; z-index: 7; display: flex; gap: 8px;
     top: calc(var(--nr-sound-top, 0px) + max(10px, env(safe-area-inset-top, 0px))); right: max(12px, env(safe-area-inset-right, 0px)); }
-  dialog .nr-sound-bar { right: calc(max(10px, env(safe-area-inset-right, 0px)) + 54px); top: max(10px, env(safe-area-inset-top, 0px)); }
+  dialog .nr-sound-bar { top: max(10px, env(safe-area-inset-top, 0px)); }   /* (Kathi, Dec 15: in the top right corner in every card too, not moved in for a close button) */
   .nr-sound-bar button { width: 40px; height: 40px; padding: 9px; border: 0; border-radius: var(--nr-sound-radius, 50%); cursor: pointer; color: #fff;
     -webkit-tap-highlight-color: transparent; }
   .nr-sound-bar button:not(.nr-own) { isolation: isolate;
@@ -383,6 +386,7 @@
     set, get sound() { return on.sound; }, get music() { return on.music; },
     onChange: f => listeners.push(f),
     now: () => ({ title: MUSIC.length ? MUSIC[track].title : "", artist: MUSIC.length ? MUSIC[track].artist : "", t: music.currentTime || 0, playing: !music.paused, waiting }),
+    hold: v => { held = !!v; makeWay(); setWaiting(waiting); },                         // NRSound.hold(true): the music steps aside until hold(false)
     credit: openCard, SOUNDS, MUSIC, CREDIT, MADE
   };
 })();
