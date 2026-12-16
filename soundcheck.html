@@ -51,7 +51,7 @@
     <li><b>Open a popup</b>: the two buttons move beside its ×.</li>
     <li>Turn the silent switch <b>on</b>: the music keeps playing. Turn the <b>music off</b> (♪): the clicks go quiet too, like keyboard clicks.</li>
     <li>Turn the <b>music back on</b>: it picks up where it stopped.</li>
-    <li>When a song starts, its name shows under the buttons for a few seconds. <b>Tap it</b>: the credit card, with its link out and a Back button.</li>
+    <li>Close this tab and open the page again in a new tab: the music starts with a <b>different song</b> (the playlist is shuffled every visit). The line above says which song is playing.</li>
   </ol>
 </main>
 
@@ -71,7 +71,7 @@
   document.getElementById("close").addEventListener("click", () => pop.close());
 </script>
 <script>window.NR_SOUND_TEST = true;   // this page always has sound, and opening it turns on backstage sound in the rooms for this browser</script>
-<script src="assets/sound.js?v=3" defer></script>   <!-- the version makes browsers fetch the new sound.js, never a stale copy -->
+<script src="assets/sound.js?v=4" defer></script>   <!-- the version makes browsers fetch the new sound.js, never a stale copy -->
 <script>
   // the status line: what the sound feature is doing right now, updated twice a second
   const fmt = t => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
