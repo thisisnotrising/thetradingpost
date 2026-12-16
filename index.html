@@ -18,7 +18,11 @@
 <meta property="og:image:alt" content="The Post at 777 Daydream St. in winter: a snowy black-and-gold shopfront with pine garlands and red bows, a white door marked 9 under an NR canopy, a red door marked 9¾, a lit Newsstand window and a black door marked 10.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Oswald:wght@600;700&family=Arimo:ital,wght@0,400..700;1,400..700&family=Cinzel:wght@400;700&family=Sacramento&family=Sancreek&display=swap">
+<!-- THE FONTS NEVER HOLD THE PAGE UP (Dec 16): a plain stylesheet link makes the browser show nothing until Google answers.
+     media="print" means "not needed for the screen", so the page carries on; once the file arrives, onload switches it to "all"
+     and the lettering swaps in. (noscript: the plain link, for a browser without JavaScript.) -->
+<link rel="stylesheet" id="fonts-css" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Oswald:wght@600;700&family=Arimo:ital,wght@0,400..700;1,400..700&family=Cinzel:wght@400;700&family=Sacramento&family=Sancreek&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Oswald:wght@600;700&family=Arimo:ital,wght@0,400..700;1,400..700&family=Cinzel:wght@400;700&family=Sacramento&family=Sancreek&display=swap"></noscript>
 <style>
 /* basic reset: no page margin, phone notches respected */
 html { box-sizing: border-box; } *, *::before, *::after { box-sizing: inherit; }
@@ -117,7 +121,7 @@ document.getElementById("nrsf").dataset.season = String(window.NR_SEASON || "fal
 <script>window.NRSF_BASE = new URL("assets/img/", location.href).href; window.NRNS_BASE = "assets/img/";</script>
 <script src="assets/data.js?v=20261216-tbh"></script>
 <script src="assets/snowfall.js?v=20261122d"></script><!-- the falling snow (winter) -->
-<script src="assets/storefront.js?v=20261216-tbh"></script>
+<script src="assets/storefront.js?v=20261216-steady"></script>
 <script src="assets/sound.js?v=7" defer></script><!-- the Music and Sound buttons, clicks and doors (backstage only until LIVE in sound.js) -->
 <script src="assets/map.js?v=7" defer></script><!-- THE MAP OF NEBULA: the Winter Ball's star chart, shared by every room (from Dec 20) -->
 </body>
