@@ -266,6 +266,8 @@
     animation: nr-spot-glow 1.1s ease-in-out infinite alternate; }   /* (only its strength changes, which a phone does without redrawing anything) */
   .nr-spot.on, .nr-spot-ring.on { opacity: 1; }
   @keyframes nr-spot-glow { to { opacity: 1; } }
+  .nr-spot-ring i { position: absolute; translate: -50% -50%; font: 400 var(--s)/1 sans-serif; color: #ffe9ad; text-shadow: 0 0 6px #fff, 0 0 14px rgba(243,217,140,.95); opacity: 0; animation: nr-glimmer 1.7s ease-in-out var(--d) infinite; }   /* (the glimmer) */
+  @keyframes nr-glimmer { 0%, 100% { opacity: 0; transform: scale(.3) rotate(-30deg); } 45% { opacity: 1; transform: scale(1.15) rotate(0); } 70% { opacity: .75; transform: scale(.95); } }
   /* HUX'S TOURS: Hux and her smoky glass bubble, with Next in it */
   .nr-tour { position: fixed; z-index: 10; left: 50%; translate: -50% 0; width: min(92vw, 400px); box-sizing: border-box; display: flex; align-items: flex-end; gap: 4px; text-align: left; transition: top .5s cubic-bezier(.3,.8,.3,1), left .5s cubic-bezier(.3,.8,.3,1), opacity .3s; }
   .nr-tour img { flex: none; width: 96px; height: auto; margin: 0 0 -6px -6px; filter: drop-shadow(0 6px 12px rgba(0,0,0,.6)); pointer-events: none; }
@@ -284,7 +286,7 @@
   .nr-tour .row button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .nr-map-btn.cheer { box-shadow: inset 0 0 0 1px rgba(243,220,155,.95), 0 0 16px 3px rgba(243,217,140,.75) !important; animation: nr-map-btn-cheer 1.4s ease-in-out infinite alternate; }
   @keyframes nr-map-btn-cheer { to { box-shadow: inset 0 0 0 1px #fff3cf, 0 0 24px 6px rgba(243,217,140,.95); } }
-  @media (prefers-reduced-motion: reduce) { .nr-map *, dialog.nr-map[open], .nr-map-note, .nr-map-win, .nr-map-btn.cheer, .nr-spot-ring::after { animation: none !important; } .nr-tour { transition: none; } .nr-map .line.fresh { stroke-dashoffset: 0; } }`;
+  @media (prefers-reduced-motion: reduce) { .nr-map *, dialog.nr-map[open], .nr-map-note, .nr-map-win, .nr-map-btn.cheer, .nr-spot-ring::after, .nr-spot-ring i { animation: none !important; } .nr-spot-ring i { opacity: 1; } .nr-tour { transition: none; } .nr-map .line.fresh { stroke-dashoffset: 0; } }`;
   document.head.appendChild(css);
 
   /* ---------- the chart ---------- */
@@ -457,12 +459,30 @@
   }
 
   /* ---------- THE SPOTLIGHT ----------
-     spot(card, place, also): card = the open card it happens in; place = the thing to light; also = things that stay readable
-     without glowing (Hux's bubble). spot(card, null) brings the house lights back up.
+     spot(card, place, also, glimmer): card = the open card it happens in; place = the thing to light, or a list of things side by side,
+     lit as one; also = things that stay readable without glowing (Hux's bubble); glimmer = true sets eleven little stars twinkling
+     round the place, one after another. spot(card, null) brings the house lights back up.
      How: one dark sheet covers the screen, with a window cut in it for each lit thing. The sheet's shape is written as a path:
      first the whole screen, then each window inside it; "evenodd" means "a shape inside a shape is a hole". */
   let sheet = null, ring = null, light = null, glide = 0, watch = 0;
-  const windowOf = (el, pad) => { const r = el.getBoundingClientRect(); return [r.left - pad, r.top - pad, r.width + pad * 2, r.height + pad * 2]; };
+  const showing = p => [].concat(p || []).filter(e => e && e.getClientRects().length);   // (what's on the screen, of a place or a list of them)
+  const boxOf = p => {                                               // (the one box that holds it, or all of them)
+    const r = showing(p).map(e => e.getBoundingClientRect()), left = Math.min(...r.map(b => b.left)), top = Math.min(...r.map(b => b.top)), right = Math.max(...r.map(b => b.right)), bottom = Math.max(...r.map(b => b.bottom));
+    return { left, top, right, bottom, width: right - left, height: bottom - top };
+  };
+  const windowOf = (p, pad) => { const r = boxOf(p); return [r.left - pad, r.top - pad, r.width + pad * 2, r.height + pad * 2]; };
+  /* THE GLIMMER: a walk round the window's edge in 44 steps, each a little way out (further round a small button); of the steps that
+     are on the screen, eleven get a star, evenly spread. They ride on the gold ring, so they go where it goes. */
+  const glints = ([x, y, w, h]) => {
+    const at = [], small = Math.min(w, h) < 80;
+    for (let k = 0; k < 44; k++) {
+      const out = small ? 24 + (k * 37) % 36 : 9 + (k * 37) % 26, W = w + 2 * out, H = h + 2 * out, d = 2 * (W + H) * k / 44;     // (its own frame, that much wider; d = how far along it)
+      const [px, py] = (d < W ? [d, 0] : d < W + H ? [W, d - W] : d < 2 * W + H ? [2 * W + H - d, H] : [0, 2 * (W + H) - d]).map(n => n - out);
+      if (x + px > 12 && x + px < innerWidth - 12 && y + py > 12 && y + py < innerHeight - 12) at.push([px, py]);
+    }
+    return at.length < 11 ? "" : Array.from({ length: 11 }, (_, i) => { const [px, py] = at[Math.floor((i + .5) * at.length / 11)];
+      return `<i style="left:${Math.round(px)}px;top:${Math.round(py)}px;--s:${13 + (i * 7) % 12}px;--d:${(i * .16).toFixed(2)}s">&#x2726;&#xFE0E;</i>`; }).join("");
+  };
   const cut = ([x, y, w, h], q = 9) => `M${x + q} ${y}h${w - 2 * q}a${q} ${q} 0 0 1 ${q} ${q}v${h - 2 * q}a${q} ${q} 0 0 1 ${-q} ${q}h${2 * q - w}a${q} ${q} 0 0 1 ${-q} ${-q}v${2 * q - h}a${q} ${q} 0 0 1 ${q} ${-q}z`;
   const beside = () => light.also.filter(e => e.isConnected).map(e => windowOf(e, 7));   // (the windows of the things left readable)
   function shine(win) {                                              // (draws it: win = the lit window, left, top, width, height)
@@ -471,40 +491,41 @@
     sheet.style.webkitClipPath = path; sheet.style.clipPath = path;
     Object.assign(ring.style, { left: win[0] + "px", top: win[1] + "px", width: win[2] + "px", height: win[3] + "px" });
   }
-  function spot(card, place, also = []) {
+  function spot(card, place, also = [], glimmer = false) {
     cancelAnimationFrame(glide); clearInterval(watch);
-    if (!place || !card) {
+    if (!card || !showing(place).length) {
       if (!light) return; light = null;
       const old = [sheet, ring]; sheet = ring = null; old.forEach(e => e.classList.remove("on")); setTimeout(() => old.forEach(e => e.remove()), 500); return;
     }
-    place.scrollIntoView({ block: "nearest" });                      // (on a very short screen it may be below the edge)
+    showing(place)[0].scrollIntoView({ block: "nearest" });                      // (on a very short screen it may be below the edge)
     const to = windowOf(place, 6), from = light && light.card === card ? light.win : null;
     if (!sheet || !from) {
       if (sheet) [sheet, ring].forEach(e => e.remove());
       sheet = document.createElement("div"); sheet.className = "nr-spot"; ring = document.createElement("div"); ring.className = "nr-spot-ring";
       [sheet, ring].forEach(e => e.setAttribute("aria-hidden", "true")); card.append(sheet, ring);
     }
-    light = { card, place, also, win: to }; let gliding = !!from && !reduce;
+    ring.innerHTML = glimmer ? glints(to) : "";
+    light = { card, place, also, win: to, gliding: !!from && !reduce };
     watch = setInterval(() => {                                      // (three times a second while it's lit: if the card or Hux's bubble shifted, say a picture arrived late, the light follows)
-      if (!light || !place.isConnected) return spot(null); if (gliding) return;     // (mid-glide the light is already moving, and may not have landed anywhere yet)
-      const now = windowOf(place, 6), was = light.all.flat(); if ([now, ...beside()].flat().some((n, i) => !(Math.abs(n - was[i]) <= 1))) shine(now);
+      if (!light || !showing(place).length) return spot(null); if (light.gliding) return;     // (mid-glide the light is already moving, and may not have landed anywhere yet)
+      const now = windowOf(place, 6), was = light.all.flat(); if ([now, ...beside()].flat().some((n, i) => !(Math.abs(n - was[i]) <= 1))) { shine(now); if (glimmer) ring.innerHTML = glints(now); if (touring) touring.seat(); }
     }, 350);
     if (!from || reduce) { shine(to); requestAnimationFrame(() => [sheet, ring].forEach(e => e && e.classList.add("on"))); return; }
     const t0 = performance.now(), step = now => {                    // (from the last place to this one, in just over half a second)
       const k = Math.min(1, (now - t0) / 560), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; if (!light) return;
-      shine(from.map((a, i) => a + (to[i] - a) * e)); if (k < 1) glide = requestAnimationFrame(step); else { gliding = false; shine(windowOf(place, 6)); }
+      shine(from.map((a, i) => a + (to[i] - a) * e)); if (k < 1) glide = requestAnimationFrame(step); else { light.gliding = false; shine(windowOf(place, 6)); }
     };
     glide = requestAnimationFrame(step);
   }
-  const follow = () => { if (light && light.place.isConnected) { cancelAnimationFrame(glide); shine(windowOf(light.place, 6)); } };   // (a turned phone, a scrolled card: the light stays on its place)
+  const follow = () => { if (light && showing(light.place).length) { cancelAnimationFrame(glide); light.gliding = false; shine(windowOf(light.place, 6)); } };   // (a turned phone, a scrolled card: the light stays on its place)
   addEventListener("resize", follow); addEventListener("scroll", follow, { capture: true, passive: true });
 
   /* ---------- HUX'S TOURS (Kathi, Dec 17: "an orientation of the map as well", then "a Cosmic Tour by our Cosmic Guide Hux") ----------
      tour(card, steps, after): Hux and her bubble walk a guest through a card, one lit place at a time. One engine for every
      tour: the map's is TOUR, below; Nebula 9's are in its own page (HUX, THE COSMIC GUIDE).
        card   the open card it happens in (or document.body, for the hall itself)
-       steps  a list of { say: "her words", at: () => the place to light, also: () => another place to leave readable }
-              (a step whose place isn't there is skipped)
+       steps  a list of { say: "her words", at: () => the place to light (or a list of places, lit as one), also: () => another
+              place to leave readable, glimmer: true for twinkling stars round it } (a step whose place isn't there is skipped)
        after  what to do when it's finished (optional)
      READ ALL | SKIP (Kathi, Dec 17), on any tour of two stops or more: Read all brings the lights up and shows everything she
      says about this card in one note; Skip leaves.
@@ -517,7 +538,7 @@
     t.el.remove(); spot(null);
   }
   function tour(card, steps, after) {
-    steps = steps.filter(s => { const at = s.at(); return at && at.getClientRects().length; });   // (only the stops that are there, so "1 of 3" counts right)
+    steps = steps.filter(s => showing(s.at()).length);   // (only the stops that are there, so "1 of 3" counts right)
     if (touring || !card || !steps.length || (card.tagName === "DIALOG" && !card.open)) return false;
     const el = document.createElement("div"); el.className = "nr-tour"; el.style.opacity = "0"; let i = -1, place = null;
     el.innerHTML = `<img src="/assets/img/nebula9/hux-usher-300.webp" alt="Hux" width="300" height="278"><div class="say"><p aria-live="polite"></p><div class="row"><div><span></span><div class="more"${steps.length > 1 ? "" : " hidden"}><button type="button" data-all>Read all</button><i aria-hidden="true">|</i><button type="button" data-skip>Skip</button></div></div><button class="next" type="button"></button></div></div>`;
@@ -528,28 +549,30 @@
       el.style.top = Math.max(8, Math.round((innerHeight - el.offsetHeight) / 2)) + "px"; el.style.left = "50%"; onward.focus({ preventScroll: true });
     };
     el.querySelector("img").addEventListener("error", e => e.target.remove());
-    const next = () => {
-      do { if (++i >= steps.length) return done(); place = steps[i].at(); } while (!place || !place.getClientRects().length);
-      const step = steps[i], more = step.also && step.also();
-      if (!btn.contains(place)) place.scrollIntoView({ block: "center" });
-      words.textContent = step.say; count.textContent = steps.length > 1 ? `${i + 1} of ${steps.length}` : "";
-      onward.innerHTML = i === steps.length - 1 ? "Got it &#x2726;&#xFE0E;" : "Next &#x2192;&#xFE0E;";
-      spot(card, place, more ? [more] : []);
-      const r = place.getBoundingClientRect(), low = more ? Math.max(r.bottom, more.getBoundingClientRect().bottom) : r.bottom, h = el.offsetHeight, below = low + 26, above = r.top - h - 26;
+    const seat = () => {                                              // (where Hux stands, for the place that's lit)
+      if (!showing(place).length) return; const more = steps[i].also && steps[i].also();
+      const r = boxOf(place), end = more ? more.getBoundingClientRect().bottom : 0, low = Math.max(r.bottom, end), h = el.offsetHeight, below = low + 26, above = r.top - h - (more && end < r.top ? 14 : 26);   // (a little closer if the other bright thing is just above)
       el.style.top = Math.round(below + h < innerHeight - 8 ? below : above > 8 ? above : innerHeight - h - 12) + "px";   // (under the place if there's room, else over it, else at the bottom)
       const half = el.offsetWidth / 2 + 8; el.style.left = Math.round(Math.min(innerWidth - half, Math.max(half, r.left + r.width / 2))) + "px";   // (centred on the place, but never off the edge)
-      el.style.opacity = "1"; onward.focus({ preventScroll: true });
+    };
+    const next = () => {
+      do { if (++i >= steps.length) return done(); place = steps[i].at(); } while (!showing(place).length);
+      const step = steps[i], more = step.also && step.also();
+      if (place !== btn) showing(place)[0].scrollIntoView({ block: "center" });
+      words.textContent = step.say; count.textContent = steps.length > 1 ? `${i + 1} of ${steps.length}` : "";
+      onward.innerHTML = i === steps.length - 1 ? "Got it &#x2726;&#xFE0E;" : "Next &#x2192;&#xFE0E;";
+      spot(card, place, more ? [more] : [], step.glimmer); seat(); el.style.opacity = "1"; onward.focus({ preventScroll: true });
     };
     const tap = e => {
       if (e.target.closest(".x, .close, .nr-sound-bar button:not(.nr-map-btn)")) return;            // (the way out, Music and Sound always work)
       if (e.target.closest(".nr-map-note")) return endTour();                                      // ("Star 1 of 11 lit, tap to see your map": they'd rather see the map)
-      if (place && place.contains(e.target) && e.target.closest("a, button, label, input")) {       // (the lit place does its own job)
+      if (showing(place).some(p => p.contains(e.target)) && e.target.closest("a, button, label, input")) {       // (the lit place does its own job)
         if (i === steps.length - 1) setTimeout(endTour, 0); return;
       }
       e.preventDefault(); e.stopPropagation(); if (e.target.closest("[data-all]")) readAll(); else if (e.target.closest("[data-skip]")) done(); else next();
     };
     const esc = e => { if (e.key === "Escape" && card.tagName !== "DIALOG") endTour(); };
-    touring = { el, card, tap, esc }; card.appendChild(el);
+    touring = { el, card, tap, esc, seat }; card.appendChild(el);
     card.addEventListener("click", tap, true); card.addEventListener("close", endTour); addEventListener("keydown", esc);
     next(); return true;
   }
