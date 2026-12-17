@@ -48,7 +48,7 @@
   THE BIG IDEA (Nov 3): ONE PHOTOREAL PICTURE
   The room is one finished picture of the whole hall (assets/img/post/room2/), from the glass roof down to the floor.
   Everything in it is baked in: the Newsstand's 3D marquee, awning and crystal stand with every cover, the Wishing
-  Wall, the Gallery's 16 canvas prints, the Best Storyteller poster, the lounge and Nebula Cafe. The page is that
+  Wall, the Gallery's 16 canvas prints, the To Be Human poster, the lounge and Nebula Cafe. The page is that
   picture, as wide as the screen: you land up under the glass roof and scroll down into the room. On a phone you see
   the middle of the hall (a tall slice, centred on Nebula Cafe) and the directory takes you to the walls.
   Five invisible buttons sit on the picture (Newsstand, Wishing Wall, Cafe, Gallery, the poster); each opens a popup.
@@ -75,7 +75,7 @@
     The buttons: in percent of the picture, in PART 1 (the ".s-..." and ".c-..." rules).
     The Wishing Wall close-up: assets/img/post/room/wall.webp
     The gallery's photos and label, and the wishes' words: assets/data.js
-    The poster up close and its BUY IT link: WALL_POSTER and POSTERS in assets/data.js
+    The poster up close, its button and link: WALL_POSTER and POSTERS in assets/data.js (the one in the storefront's window)
     The café's two cards (Buy Me a Coffee, Substack): in PART 2, with Kathi's photo assets/img/post/kathi-hat.webp
   ------------------------------------------------------------------
 -->
@@ -616,7 +616,7 @@ body.leaving::before { opacity: 1; }
     <button class="spot s-wall" type="button" data-pop="wall" data-label="Wishing Wall" aria-label="Open the Wishing Wall"></button>
     <button class="spot s-cafe" type="button" data-pop="cafe" data-label="Nebula Cafe" aria-label="Open Nebula Cafe"></button>
     <button class="spot s-books" type="button" data-pop="books" data-label="Bookstand" aria-label="Walk up to the Bookstand"></button>
-    <button class="spot s-poster" type="button" data-pop="poster" data-label="Best Storyteller" aria-label="The Best Storyteller poster: open it up close"></button>
+    <button class="spot s-poster" type="button" data-pop="poster" data-label="To Be Human" aria-label="The To Be Human poster: open it up close"></button>
     <button class="spot s-gallery" type="button" data-pop="gallery" data-label="Gallery" aria-label="Open the Gallery"></button>
     <!-- (Dec 1) the two new places' signs (the holiday room only): doors, like their spots; the arrow is drawn pointing up
          and turned by the CSS to point at its place on each screen -->
@@ -750,10 +750,10 @@ body.leaving::before { opacity: 1; }
   </div>
 </dialog>
 
-<!-- 5 · THE POSTER UP CLOSE: the Best Storyteller poster from the black wall, with a BUY IT button. The same as
-     clicking the poster in the storefront window. PART 3 (step 2B) fills in its picture (the same one hanging on
-     the wall, so nothing new downloads), its name, and the BUY IT link (POSTERS in data.js). -->
-<dialog class="pop pop-poster" id="pop-poster" aria-label="Best Storyteller poster">
+<!-- 5 · THE POSTER UP CLOSE: the poster from the black wall (the same one as in the storefront's window), with its button.
+     The same as clicking the poster in the storefront window. PART 3 (step 1) fills in its picture, its name, and the
+     button's words and link (WALL_POSTER and POSTERS in data.js). -->
+<dialog class="pop pop-poster" id="pop-poster" aria-label="To Be Human poster">
   <div class="lb-box" tabindex="-1" autofocus>   <!-- (autofocus: the popup opens with nothing lit up, as on the storefront) -->
     <button class="close" type="button" aria-label="Close">×</button>
     <img class="lb-poster" id="lb-poster" width="864" height="1102" alt="">
@@ -911,7 +911,7 @@ body.leaving::before { opacity: 1; }
 </dialog>
 
 <!-- The words and photo lists (data.js), then PART 3 -->
-<script src="../assets/data.js"></script>
+<script src="../assets/data.js?v=2026-12-17-tbh"></script>
 <script src="../assets/snowfall.js"></script>
 <script>/* WINTER: snow outside the glass roof. Smaller and further away than on the street (no flakes close to you: you're
    indoors), and it settles on the glass all over the roof. On a phone the roof is the screen's width (400 units);
@@ -927,7 +927,7 @@ if (window.NRP_ROOM === "-winter" && window.NRSnowfall) {
     "along both walls. On the left, white brick: the Newsstand under its NOW SOARING marquee, a glowing amber jukebox, and " +
     "the Wishing Wall, a stencilled cowboy with every wish painted around him. Ahead, Nebula Cafe, Kathi behind the bar " +
     "under the evil eye ringed with fairy lights. In front of it a lounge: a green sofa, a jute rug and pouf, a cowhide and " +
-    "candles. On the right, black brick: the Bookstand, a tall revolving bookcase, the Best Storyteller poster, LIFE " +
+    "candles. On the right, black brick: the Bookstand, a tall revolving bookcase, the To Be Human poster, LIFE " +
     "painted on the wall, sixteen black-and-white canvas prints and GALLERY below them.");
 }
 </script>
@@ -943,13 +943,18 @@ if (window.NRP_ROOM === "-winter" && window.NRSnowfall) {
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const portrait = () => matchMedia("(max-aspect-ratio: 9/10)").matches;
 
-  /* STEP 1 · THE POSTER UP CLOSE: its picture and the BUY IT link (WALL_POSTER and POSTERS in data.js) */
-  const BEST = ((window.NRSF || {}).POSTERS || []).find(p => p.kind === "bestseller");
-  if (BEST) { $("lb-buy").href = BEST.link; $("pop-poster").setAttribute("aria-label", BEST.book + " by " + BEST.author); }
+  /* STEP 1 · THE POSTER UP CLOSE: its picture (WALL_POSTER in data.js), and its button's words and link, from the poster in
+     the storefront's window (POSTERS in data.js, the line with window: true), so the two always say the same. */
+  const POSTERS = (window.NRSF || {}).POSTERS || [], BEST = POSTERS.find(p => p.window) || POSTERS.find(p => p.kind === "bestseller");
   const WP = DATA.WALL_POSTER || {};
-  $("lb-poster").dataset.src = IMG + (WP.closeup || WP.img || "post/poster-best-storyteller.webp");
+  $("lb-poster").dataset.src = IMG + (WP.closeup || "post/poster-to-be-human.webp");
   $("lb-poster").alt = WP.alt || "";
-  if (BEST) room.querySelector(".s-poster").dataset.label = BEST.book;
+  if (BEST) {
+    $("lb-buy").href = /^https?:/.test(BEST.link) ? BEST.link : "../" + BEST.link;   // (a link inside the Trading Post starts from its front door: one step up from here)
+    $("lb-buy").firstChild.textContent = BEST.button || "Buy it";
+    $("pop-poster").setAttribute("aria-label", BEST.book + " by " + BEST.author);
+    room.querySelector(".s-poster").dataset.label = BEST.book;
+  }
 
   /* STEP 2 · WHERE YOU LAND, once the picture has arrived (at most 3 seconds): a computer at the top, up under the
      glass roof, with the "Scroll down" cue; a phone with Nebula Cafe in the middle of the screen. */
