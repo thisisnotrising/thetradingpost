@@ -447,8 +447,9 @@
   let sheet = null, ring = null, light = null, glide = 0, watch = 0;
   const windowOf = (el, pad) => { const r = el.getBoundingClientRect(); return [r.left - pad, r.top - pad, r.width + pad * 2, r.height + pad * 2]; };
   const cut = ([x, y, w, h], q = 9) => `M${x + q} ${y}h${w - 2 * q}a${q} ${q} 0 0 1 ${q} ${q}v${h - 2 * q}a${q} ${q} 0 0 1 ${-q} ${q}h${2 * q - w}a${q} ${q} 0 0 1 ${-q} ${-q}v${2 * q - h}a${q} ${q} 0 0 1 ${q} ${-q}z`;
+  const beside = () => light.also.filter(e => e.isConnected).map(e => windowOf(e, 7));   // (the windows of the things left readable)
   function shine(win) {                                              // (draws it: win = the lit window, left, top, width, height)
-    light.win = win; const all = [win, ...light.also.filter(e => e.isConnected).map(e => windowOf(e, 7))].map(b => b.map(n => Math.round(n * 10) / 10));
+    light.win = win; const all = light.all = [win, ...beside()].map(b => b.map(n => Math.round(n * 10) / 10));
     const path = `path(evenodd, "M0 0H${innerWidth}V${innerHeight}H0z${all.map(b => cut(b)).join("")}")`;
     sheet.style.webkitClipPath = path; sheet.style.clipPath = path;
     Object.assign(ring.style, { left: win[0] + "px", top: win[1] + "px", width: win[2] + "px", height: win[3] + "px" });
@@ -467,8 +468,8 @@
       [sheet, ring].forEach(e => e.setAttribute("aria-hidden", "true")); card.append(sheet, ring);
     }
     light = { card, place, also, win: to }; let gliding = !!from && !reduce;
-    watch = setInterval(() => {                                      // (three times a second while it's lit: if the card shifted, say a picture arrived late, the light follows)
-      if (!light || !place.isConnected) return spot(null); const now = windowOf(place, 6); if (!gliding && now.some((n, i) => Math.abs(n - light.win[i]) > 1)) shine(now);
+    watch = setInterval(() => {                                      // (three times a second while it's lit: if the card or Hux's bubble shifted, say a picture arrived late, the light follows)
+      if (!light || !place.isConnected) return spot(null); const now = windowOf(place, 6), was = light.all.flat(); if (!gliding && [now, ...beside()].flat().some((n, i) => !(Math.abs(n - was[i]) <= 1))) shine(now);
     }, 350);
     if (!from || reduce) { shine(to); requestAnimationFrame(() => [sheet, ring].forEach(e => e && e.classList.add("on"))); return; }
     const t0 = performance.now(), step = now => {                    // (from the last place to this one, in just over half a second)

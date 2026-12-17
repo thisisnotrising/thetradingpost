@@ -796,8 +796,9 @@ window.NRSF = {
   /* The poster window: one poster, styled like a best-seller poster.
      (The Now Playing bills for the Speakeasy come back when it opens.)
      WHICH ONE HANGS IN THE STOREFRONT WINDOW (Dec 16): the line with window: true. With none marked, the
-     "bestseller" does, as before. The bestseller is also the poster on THE POST's black wall (its picture is
-     WALL_POSTER, below), so leave that line in the list.
+     "bestseller" does, as before. The same poster hangs on THE POST's black wall and behind the Bookstand (Dec 17).
+     There it's part of the rooms' pictures, so changing it inside takes two more steps: tools/render-poster.js draws
+     it, tools/post-poster.py hangs it (its picture up close is WALL_POSTER, below).
      A poster's own words (leave any of these out and it says what a bestseller says):
        line1, line2   the two lines at the top        (otherwise: #1 NOT RISING MAGAZINE / BEST STORYTELLER)
        byline         the words before the author     (otherwise: NEW BOOK BY)
@@ -963,14 +964,13 @@ window.NRPOST = {
      (It fills the full height under the ivy. It can't also fill the full length: the wall is wider than the poster's
      shape allows, so it sits toward LIFE, the end you see best from the door; the far corner is hidden by the bulbs.) */
   WALL_POSTER: {
-    img:   "post/poster-best-storyteller.webp",        // computers (3456 x 4408) (now only for the backup 3D version)
-    phone: "post/poster-best-storyteller-phone.webp",  // phones (1728 x 2204), and the popup up close on every screen
-    // (Oct 31) what the wall itself shows: 864 x 1102, made from the big one by tools/shrink-poster.py. The wall is only
-    // ever seen at ~160 pixels a metre, so this is all it needs: 49 KB instead of 267 KB, and no 15-megapixel unpacking.
-    wall:  "post/poster-best-storyteller-wall.webp",
-    closeup: "post/poster-best-storyteller-phone.webp",
+    closeup: "post/poster-to-be-human.webp",            // the popup up close, on every screen (1728 x 2204, by tools/render-poster.js)
+    // (the rest is only for the backup 3D version of the room: the live room has the poster in its pictures)
+    img:   "post/poster-to-be-human.webp",
+    phone: "post/poster-to-be-human.webp",
+    wall:  "post/poster-to-be-human-wall.webp",         // 864 x 1102, also what tools/post-poster.py hangs in the room's pictures
     shape: 864 / 1102,                                  // width : height
-    alt: "A towering poster: #1 NOT RISING Magazine, Best Storyteller. New book by Mat Bryant, Come Here, Little Lamb.",
+    alt: "A towering poster: NOT RISING Magazine, Original Series. A micro memoir by Kathi Eric Dalguntas, To Be Human: Holiday Special.",
     wide:   { from: 1.9, to: 6.35, bottom: 0.25, top: 5.8 },
     narrow: { from: 2.4, to: 6.86, bottom: 0.25, top: 5.8 }
   }
