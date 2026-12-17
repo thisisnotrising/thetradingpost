@@ -160,7 +160,7 @@
   @media (min-width: 900px) and (min-aspect-ratio: 1/1) and (min-height: 560px) {
     .nr-map-card { width: min(92vw, 1040px); padding: 40px 34px 30px; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); column-gap: 34px; align-items: start; }
     .nr-map .side { grid-column: 1; align-self: center; } .nr-map .stops { grid-column: 2; padding-top: 12px; }
-    .nr-map ol { gap: 5px; } .nr-map .go { padding-top: 7px; padding-bottom: 7px; }
+    .nr-map ol { gap: 5px; } .nr-map .go { padding-top: 7px; padding-bottom: 7px; } dialog.nr-map .home { grid-column: 1 / -1; bottom: -22px; margin: 6px -26px -22px; }
   }
   .nr-map .x { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: #fff; font: 300 28px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; cursor: pointer; }
   .nr-map h2:focus { outline: none; }
@@ -220,6 +220,11 @@
   .nr-map .go small { display: block; margin-top: 3px; text-transform: none; letter-spacing: 0; font: italic 500 14.5px/1.2 "Cormorant Garamond", Cormorant, Georgia, serif; color: rgba(238,240,255,.78); }
   .nr-map .go i { font: 700 10px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; font-style: normal; color: rgba(238,240,255,.8); white-space: nowrap; }
   .nr-map .go.on i { color: #e8c46e; }
+  .nr-map .home { position: sticky; bottom: -14px; z-index: 1; display: flex; justify-content: center; align-items: center; gap: 10px; margin: 12px -12px -14px; padding: 22px 6px 12px; background: linear-gradient(rgba(24,21,66,0), #19164a 34%); }
+  .nr-map .home::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 8px; background: linear-gradient(#19164a 1px, rgb(116,100,86) 1px 2px, rgb(53,49,61) 2px 7px, rgb(96,94,102) 7px); }   /* (the card's frame, carried on under the links, so no star shows below them) */
+  .nr-map .home a { padding: 5px 2px; color: #f3dc9b; font: 500 13px/1 "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+  .nr-map .home i { font-style: normal; color: rgba(243,220,155,.5); } .nr-map .home a:hover, .nr-map .home a:focus-visible { color: #fff; outline: none; }
+  @media (max-width: 359px) { .nr-map .home { gap: 6px; } .nr-map .home a { font-size: 11.5px; } }
   .nr-map .fine { margin: 14px 0 0; font-size: 11.5px; line-height: 1.45; color: rgba(238,240,255,.6); }
   .nr-map-note { position: fixed; z-index: 9; left: 50%; top: calc(max(10px, env(safe-area-inset-top, 0px)) + 52px); translate: -50% 0; max-width: 92vw; box-sizing: border-box;
     padding: 10px 16px; border: 0; border-radius: 3px; cursor: pointer; text-align: center; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -270,7 +275,12 @@
   .nr-tour p { margin: 0 !important; font: 700 17px/1.3 "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif; color: #fff; }
   .nr-tour .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
   .nr-tour .row span { font: 500 11px/1 Oswald, "Arial Narrow", sans-serif; letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.72); }
-  .nr-tour .row button { padding: 11px 16px; border: 0; border-radius: 3px; cursor: pointer; color: #2a1d05; background: linear-gradient(170deg, #fff0c0, #e8c46e 60%, #cfa24a); font: 600 12px/1 Oswald, "Arial Narrow", sans-serif; letter-spacing: .18em; text-transform: uppercase; }
+  .nr-tour .row span:empty { display: none; }
+  .nr-tour .more { display: flex; align-items: center; gap: 7px; margin: 5px 0 -4px -4px; } .nr-tour .more[hidden] { display: none; }
+  .nr-tour .more i { font-style: normal; font-size: 12px; color: rgba(255,255,255,.45); }
+  .nr-tour .more button { margin: 0; padding: 5px 4px; border: 0; background: none; box-shadow: none; cursor: pointer; color: rgba(255,255,255,.88); font: 500 12.5px/1 "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif; letter-spacing: 0; text-transform: none; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+  .nr-tour.all p { display: grid; gap: 9px; font-size: 15.5px; } .nr-tour.all p span { display: block; }
+  .nr-tour .row .next { margin-left: auto; padding: 11px 16px; white-space: nowrap; border: 0; border-radius: 3px; cursor: pointer; color: #2a1d05; background: linear-gradient(170deg, #fff0c0, #e8c46e 60%, #cfa24a); font: 600 12px/1 Oswald, "Arial Narrow", sans-serif; letter-spacing: .18em; text-transform: uppercase; }
   .nr-tour .row button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .nr-map-btn.cheer { box-shadow: inset 0 0 0 1px rgba(243,220,155,.95), 0 0 16px 3px rgba(243,217,140,.75) !important; animation: nr-map-btn-cheer 1.4s ease-in-out infinite alternate; }
   @keyframes nr-map-btn-cheer { to { box-shadow: inset 0 0 0 1px #fff3cf, 0 0 24px 6px rgba(243,217,140,.95); } }
@@ -334,7 +344,14 @@
       <p class="sub"><b>Find all ${STARS.length} stars</b><span>Each one lights up as you go.</span></p>
       <div class="sky"></div><p class="count" aria-live="polite"></p><p class="all" hidden>You lit up all of Nebula.</p><button class="again" type="button" hidden>Play again <span aria-hidden="true">&#x21BB;&#xFE0E;</span></button> <button class="again pic" type="button" hidden>Your picture <span aria-hidden="true">&#x2726;&#xFE0E;</span></button></div>
       <div class="stops"><ol></ol>
-      <p class="fine">Just for fun, at your own pace. Your stars are kept on this phone or computer.</p></div></div>`;
+      <p class="fine">Just for fun, at your own pace. Your stars are kept on this phone or computer.</p></div>
+      <p class="home"><a href="/" data-sound="door">Back to Nebula 9</a><i aria-hidden="true">|</i><a href="/thetradingpost/" data-sound="door">Back to 777 Daydream St.</a></p></div>`;
+    /* BACK TO (Kathi, Dec 17): the two front doors, always in view at the foot of the map. If that's where they already are,
+       the map and any open card simply close. */
+    dlg.querySelector(".home").addEventListener("click", e => {
+      const a = e.target.closest("a"); if (!a || a.pathname !== location.pathname.replace(/index\.html$/, "")) return;
+      e.preventDefault(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    });
     document.body.appendChild(dlg);
     dlg.querySelector(".x").addEventListener("click", () => dlg.close());
     dlg.querySelector(".again:not(.pic)").addEventListener("click", () => {   // PLAY AGAIN: every star out, the hunt from the start
@@ -469,7 +486,8 @@
     }
     light = { card, place, also, win: to }; let gliding = !!from && !reduce;
     watch = setInterval(() => {                                      // (three times a second while it's lit: if the card or Hux's bubble shifted, say a picture arrived late, the light follows)
-      if (!light || !place.isConnected) return spot(null); const now = windowOf(place, 6), was = light.all.flat(); if (!gliding && [now, ...beside()].flat().some((n, i) => !(Math.abs(n - was[i]) <= 1))) shine(now);
+      if (!light || !place.isConnected) return spot(null); if (gliding) return;     // (mid-glide the light is already moving, and may not have landed anywhere yet)
+      const now = windowOf(place, 6), was = light.all.flat(); if ([now, ...beside()].flat().some((n, i) => !(Math.abs(n - was[i]) <= 1))) shine(now);
     }, 350);
     if (!from || reduce) { shine(to); requestAnimationFrame(() => [sheet, ring].forEach(e => e && e.classList.add("on"))); return; }
     const t0 = performance.now(), step = now => {                    // (from the last place to this one, in just over half a second)
@@ -488,6 +506,8 @@
        steps  a list of { say: "her words", at: () => the place to light, also: () => another place to leave readable }
               (a step whose place isn't there is skipped)
        after  what to do when it's finished (optional)
+     READ ALL | SKIP (Kathi, Dec 17), on any tour of two stops or more: Read all brings the lights up and shows everything she
+     says about this card in one note; Skip leaves.
      Next, or a tap anywhere dark, goes on. The lit place itself still works: tap a lit button and it does its job, and the tour
      steps aside if that opens something else. Closing the card ends it. Only one tour at a time. */
   let touring = null;
@@ -500,19 +520,25 @@
     steps = steps.filter(s => { const at = s.at(); return at && at.getClientRects().length; });   // (only the stops that are there, so "1 of 3" counts right)
     if (touring || !card || !steps.length || (card.tagName === "DIALOG" && !card.open)) return false;
     const el = document.createElement("div"); el.className = "nr-tour"; el.style.opacity = "0"; let i = -1, place = null;
-    el.innerHTML = `<img src="/assets/img/nebula9/hux-usher-300.webp" alt="Hux" width="300" height="278"><div class="say"><p aria-live="polite"></p><div class="row"><span></span><button type="button"></button></div></div>`;
+    el.innerHTML = `<img src="/assets/img/nebula9/hux-usher-300.webp" alt="Hux" width="300" height="278"><div class="say"><p aria-live="polite"></p><div class="row"><div><span></span><div class="more"${steps.length > 1 ? "" : " hidden"}><button type="button" data-all>Read all</button><i aria-hidden="true">|</i><button type="button" data-skip>Skip</button></div></div><button class="next" type="button"></button></div></div>`;
+    const words = el.querySelector("p"), count = el.querySelector("span"), onward = el.querySelector(".next"), done = () => { endTour(); if (after) after(); };
+    const readAll = () => {                                           // (everything she says here, one line each, in the middle of the screen)
+      i = steps.length - 1; place = null; spot(null); el.classList.add("all"); el.querySelector(".more").hidden = true; count.textContent = ""; onward.innerHTML = "Got it &#x2726;&#xFE0E;";
+      words.replaceChildren(...steps.map(s => { const line = document.createElement("span"); line.textContent = s.say; return line; }));
+      el.style.top = Math.max(8, Math.round((innerHeight - el.offsetHeight) / 2)) + "px"; el.style.left = "50%"; onward.focus({ preventScroll: true });
+    };
     el.querySelector("img").addEventListener("error", e => e.target.remove());
     const next = () => {
-      do { if (++i >= steps.length) { endTour(); if (after) after(); return; } place = steps[i].at(); } while (!place || !place.getClientRects().length);
+      do { if (++i >= steps.length) return done(); place = steps[i].at(); } while (!place || !place.getClientRects().length);
       const step = steps[i], more = step.also && step.also();
       if (!btn.contains(place)) place.scrollIntoView({ block: "center" });
-      el.querySelector("p").textContent = step.say; el.querySelector("span").textContent = steps.length > 1 ? `${i + 1} of ${steps.length}` : "";
-      el.querySelector("button").innerHTML = i === steps.length - 1 ? "Got it &#x2726;&#xFE0E;" : "Next &#x2192;&#xFE0E;";
+      words.textContent = step.say; count.textContent = steps.length > 1 ? `${i + 1} of ${steps.length}` : "";
+      onward.innerHTML = i === steps.length - 1 ? "Got it &#x2726;&#xFE0E;" : "Next &#x2192;&#xFE0E;";
       spot(card, place, more ? [more] : []);
       const r = place.getBoundingClientRect(), low = more ? Math.max(r.bottom, more.getBoundingClientRect().bottom) : r.bottom, h = el.offsetHeight, below = low + 26, above = r.top - h - 26;
       el.style.top = Math.round(below + h < innerHeight - 8 ? below : above > 8 ? above : innerHeight - h - 12) + "px";   // (under the place if there's room, else over it, else at the bottom)
       const half = el.offsetWidth / 2 + 8; el.style.left = Math.round(Math.min(innerWidth - half, Math.max(half, r.left + r.width / 2))) + "px";   // (centred on the place, but never off the edge)
-      el.style.opacity = "1"; el.querySelector("button").focus({ preventScroll: true });
+      el.style.opacity = "1"; onward.focus({ preventScroll: true });
     };
     const tap = e => {
       if (e.target.closest(".x, .close, .nr-sound-bar button:not(.nr-map-btn)")) return;            // (the way out, Music and Sound always work)
@@ -520,7 +546,7 @@
       if (place && place.contains(e.target) && e.target.closest("a, button, label, input")) {       // (the lit place does its own job)
         if (i === steps.length - 1) setTimeout(endTour, 0); return;
       }
-      e.preventDefault(); e.stopPropagation(); next();
+      e.preventDefault(); e.stopPropagation(); if (e.target.closest("[data-all]")) readAll(); else if (e.target.closest("[data-skip]")) done(); else next();
     };
     const esc = e => { if (e.key === "Escape" && card.tagName !== "DIALOG") endTour(); };
     touring = { el, card, tap, esc }; card.appendChild(el);
@@ -585,64 +611,65 @@
     };
     requestAnimationFrame(tick);
   }
-  /* THE PICTURE (4:5, for a post or a story): the night sky of the map, the whole figure of Aquarius lit gold, and
-     "I lit up the Winter Ball on Nebula 9", in the map's own typefaces (fetched with it) */
+  /* THE PICTURE (4:5, for a post or a story): "I lit up the Winter Ball on Nebula 9", on a Nebula 9 glass plaque (Kathi, Dec 17: "I want
+     the shareable assets to be coherent"): the hall through frosted glass, the ring of bulbs and the gold letters of the Ball's
+     invitations (drawSS, in Nebula 9, and the link cards), with the lit figure of Aquarius in the middle */
   let picUrl = "";
   const PIC_NAME = "I lit up the Winter Ball on Nebula 9.jpg";
   function spaced(x, t, cx, y, gap) {                                // letter-spaced words, centred (canvas letterSpacing isn't everywhere yet)
     const w = [...t].reduce((n, ch) => n + x.measureText(ch).width, 0) + gap * (t.length - 1); let at = cx - w / 2;
     for (const ch of t) { x.fillText(ch, at, y); at += x.measureText(ch).width + gap; }
   }
-  async function drawPic() {
-    if (picUrl) return picUrl;
-    const fonts = ['italic 600 72px "Cormorant Garamond"', '600 150px "Cormorant Garamond"', '600 30px Oswald'];
-    try { await Promise.race([Promise.all(fonts.map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
-    const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
-    let g = x.createLinearGradient(0, 0, W * .35, H); g.addColorStop(0, "#0a0f2c"); g.addColorStop(.55, "#121a46"); g.addColorStop(1, "#1b143f");
-    x.fillStyle = g; x.fillRect(0, 0, W, H);
-    [[230, 900, 420, "58,91,184", .45], [500, 640, 380, "107,79,196", .45], [880, 700, 400, "192,96,154", .35], [200, 180, 460, "120,90,200", .3], [950, 260, 360, "220,120,180", .2]].forEach(([cx, cy, r, col, a]) => {
-      const n = x.createRadialGradient(cx, cy, 0, cx, cy, r); n.addColorStop(0, `rgba(${col},${a})`); n.addColorStop(1, `rgba(${col},0)`); x.fillStyle = n; x.fillRect(0, 0, W, H); });
-    for (let i = 0; i < 260; i++) { x.globalAlpha = .2 + seeded(i + 2000) * .55; x.fillStyle = "#dfe6ff"; x.beginPath(); x.arc(seeded(i + 2600) * W, seeded(i + 3100) * H, .7 + seeded(i + 3700) * 1.9, 0, Math.PI * 2); x.fill(); }
-    x.globalAlpha = 1;
-    // the frame: the map's gold line inside a dark border
-    x.strokeStyle = "rgba(232,196,110,.6)"; x.lineWidth = 3; x.strokeRect(34, 34, W - 68, H - 68);
-    x.strokeStyle = "rgba(255,255,255,.18)"; x.lineWidth = 1.5; x.strokeRect(46, 46, W - 92, H - 92);
-    // the words
-    x.textAlign = "left"; x.textBaseline = "alphabetic";
-    x.font = '600 30px Oswald, "Arial Narrow", sans-serif'; x.fillStyle = "#e8c46e"; spaced(x, "NOT RISING \u00B7 WINTER BALL 2026", W / 2, 140, 8);
-    x.textAlign = "center";
-    x.shadowColor = "rgba(243,217,140,.55)"; x.shadowBlur = 24;
-    x.font = 'italic 600 74px "Cormorant Garamond", Georgia, serif'; x.fillStyle = "#fff"; x.fillText("I lit up the", W / 2, 258);
-    g = x.createLinearGradient(0, 290, 0, 410); g.addColorStop(0, "#fff6d6"); g.addColorStop(.5, "#f3d98c"); g.addColorStop(1, "#c9973a");
-    x.font = '600 158px "Cormorant Garamond", Georgia, serif'; x.fillStyle = g; x.shadowBlur = 36; x.fillText("Winter Ball", W / 2, 400);
-    x.font = 'italic 600 74px "Cormorant Garamond", Georgia, serif'; x.fillStyle = "#fff"; x.shadowBlur = 24; x.fillText("on Nebula 9", W / 2, 488);
-    x.shadowBlur = 0;
-    // the figure, every star lit
-    const S = 3.05, OX = (W - 312 * S) / 2 + 6 * S, OY = 545, P = (px, py) => [OX + px * S, OY + py * S];
-    const at = id => STARS.find(t => t.id === id) || DECOR.find(d => d.id === id) || JOINTS.find(j => j.id === id);
-    x.save(); x.translate(OX, OY); x.scale(S, S); x.strokeStyle = "rgba(205,215,255,.2)"; x.lineWidth = .9; x.lineCap = x.lineJoin = "round";
-    const bearer = BEARER.match(/d="[^"]+"/g) || []; bearer.forEach(d => { try { x.stroke(new Path2D(d.slice(3, -1))); } catch (e) {} }); x.restore();
-    x.strokeStyle = "#f3d98c"; x.lineWidth = 3.2; x.shadowColor = "rgba(243,217,140,.95)"; x.shadowBlur = 14;
-    LINES.forEach(([a, b]) => { const p = at(a), q = at(b); x.beginPath(); x.moveTo(...P(p.x, p.y)); x.lineTo(...P(q.x, q.y)); x.stroke(); });
-    x.shadowBlur = 0;
-    const spark = new Path2D(SPARK);
-    const starAt = (px, py, k) => {
+  /* THE LIT SKY: the whole figure of Aquarius, every star gold, drawn S times the map's size with its corner at (ox, oy) */
+  function litSky(x, ox, oy, S) {
+    const P = (px, py) => [ox + px * S, oy + py * S], at = id => STARS.find(t => t.id === id) || DECOR.find(d => d.id === id) || JOINTS.find(j => j.id === id);
+    x.save(); x.translate(ox, oy); x.scale(S, S); x.strokeStyle = "rgba(205,215,255,.24)"; x.lineWidth = .9; x.lineCap = x.lineJoin = "round";
+    (BEARER.match(/d="[^"]+"/g) || []).forEach(d => { try { x.stroke(new Path2D(d.slice(3, -1))); } catch (e) {} }); x.restore();
+    x.save(); x.strokeStyle = "#f3d98c"; x.lineWidth = S * 1.05; x.shadowColor = "rgba(243,217,140,.95)"; x.shadowBlur = S * 4.6;
+    LINES.forEach(([a, b]) => { const p = at(a), q = at(b); x.beginPath(); x.moveTo(...P(p.x, p.y)); x.lineTo(...P(q.x, q.y)); x.stroke(); }); x.restore();
+    const spark = new Path2D(SPARK), starAt = (px, py, k) => {
       const [cx, cy] = P(px, py), h = x.createRadialGradient(cx, cy, 0, cx, cy, 16 * S * k);
       h.addColorStop(0, "rgba(243,217,140,.6)"); h.addColorStop(1, "rgba(243,217,140,0)"); x.fillStyle = h; x.beginPath(); x.arc(cx, cy, 16 * S * k, 0, Math.PI * 2); x.fill();
-      const gd = x.createRadialGradient(cx - 2, cy - 3, 0, cx, cy, 7 * S * 1.35 * k); gd.addColorStop(0, "#fffbe8"); gd.addColorStop(.45, "#f3d98c"); gd.addColorStop(1, "#c9973a");
-      x.save(); x.translate(cx, cy); x.scale(S * 1.35 * k, S * 1.35 * k); x.fillStyle = gd; x.shadowColor = "rgba(255,240,190,1)"; x.shadowBlur = 18; x.fill(spark); x.restore();
+      x.save(); x.translate(cx, cy); x.scale(S * 1.35 * k, S * 1.35 * k);
+      const gd = x.createRadialGradient(0, 0, 0, 0, 0, 6.5); gd.addColorStop(0, "#ffffff"); gd.addColorStop(.3, "#fff1c4"); gd.addColorStop(1, "#eebf5a"); x.fillStyle = gd; x.shadowColor = "rgba(255,240,190,1)"; x.shadowBlur = 18; x.fill(spark); x.restore();
     };
     DECOR.forEach(d => starAt(d.x, d.y, .62)); STARS.forEach(t => starAt(t.x, t.y, 1));
-    x.font = '600 21px Oswald, "Arial Narrow", sans-serif'; x.fillStyle = "rgba(232,196,110,.78)"; x.textAlign = "left";
-    ROOMS.forEach(([t, rx, ry]) => { const [cx, cy] = P(rx, ry); spaced(x, t, cx, cy, 6); });
-    // fairy dust, kept off the words
-    for (let i = 0, n = 0; i < 300 && n < 34; i++) { const sx = 70 + seeded(i + 4100) * (W - 140), sy = 70 + seeded(i + 4600) * (H - 140);
-      if ((sy > 90 && sy < 520 && sx > 140 && sx < 940) || sy > 1225) continue; n++;
-      const col = ["255,236,170", "255,214,232", "200,232,255", "222,206,255"][i % 4], r = 6 + seeded(i + 5100) * 12;
-      const h = x.createRadialGradient(sx, sy, 0, sx, sy, r); h.addColorStop(0, `rgba(${col},.95)`); h.addColorStop(1, `rgba(${col},0)`); x.fillStyle = h; x.beginPath(); x.arc(sx, sy, r, 0, Math.PI * 2); x.fill(); }
-    x.font = '600 34px Oswald, "Arial Narrow", sans-serif'; x.fillStyle = "#e8c46e"; x.textAlign = "left"; spaced(x, "NEBULARISING.MEDIA", W / 2, 1278, 9);
-    picUrl = c.toDataURL("image/jpeg", .92);
-    return picUrl;
+  }
+  async function drawPic() {
+    if (picUrl) return picUrl;
+    const most = (job, ms) => Promise.race([job, new Promise(r => setTimeout(r, ms))]).catch(() => {});   // (a slow phone: after this long, it carries on without)
+    if (!document.getElementById("nr-pic-font")) {                   // (its letters, Inter, fetched the first time)
+      const f = document.createElement("link"); f.id = "nr-pic-font"; f.rel = "stylesheet"; f.href = "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap";
+      const here = new Promise(r => { f.onload = f.onerror = r; }); document.head.appendChild(f); await most(here, 2500);
+    }
+    const bg = new Image(); bg.src = "/assets/img/nebula9/share-hc-bg.webp";
+    await Promise.all([most(bg.decode(), 8000), most(Promise.all(["400 84px Inter", "300 56px Inter", "500 30px Inter"].map(f => document.fonts.load(f))), 2500)]);
+    const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"), mid = W / 2;
+    // the glass: the hall, blurred, under a night veil that's deepest in the middle
+    x.fillStyle = "#3d3a5c"; x.fillRect(0, 0, W, H); if (bg.naturalWidth) x.drawImage(bg, 0, 0, W, H);
+    const veil = x.createRadialGradient(mid, H / 2, 60, mid, H / 2, 800); veil.addColorStop(0, "rgba(16,12,40,.8)"); veil.addColorStop(1, "rgba(16,12,40,.4)"); x.fillStyle = veil; x.fillRect(0, 0, W, H);
+    x.strokeStyle = "rgba(255,255,255,.6)"; x.lineWidth = 3; x.strokeRect(18, 18, W - 36, H - 36);
+    // a scatter of little stars, kept off the words
+    const sparkle = (cx, cy, r) => { x.beginPath(); x.moveTo(cx, cy - r); [[cx + r, cy], [cx, cy + r], [cx - r, cy], [cx, cy - r]].forEach(([a, b]) => x.quadraticCurveTo(cx, cy, a, b)); x.fill(); };
+    for (let i = 0, n = 0; i < 400 && n < 46; i++) {
+      const sx = 92 + seeded(i + 4100) * (W - 184), sy = 92 + seeded(i + 4600) * (H - 184); if ((sy > 120 && sy < 440 && sx > 120 && sx < 960) || (sy > 1090 && sx > 180 && sx < 900)) continue; n++;
+      x.fillStyle = seeded(i + 5100) < .6 ? "rgba(243,220,155,.8)" : "rgba(255,255,255,.7)"; sparkle(sx, sy, 3 + seeded(i + 5600) * 8);
+    }
+    // the ring of bulbs: 12 across, 15 down
+    const bulb = (cx, cy, r = 17) => {
+      let g = x.createRadialGradient(cx, cy, r * .4, cx, cy, r * 2.8); g.addColorStop(0, "rgba(255,222,160,.55)"); g.addColorStop(1, "rgba(255,222,160,0)"); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r * 2.8, 0, 7); x.fill();
+      g = x.createRadialGradient(cx - r * .3, cy - r * .35, r * .1, cx, cy, r); [[0, "#fff"], [.45, "#fff4d8"], [.85, "#ecd29a"], [1, "#c9a463"]].forEach(([at, col]) => g.addColorStop(at, col)); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
+    };
+    const m = 54; for (let i = 0; i < 12; i++) { const bx = m + (W - 2 * m) * i / 11; bulb(bx, m); bulb(bx, H - m); } for (let j = 1; j < 14; j++) { const by = m + (H - 2 * m) * j / 14; bulb(m, by); bulb(W - m, by); }
+    // the words, and the sky between them
+    const shade = on => { x.shadowColor = on ? "rgba(0,0,0,.75)" : "transparent"; x.shadowBlur = on ? 10 : 0; x.shadowOffsetY = on ? 2 : 0; };
+    const put = (t, font, col, y, gap) => { x.font = font + " Inter, Arial, sans-serif"; x.fillStyle = col; spaced(x, t, mid, y, gap); };
+    shade(true); put("NRM WINTER BALL \u00B7 2026", "400 32px", "#f6e7c4", 186, 6);
+    put("I LIT UP THE", "400 84px", "#f3cf74", 296, 5); put("WINTER BALL", "400 84px", "#f3cf74", 396, 5);
+    shade(false); x.strokeStyle = "rgba(243,214,140,.9)"; x.lineWidth = 2; x.beginPath(); x.moveTo(330, 456); x.lineTo(508, 456); x.moveTo(572, 456); x.lineTo(750, 456); x.stroke(); x.fillStyle = "#f3d68c"; sparkle(mid, 456, 15);
+    litSky(x, (W - 312 * 2.72) / 2 + 14, 498, 2.72);
+    shade(true); put("on Nebula 9", "300 56px", "#ffffff", 1166, 1); put("Get your plaque at nebularising.media", "500 30px", "#f3cf74", 1226, 1);
+    return picUrl = c.toDataURL("image/jpeg", .92);
   }
   async function savePic() {
     const url = await drawPic();
