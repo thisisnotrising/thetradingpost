@@ -1,9 +1,10 @@
 /* NOT RISING · THE POST — THE BIG POSTER ON THE BLACK WALL
    ------------------------------------------------------------------
-   Makes the two pictures of the storefront window's #1 NOT RISING MAGAZINE / BEST STORYTELLER poster that hang
-   on THE POST's black wall (WALL_POSTER in assets/data.js):
-     assets/img/post/poster-best-storyteller.webp        3456 x 4408, for computers (4 x the storefront's 864 x 1102)
-     assets/img/post/poster-best-storyteller-phone.webp  1728 x 2204, for phones
+   Makes the two pictures of the poster in the storefront's window (POSTERS in assets/data.js: the line with window: true)
+   that hang on THE POST's black wall (WALL_POSTER in assets/data.js). (Dec 17: To Be Human: Holiday Special.)
+     assets/img/post/poster-to-be-human.webp        1728 x 2204, the popup up close
+     assets/img/post/poster-to-be-human-wall.webp   864 x 1102, the one tools/post-poster.py hangs in the room's pictures
+   A different poster: give it a name of its own, NAME=poster-whatever, and put that name in WALL_POSTER.
 
    HOW IT WORKS
      1. THE BOOK COVER, SHARPENED. The cover photo (assets/img/poetic-drift.jpg) is only 420 pixels wide; blown up
@@ -22,7 +23,7 @@
      1. Download the upscaler's model, EDSR_x4.pb, from github.com/Saafke/EDSR_Tensorflow (models folder)
      2. In the repo folder:  MODEL=/path/to/EDSR_x4.pb node tools/render-poster.js
    OR, when there's a big copy of the cover already (like the publisher's own, 1000 pixels wide), skip the upscaler:
-        COVER=tools/ref/come-here-little-lamb-1000.jpg node tools/render-poster.js
+        COVER=assets/img/memoir02-teaser-cover.webp node tools/render-poster.js
    (CHROME=/path/to/chrome picks the browser, if Playwright's own isn't installed.)
    (It needs Google Fonts for Archivo Black and Arimo. Offline, set LOCAL_FONTS to a folder of @fontsource
     packages, as in tools/bake-stage.js.)
@@ -32,12 +33,15 @@ const { execFileSync } = require('child_process');
 const fs = require('fs'), path = require('path'), os = require('os');
 
 const ROOT = path.join(__dirname, '..');
-const SIZES = [['poster-best-storyteller.webp', 3456], ['poster-best-storyteller-phone.webp', 1728]];   // [file, width in pixels]
+const NAME = process.env.NAME || 'poster-to-be-human';
+const SIZES = [[`${NAME}.webp`, 1728], [`${NAME}-wall.webp`, 864]];   // [file, width in pixels]
 const QUALITY = .88;   // WebP quality (0 to 1)
 
 // The poster's words, from the storefront's data (assets/data.js, POSTERS)
 global.window = {}; eval(fs.readFileSync(path.join(ROOT, 'assets', 'data.js'), 'utf8'));
-const best = window.NRSF.POSTERS.find(p => p.kind === 'bestseller');
+const best = window.NRSF.POSTERS.find(p => p.window) || window.NRSF.POSTERS.find(p => p.kind === 'bestseller');   // (the one in the storefront's window)
+const W = { l1: best.line1 || `${best.rank} NOT RISING MAGAZINE`, l2: best.line2 || 'BEST STORYTELLER', by: best.byline || 'NEW BOOK BY' };   // (as posterWords in storefront.js)
+const size = (words, most, room) => Math.min(most, room / (words.length * .74)).toFixed(2);                                                  // (as titleSize and bySize there)
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 // 1 · THE COVER, 4 x bigger, by the AI upscaler
@@ -62,26 +66,26 @@ const fontCss = () => {
     @font-face{font-family:Arimo;font-weight:400;src:${f('arimo', 'arimo-latin-400-normal.woff2')}}
     @font-face{font-family:Arimo;font-weight:700;src:${f('arimo', 'arimo-latin-700-normal.woff2')}}`;
 };
-const page = W => `<!doctype html><html><head><meta charset="utf-8">
+const page = wide => `<!doctype html><html><head><meta charset="utf-8">
   ${process.env.LOCAL_FONTS ? `<style>${fontCss()}</style>` : '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Arimo:wght@400;700&display=block">'}
   <link rel="stylesheet" href="/assets/storefront.css">
   <style> html, body { margin: 0; background: transparent; } .nrsf { background: transparent; }
-    .nrsf .nrsf-poster { width: ${W}px; box-shadow: none; transition: none; } </style></head>
+    .nrsf .nrsf-poster { width: ${wide}px; box-shadow: none; transition: none; } </style></head>
   <body><div class="nrsf"><a class="nrsf-poster" id="p"><span class="nrsf-p-best">
-    <span class="l1"><em>${esc(best.rank)}</em> NOT RISING MAGAZINE</span><span class="l2">BEST STORYTELLER</span>
-    <span class="book"><img src="/cover.png" alt=""></span>
-    <span class="by">NEW BOOK BY <b>${esc(best.author.toUpperCase())}</b></span><span class="title" style="font-size:${Math.min(7, 86 / (best.book.length * .74)).toFixed(2)}cqw">${esc(best.book.toUpperCase())}</span>
+    <span class="l1">${esc(W.l1)}</span><span class="l2">${esc(W.l2)}</span>
+    <span class="book"${best.coverWidth ? ` style="width:${+best.coverWidth}%"` : ''}><img src="/cover.png" alt=""></span>
+    <span class="by" style="font-size:${size(W.by + ' ' + best.author, 3.7, 88)}cqw">${esc(W.by)} <b>${esc(best.author.toUpperCase())}</b></span><span class="title" style="font-size:${size(best.book, 7, 86)}cqw">${esc(best.book.toUpperCase())}</span>
   </span></a></div></body></html>`;
 
 (async () => {
   const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ['--no-sandbox'] } : {});
-  for (const [file, W] of SIZES) {
-    const H = Math.round(W * 1102 / 864);
-    const p = await browser.newPage({ viewport: { width: W + 20, height: H + 20 } });
+  for (const [file, wide] of SIZES) {
+    const H = Math.round(wide * 1102 / 864);
+    const p = await browser.newPage({ viewport: { width: wide + 20, height: H + 20 } });
     await p.route('https://render.local/**', r => {
       const u = new URL(r.request().url()).pathname;
-      if (u === '/') return r.fulfill({ contentType: 'text/html', body: page(W) });
-      if (u === '/cover.png') return r.fulfill({ contentType: /\.jpe?g$/i.test(coverBig) ? 'image/jpeg' : 'image/png', body: fs.readFileSync(coverBig) });
+      if (u === '/') return r.fulfill({ contentType: 'text/html', body: page(wide) });
+      if (u === '/cover.png') return r.fulfill({ contentType: /\.jpe?g$/i.test(coverBig) ? 'image/jpeg' : /\.webp$/i.test(coverBig) ? 'image/webp' : 'image/png', body: fs.readFileSync(coverBig) });
       if (u.startsWith('/fonts/')) return r.fulfill({ contentType: 'font/woff2', body: fs.readFileSync(path.join(process.env.LOCAL_FONTS, '@fontsource', ...u.split('/').slice(2, 3), 'files', u.split('/').pop())) });
       r.fulfill({ body: fs.readFileSync(path.join(ROOT, u)), contentType: 'text/css' });
     });
@@ -96,12 +100,14 @@ const page = W => `<!doctype html><html><head><meta charset="utf-8">
     }, { b64: png.toString('base64'), q: QUALITY });
     const out = path.join(ROOT, 'assets', 'img', 'post', file);
     fs.writeFileSync(out, Buffer.from(webp, 'base64'));
-    console.log(`  ${file}: ${W} x ${H}, ${Math.round(fs.statSync(out).size / 1024)} KB`);
+    console.log(`  ${file}: ${wide} x ${H}, ${Math.round(fs.statSync(out).size / 1024)} KB`);
     await p.close();
   }
   // 4 · THE IVY FRINGE that drapes over the poster's top edge (assets/img/post/ivy-wall-fringe.webp): the bottom of
   //     the wall's ivy picture (ivy-wall.webp, 2176 x 850 = 6.4 m x 2.5 m), from 1.2 m down to 2.5 m, at 160 pixels
   //     a metre (1024 x 208). Only that part can reach the poster, so THE POST downloads just that.
+  //     (only when asked for, FRINGE=1: the poster changes, the ivy doesn't)
+  if (!process.env.FRINGE) return browser.close();
   const p = await browser.newPage();
   await p.route('https://render.local/**', r => r.fulfill({ contentType: 'image/webp', body: fs.readFileSync(path.join(ROOT, 'assets', 'img', 'post', 'ivy-wall.webp')) }));
   await p.goto('https://render.local/', { waitUntil: 'load' }).catch(() => {});
