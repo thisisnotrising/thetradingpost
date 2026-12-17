@@ -35,7 +35,12 @@
       its stars don't sit on top of each other on a phone. (The map's list follows the stops' order, 1 to 11, grouped
       by room.)
 
-   THE PARTS A ROOM CAN USE: NRMap.stamp(id), NRMap.open(), NRMap.local(place, fn), NRMap.onChange(fn),
+   8. THE SPOTLIGHT (Kathi, Dec 17: "make the corresponding button glow and everything else gets dark"): spot() darkens the
+      whole screen except the place it's told to light, which glows gold; told a new place, the light glides over to it.
+      Hux uses it in her hello (Nebula 9), and HUX SHOWS THE MAP uses it here: the first time a guest opens the map (and
+      every time Hux hands it over), she points out the stars, the count, Go and the corner button, one tap each.
+
+   THE PARTS A ROOM CAN USE: NRMap.stamp(id), NRMap.open(), NRMap.local(place, fn), NRMap.onChange(fn), NRMap.spot(card, place, also),
    NRMap.lit() (how many), NRMap.total, NRMap.handed() (has the usher handed it over yet). When this file has
    loaded, the window hears "nr-map-ready".
    ============================================================ */
@@ -87,7 +92,7 @@
   const KEY = "nr-map";
 
   /* ---------- the notebook ---------- */
-  const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || "{}"); return { stars: v && typeof v.stars === "object" && v.stars ? v.stars : {}, handed: !!(v && v.handed), cheered: !!(v && v.cheered) }; } catch (e) { return { stars: {}, handed: false, cheered: false }; } };
+  const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || "{}"); return { stars: v && typeof v.stars === "object" && v.stars ? v.stars : {}, handed: !!(v && v.handed), cheered: !!(v && v.cheered), toured: !!(v && v.toured) }; } catch (e) { return { stars: {}, handed: false, cheered: false }; } };
   let M = read();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(M)); } catch (e) {} };
   const backstage = (() => {
@@ -243,9 +248,26 @@
   @media (orientation: landscape) and (max-height: 560px) {             /* a phone on its side: the picture beside its buttons */
     .nr-map-win .card { width: min(94vw, 560px); display: grid; grid-template-columns: minmax(0, 46%) 1fr; gap: 0 18px; align-items: center; }
     .nr-map-win img { grid-row: 1 / 4; grid-column: 1; margin: 0; width: min(100%, calc((100svh - 120px) * .8)); } }
+  /* THE SPOTLIGHT: the dark sheet (its holes are cut by spot(), below) and the gold glow round the place that's lit */
+  .nr-spot { position: fixed; inset: 0; z-index: 8; background: rgba(5,3,14,.82); pointer-events: none; opacity: 0; transition: opacity .45s; }
+  .nr-spot-ring { position: fixed; z-index: 9; pointer-events: none; border-radius: 9px; opacity: 0; transition: opacity .45s;
+    box-shadow: 0 0 0 2px #f6e2a6, 0 0 22px 6px rgba(243,217,140,.8), 0 0 70px 20px rgba(243,217,140,.4); animation: nr-spot-glow 1.1s ease-in-out infinite alternate; }
+  .nr-spot.on, .nr-spot-ring.on { opacity: 1; }
+  @keyframes nr-spot-glow { to { box-shadow: 0 0 0 3px #fff3cf, 0 0 34px 11px rgba(243,217,140,.95), 0 0 96px 30px rgba(243,217,140,.5); } }
+  /* HUX SHOWS THE MAP: Hux and her smoky glass bubble, with Next in it */
+  .nr-tour { position: fixed; z-index: 10; left: 50%; translate: -50% 0; width: min(92vw, 400px); box-sizing: border-box; display: flex; align-items: flex-end; gap: 4px; text-align: left; transition: top .5s cubic-bezier(.3,.8,.3,1), left .5s cubic-bezier(.3,.8,.3,1), opacity .3s; }
+  .nr-tour img { flex: none; width: 96px; height: auto; margin: 0 0 -6px -6px; filter: drop-shadow(0 6px 12px rgba(0,0,0,.6)); pointer-events: none; }
+  .nr-tour .say { flex: 1; min-width: 0; padding: 14px 14px 12px 16px; border-radius: 16px 16px 16px 3px; color: #fff;
+    background: linear-gradient(135deg, rgba(255,255,255,.3), rgba(255,255,255,.07) 42%, rgba(255,255,255,.04) 58%, rgba(255,255,255,.16)), rgba(22,18,30,.94);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.5), inset 0 1px 0 rgba(255,255,255,.8), 0 10px 30px rgba(0,0,0,.5); }
+  .nr-tour p { margin: 0 !important; font: 700 17px/1.3 "Helvetica Neue", Helvetica, Arimo, Arial, sans-serif; color: #fff; }
+  .nr-tour .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+  .nr-tour .row span { font: 500 11px/1 Oswald, "Arial Narrow", sans-serif; letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.72); }
+  .nr-tour .row button { padding: 11px 16px; border: 0; border-radius: 3px; cursor: pointer; color: #2a1d05; background: linear-gradient(170deg, #fff0c0, #e8c46e 60%, #cfa24a); font: 600 12px/1 Oswald, "Arial Narrow", sans-serif; letter-spacing: .18em; text-transform: uppercase; }
+  .nr-tour .row button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .nr-map-btn.cheer { box-shadow: inset 0 0 0 1px rgba(243,220,155,.95), 0 0 16px 3px rgba(243,217,140,.75) !important; animation: nr-map-btn-cheer 1.4s ease-in-out infinite alternate; }
   @keyframes nr-map-btn-cheer { to { box-shadow: inset 0 0 0 1px #fff3cf, 0 0 24px 6px rgba(243,217,140,.95); } }
-  @media (prefers-reduced-motion: reduce) { .nr-map *, dialog.nr-map[open], .nr-map-note, .nr-map-win, .nr-map-btn.cheer { animation: none !important; } .nr-map .line.fresh { stroke-dashoffset: 0; } }`;
+  @media (prefers-reduced-motion: reduce) { .nr-map *, dialog.nr-map[open], .nr-map-note, .nr-map-win, .nr-map-btn.cheer, .nr-spot-ring { animation: none !important; } .nr-tour { transition: none; } .nr-map .line.fresh { stroke-dashoffset: 0; } }`;
   document.head.appendChild(css);
 
   /* ---------- the chart ---------- */
@@ -313,6 +335,9 @@
       try { sessionStorage.removeItem("nr-map-go"); } catch (e) {}
       changed(); dlg.scrollTop = 0; dlg.querySelector("h2").focus();
     });
+    dlg.addEventListener("click", e => {                              // (while Hux is showing the map, a tap anywhere but the x is "next")
+      if (!touring || e.target.closest(".x")) return; e.preventDefault(); e.stopPropagation(); touring.next();
+    }, true);
     dlg.addEventListener("click", e => {
       if (e.target === dlg) { const r = dlg.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close(); }
       const st = e.target.closest(".st"); if (st) { const row = dlg.querySelectorAll("ol .go")[+st.dataset.i]; if (row) { row.focus(); row.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" }); } }
@@ -323,7 +348,7 @@
       const a = e.target.closest("a.go"); if (a) { try { sessionStorage.setItem("nr-map-go", STARS[+a.dataset.i].id); } catch (err) {} }
     });
     dlg.querySelector(".again.pic").addEventListener("click", () => winPop());   // (the picture, any time after)
-    dlg.addEventListener("close", () => { paintButton(); fresh = null; dlg.classList.remove("cheer"); dlg.querySelectorAll(".nr-map-fairy, .nr-map-win").forEach(el => el.remove()); });
+    dlg.addEventListener("close", () => { endTour(); paintButton(); fresh = null; dlg.classList.remove("cheer"); dlg.querySelectorAll(".nr-map-fairy, .nr-map-win").forEach(el => el.remove()); });
     return dlg;
   }
   function paint() {
@@ -407,6 +432,79 @@
     paintButton();                                                   // (its label says Close now)
     d.scrollTop = 0;
     if (lit() === STARS.length && !M.cheered) { M.cheered = true; save(); paintButton(); cheer(); }
+    else if (usher || !M.toured) setTimeout(() => { if (d.open) tour(); }, 600);   // (HUX SHOWS THE MAP, once the map has faded in)
+  }
+
+  /* ---------- THE SPOTLIGHT ----------
+     spot(card, place, also): card = the open card it happens in; place = the thing to light; also = things that stay readable
+     without glowing (Hux's bubble). spot(card, null) brings the house lights back up.
+     How: one dark sheet covers the screen, with a window cut in it for each lit thing. The sheet's shape is written as a path:
+     first the whole screen, then each window inside it; "evenodd" means "a shape inside a shape is a hole". */
+  let sheet = null, ring = null, light = null, glide = 0;
+  const windowOf = (el, pad) => { const r = el.getBoundingClientRect(); return [r.left - pad, r.top - pad, r.width + pad * 2, r.height + pad * 2]; };
+  const cut = ([x, y, w, h], q = 9) => `M${x + q} ${y}h${w - 2 * q}a${q} ${q} 0 0 1 ${q} ${q}v${h - 2 * q}a${q} ${q} 0 0 1 ${-q} ${q}h${2 * q - w}a${q} ${q} 0 0 1 ${-q} ${-q}v${2 * q - h}a${q} ${q} 0 0 1 ${q} ${-q}z`;
+  function shine(win) {                                              // (draws it: win = the lit window, left, top, width, height)
+    light.win = win; const all = [win, ...light.also.filter(e => e.isConnected).map(e => windowOf(e, 7))].map(b => b.map(n => Math.round(n * 10) / 10));
+    const path = `path(evenodd, "M0 0H${innerWidth}V${innerHeight}H0z${all.map(b => cut(b)).join("")}")`;
+    sheet.style.webkitClipPath = path; sheet.style.clipPath = path;
+    Object.assign(ring.style, { left: win[0] + "px", top: win[1] + "px", width: win[2] + "px", height: win[3] + "px" });
+  }
+  function spot(card, place, also = []) {
+    cancelAnimationFrame(glide);
+    if (!place || !card) {
+      if (!light) return; light = null;
+      const old = [sheet, ring]; sheet = ring = null; old.forEach(e => e.classList.remove("on")); setTimeout(() => old.forEach(e => e.remove()), 500); return;
+    }
+    place.scrollIntoView({ block: "nearest" });                      // (on a very short screen it may be below the edge)
+    const to = windowOf(place, 6), from = light && light.card === card ? light.win : null;
+    if (!sheet || !from) {
+      if (sheet) [sheet, ring].forEach(e => e.remove());
+      sheet = document.createElement("div"); sheet.className = "nr-spot"; ring = document.createElement("div"); ring.className = "nr-spot-ring";
+      [sheet, ring].forEach(e => e.setAttribute("aria-hidden", "true")); card.append(sheet, ring);
+    }
+    light = { card, place, also, win: to };
+    if (!from || reduce) { shine(to); requestAnimationFrame(() => [sheet, ring].forEach(e => e && e.classList.add("on"))); return; }
+    const t0 = performance.now(), step = now => {                    // (from the last place to this one, in just over half a second)
+      const k = Math.min(1, (now - t0) / 560), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; if (!light) return;
+      shine(from.map((a, i) => a + (to[i] - a) * e)); if (k < 1) glide = requestAnimationFrame(step); else shine(windowOf(place, 6));
+    };
+    glide = requestAnimationFrame(step);
+  }
+  const follow = () => { if (light && light.place.isConnected) { cancelAnimationFrame(glide); shine(windowOf(light.place, 6)); } };   // (a turned phone, a scrolled card: the light stays on its place)
+  addEventListener("resize", follow); addEventListener("scroll", follow, { capture: true, passive: true });
+
+  /* ---------- HUX SHOWS THE MAP (Kathi, Dec 17: "an orientation of the map as well") ----------
+     TOUR is what she says and what lights up as she says it. To change her words, change what's between the first quotes; to drop
+     a step, delete its line. Next (or a tap anywhere) goes on; the map's x leaves. Shown the first time the map opens on this phone
+     or computer (toured, in the notebook), and whenever Hux hands the map over. */
+  const TOUR = [
+    { say: `These are your ${STARS.length} stars.`,        at: () => dlg.querySelector("svg.chart") },
+    { say: "Each one lights up as you go.",                at: () => dlg.querySelector(".count") },
+    { say: "Tap Go and you're there.",                     at: () => dlg.querySelector("ol .go:not(.on)") || dlg.querySelector("ol .go") },
+    { say: "Your map is always up here.",                  at: () => btn },
+  ];
+  let touring = null;
+  function endTour() { if (!touring) return; const t = touring; touring = null; t.remove(); spot(null); if (dlg) dlg.classList.remove("touring"); }
+  function tour() {
+    if (touring || !dlg || !dlg.open || document.querySelector(".nr-map-win:not([hidden])")) return;
+    M = read(); M.toured = true; save();
+    const t = touring = document.createElement("div"); t.className = "nr-tour"; t.style.opacity = "0";
+    t.innerHTML = `<img src="/assets/img/nebula9/hux-usher-300.webp" alt="Hux" width="300" height="278"><div class="say"><p aria-live="polite"></p><div class="row"><span></span><button type="button"></button></div></div>`;
+    t.querySelector("img").addEventListener("error", e => e.target.remove());
+    dlg.appendChild(t); dlg.classList.add("touring"); let i = -1;
+    const next = () => {
+      if (++i >= TOUR.length) { endTour(); dlg.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); dlg.querySelector("h2").focus({ preventScroll: true }); return; }
+      const step = TOUR[i], place = step.at(); if (!place || !place.getClientRects().length) return next();
+      if (place !== btn) place.scrollIntoView({ block: "center" }); else dlg.scrollTop = 0;
+      t.querySelector("p").textContent = step.say; t.querySelector("span").textContent = `${i + 1} of ${TOUR.length}`;
+      t.querySelector("button").innerHTML = i === TOUR.length - 1 ? "Got it &#x2726;&#xFE0E;" : "Next &#x2192;&#xFE0E;";
+      spot(dlg, place);
+      const r = place.getBoundingClientRect(), h = t.offsetHeight, below = r.bottom + 26, above = r.top - h - 26;   // (under the place if there's room, else over it, else at the bottom)
+      t.style.top = Math.round(below + h < innerHeight - 8 ? below : above > 8 ? above : innerHeight - h - 12) + "px"; t.style.opacity = "1";
+      const half = t.offsetWidth / 2 + 8; t.style.left = Math.round(Math.min(innerWidth - half, Math.max(half, r.left + r.width / 2))) + "px";   // (centred on the place, but never off the edge)
+      t.querySelector("button").focus({ preventScroll: true });
+    };
+    t.next = next; next();
   }
 
   /* ---------- ALL ELEVEN: the celebration ---------- */
@@ -539,7 +637,7 @@
   }
 
   window.NRMap = {
-    stamp, open, total: STARS.length, lit,
+    stamp, open, spot, total: STARS.length, lit,
     local(place, fn) { if (DOOR[place] && typeof fn === "function") { locals[place] = fn; paint(); } },
     onChange(fn) { if (typeof fn === "function") listeners.push(fn); },
     handed: () => read().handed,
