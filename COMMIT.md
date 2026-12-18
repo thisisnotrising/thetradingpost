@@ -1,3 +1,21 @@
+# To Be Human covers: the same labels on all three books (Dec 17)
+
+Memoirs shelf and THE POST, commit messages: "Memoirs shelf: To Be Human covers with matching labels (A MICRO MEMOIR /
+NOT RISING MAGAZINE)", "Poster: Holiday Special cover label reads NOT RISING MAGAZINE (popup, THE POST wall,
+Bookstand)", "Notes: To Be Human cover labels"
+- Kathi: every To Be Human cover now reads A MICRO MEMOIR bottom left and NOT RISING MAGAZINE top right (Season 1 said
+  SEASON 1; Season 2 and the Holiday Special said THIS IS NOT RISING). The print covers changed first; the site's
+  pictures are cut from them, at the same sizes and framing as before.
+- Memoirs shelf: memoir03-cover (Season 1), memoir01-cover (Season 2, also THE SPEAK's copy), memoir02-teaser-cover and
+  memoir02-cover (Holiday Special). The storefront's window poster is drawn live from memoir02-teaser-cover, so it
+  follows on its own.
+- The poster pictures (post/poster-to-be-human and -wall) and THE POST's pictures that show it (room2/room-2400 and
+  room-1600, holidays and fall; bookstand/bs-wall and bs-wall-phone): only the cover's label changed, by
+  tools/post-poster-label.py, which uses post-poster.py's own steps but adds just the difference inside the label's
+  box. tools/ref/poster-previous.webp is now the new wall poster, ready for the next swap.
+- Nebula 9 (its own repo) got the same covers the same day: the Merch tree and the Nebula Theater film.
+- Browsers can hold the old pictures for a few minutes; a hard refresh (Ctrl/Cmd+Shift+R) shows the new ones.
+
 # Holiday Special teaser: prints go on sale Dec 20 (Dec 15)
 
 Newsstand, commit messages: "Newsstand: Holiday Special teaser's last page announces the prints (1/3: picture)",
