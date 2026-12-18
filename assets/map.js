@@ -55,10 +55,11 @@
      Nebula Cafe)
      place + card: the door · star: which star of Aquarius it is
      x, y: where the star sits on the chart (300 x 230) · lx, ly: where its number sits, from the star */
+  /* (Kathi, Dec 17) stop 3 reads "Meet the Future 20" (was "Meet the 20"); \u00A0 keeps FUTURE 20 together on one line */
   const STARS = [
     { id: "wings",     group: "Nebula 9",    short: "Wings and crowns", what: "Try on wings and crowns",             where: "The Dressing Room and the Glam Chair", place: "nebula", card: "dressing", star: "88 Aquarii (the foot)",      x: 41,  y: 185, lx: 11,  ly: 3 },
     { id: "pose",      group: "Nebula 9",    short: "Strike a pose",    what: "Strike a pose",                       where: "The Photobooth",                       place: "nebula", card: "booth",    star: "Tau (the knee)",             x: 76,  y: 132, lx: 11,  ly: 3 },
-    { id: "giving",    group: "Nebula 9",    short: "Meet the 20",      what: "Meet the 20",                         where: "Merch: print copies",                  place: "nebula", card: "tree",     star: "b1 Aquarii (the water)",     x: 18,  y: 177, lx: 0,   ly: -9 },
+    { id: "giving",    group: "Nebula 9",    short: "Meet the Future\u00A020", what: "Meet the Future\u00A020",     where: "Merch: print copies",                  place: "nebula", card: "tree",     star: "b1 Aquarii (the water)",     x: 18,  y: 177, lx: 0,   ly: -9 },
     { id: "guestbook", group: "Nebula 9",    short: "The guestbook",    what: "Sign the guestbook",                  where: "Hang your cover in the guestbook",     place: "nebula", card: "wall",     star: "Psi-1 (above the water)",    x: 30,  y: 100, lx: -11, ly: 3 },
     { id: "theater",   group: "Nebula 9",    short: "The theater",      what: "Visit the theater",                   where: "Nebula Theater",                       place: "nebula", card: "theater",  star: "Eta (the jar's tip)",        x: 96,  y: 36,  lx: -11, ly: 3 },
     { id: "dollar",    group: "THE SPEAK",   short: "Dollar Bill Bar",  what: "Leave a note at the Dollar Bill Bar", where: "The bar",                              place: "speak",  card: "bar",      star: "Ancha (the hip)",            x: 132, y: 91,  lx: 11,  ly: 3 },
