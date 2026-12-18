@@ -94,7 +94,7 @@
   const KEY = "nr-map";
 
   /* ---------- the notebook ---------- */
-  const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || "{}"); return { stars: v && typeof v.stars === "object" && v.stars ? v.stars : {}, handed: !!(v && v.handed), cheered: !!(v && v.cheered), toured: !!(v && v.toured) }; } catch (e) { return { stars: {}, handed: false, cheered: false }; } };
+  const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || "{}"); return { stars: v && typeof v.stars === "object" && v.stars ? v.stars : {}, handed: !!(v && v.handed), cheered: !!(v && v.cheered), toured: !!(v && v.toured), name: v && typeof v.name === "string" ? v.name.slice(0, 40) : "" }; } catch (e) { return { stars: {}, handed: false, cheered: false }; } };
   let M = read();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(M)); } catch (e) {} };
   const backstage = (() => {
@@ -235,8 +235,8 @@
   .nr-map-note b { color: #e8c46e; } .nr-map-note small { display: block; margin-top: 3px; font-size: 9px; letter-spacing: .2em; opacity: .75; }
   @keyframes nr-map-note { 0% { opacity: 0; transform: translateY(-8px); } 8%, 86% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-6px); } }
   /* ALL ELEVEN (Kathi, Dec 16: "a whimsical cosmic celebration"): the first time the map opens with every star lit, fairy
-     confetti falls over it, the whole figure glows, and a card pops up with a picture to keep: "I lit up the Winter
-     Ball on Nebula 9". Until then the corner's map button glows gold. */
+     confetti falls over it, the whole figure glows, and a card pops up with a picture to keep: the Star Catcher Award
+     (Dec 17; it was "I lit up the Winter Ball on Nebula 9"), with their name. Until then the corner's map button glows gold. */
   .nr-map.cheer .st.on path { animation: nr-map-glow 1.6s ease-in-out infinite alternate; }
   .nr-map.cheer .st.on .halo { animation: nr-map-halo 1.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
   .nr-map.cheer .line.on { stroke: #f6dc95; filter: drop-shadow(0 0 4px rgba(243,217,140,.95)); }
@@ -254,6 +254,13 @@
   .nr-map-win .k { margin: 0 0 12px; }
   .nr-map-win img { display: block; width: 100%; aspect-ratio: 4 / 5; margin: 0 auto 14px; border-radius: 2px; background: #0a0f2c; box-shadow: 0 10px 30px rgba(0,0,0,.55); }
   .nr-map-win .again { display: inline-flex; margin: 0 auto 4px; }
+  /* the award's name: the card asks for it, and the picture fills it in as they type (THE STAR CATCHER AWARD, below) */
+  .nr-map-win .nm { display: block; margin: 0 auto 14px; text-align: center; }
+  .nr-map-win .nm span { display: block; margin-bottom: 7px; color: rgba(238,240,255,.88); font: 500 12px/1.3 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: .06em; }
+  .nr-map-win .nm input { box-sizing: border-box; width: min(100%, 300px); margin: 0; padding: 9px 12px; border: 1px solid rgba(232,196,110,.6); border-radius: 3px;
+    background: rgba(10,15,44,.7); color: #fff; font: italic 500 20px/1.2 "Cormorant Garamond", Georgia, serif; text-align: center; }
+  .nr-map-win .nm input::placeholder { color: rgba(238,240,255,.4); }
+  .nr-map-win .nm input:focus { outline: none; border-color: #e8c46e; box-shadow: 0 0 0 3px rgba(232,196,110,.25); }
   .nr-map-win .nr-map-tomap { position: static; box-shadow: none; display: block; margin: 8px auto 0; padding: 8px 10px; border: 0; background: none; cursor: pointer; color: rgba(238,240,255,.8);
     font: 500 13px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; text-decoration: underline; text-underline-offset: 3px; }
   @media (orientation: landscape) and (max-height: 560px) {             /* a phone on its side: the picture beside its buttons */
@@ -345,7 +352,7 @@
     dlg.innerHTML = `<div class="nr-map-card"><button class="x" type="button" aria-label="Close">&times;</button>
       <div class="side"><p class="k">NOT RISING &middot; Winter Ball 2026</p><h2 tabindex="-1" autofocus>Scavenger Hunt</h2>
       <p class="sub"><b>Find all ${STARS.length} stars</b><span>Each one lights up as you go.</span></p>
-      <div class="sky"></div><p class="count" aria-live="polite"></p><p class="all" hidden>You lit up all of Nebula.</p><button class="again" type="button" hidden>Play again <span aria-hidden="true">&#x21BB;&#xFE0E;</span></button> <button class="again pic" type="button" hidden>Your picture <span aria-hidden="true">&#x2726;&#xFE0E;</span></button></div>
+      <div class="sky"></div><p class="count" aria-live="polite"></p><p class="all" hidden>You lit up all of Nebula.</p><button class="again" type="button" hidden>Play again <span aria-hidden="true">&#x21BB;&#xFE0E;</span></button> <button class="again pic" type="button" hidden>Your award <span aria-hidden="true">&#x2726;&#xFE0E;</span></button></div>
       <div class="stops"><ol></ol>
       <p class="fine">Just for fun, at your own pace. Your stars are kept on this phone or computer.</p></div>
       <p class="home"><a href="/" data-sound="door">Back to Nebula 9</a><i aria-hidden="true">|</i><a href="/thetradingpost/" data-sound="door">Back to 777 Daydream St.</a></p></div>`;
@@ -635,11 +642,18 @@
     };
     requestAnimationFrame(tick);
   }
-  /* THE PICTURE (4:5, for a post or a story): "I lit up the Winter Ball on Nebula 9", on a Nebula 9 glass plaque (Kathi, Dec 17: "I want
-     the shareable assets to be coherent"): the hall through frosted glass, the ring of bulbs and the gold letters of the Ball's
-     invitations (drawSS, in Nebula 9, and the link cards), with the lit figure of Aquarius in the middle */
-  let picUrl = "";
-  const PIC_NAME = "I lit up the Winter Ball on Nebula 9.jpg";
+  /* THE STAR CATCHER AWARD (Kathi, Dec 17; it was "I lit up the Winter Ball on Nebula 9"): a 4:5 picture, for a post or a story,
+     on the Nebula 9 glass plaque (Kathi, Dec 17: "I want the shareable assets to be coherent"): the hall through frosted glass,
+     the ring of bulbs and the gold letters of the Ball's invitations (drawSS, in Nebula 9, and the link cards), with the lit
+     figure of Aquarius in the middle. Her words, top to bottom: NOT RISING MAGAZINE · WINTER BALL 2026 / STAR CATCHER AWARD /
+     [their name] / For finding the hidden stars / on Nebula 9. / Get your plaque at nebularising.media
+     THE NAME: the card asks them to write it (Kathi: "we can ask them to write their name"), and the picture fills it in as
+     they type, in the italic of Nebula 9's name plates. It's kept with their stars (M.name), so it's there next time. Until
+     they write one, the picture on the card shows a faint "Your name" where it goes; a picture saved without one has none. */
+  const pics = new Map();                                            // (name -> picture, so typing back and forth is instant)
+  const PIC_NAME = "Star Catcher Award.jpg";
+  const PIC_TEXT = "Star Catcher Award, NOT RISING Winter Ball 2026: for finding the hidden stars on Nebula 9. nebularising.media";
+  let picReady = null;                                               // (its fonts and the hall, fetched once)
   function spaced(x, t, cx, y, gap) {                                // letter-spaced words, centred (canvas letterSpacing isn't everywhere yet)
     const w = [...t].reduce((n, ch) => n + x.measureText(ch).width, 0) + gap * (t.length - 1); let at = cx - w / 2;
     for (const ch of t) { x.fillText(ch, at, y); at += x.measureText(ch).width + gap; }
@@ -659,15 +673,20 @@
     };
     DECOR.forEach(d => starAt(d.x, d.y, .62)); STARS.forEach(t => starAt(t.x, t.y, 1));
   }
-  async function drawPic() {
-    if (picUrl) return picUrl;
+  async function drawPic(name, faint) {
+    const key = name + "|" + (faint ? 1 : 0); if (pics.has(key)) return pics.get(key);
     const most = (job, ms) => Promise.race([job, new Promise(r => setTimeout(r, ms))]).catch(() => {});   // (a slow phone: after this long, it carries on without)
-    if (!document.getElementById("nr-pic-font")) {                   // (its letters, Inter, fetched the first time)
-      const f = document.createElement("link"); f.id = "nr-pic-font"; f.rel = "stylesheet"; f.href = "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap";
-      const here = new Promise(r => { f.onload = f.onerror = r; }); document.head.appendChild(f); await most(here, 2500);
-    }
     const bg = new Image(); bg.src = "/assets/img/nebula9/share-hc-bg.webp";
-    await Promise.all([most(bg.decode(), 8000), most(Promise.all(["400 84px Inter", "300 56px Inter", "500 30px Inter"].map(f => document.fonts.load(f))), 2500)]);
+    picReady = picReady || (async () => {
+      if (!document.getElementById("nr-pic-font")) {                 // (its letters, Inter and the name's italic, fetched the first time)
+        const f = document.createElement("link"); f.id = "nr-pic-font"; f.rel = "stylesheet";
+        f.href = "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=Inter:wght@300;400;500&display=swap";
+        const here = new Promise(r => { f.onload = f.onerror = r; }); document.head.appendChild(f); await most(here, 2500);
+      }
+      await Promise.all([most(bg.decode(), 8000),
+        most(Promise.all(["400 84px Inter", "300 46px Inter", "500 30px Inter", "italic 500 80px 'Cormorant Garamond'"].map(f => document.fonts.load(f))), 2500)]);
+    })();
+    await picReady; await most(bg.decode(), 3000);
     const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"), mid = W / 2;
     // the glass: the hall, blurred, under a night veil that's deepest in the middle
     x.fillStyle = "#3d3a5c"; x.fillRect(0, 0, W, H); if (bg.naturalWidth) x.drawImage(bg, 0, 0, W, H);
@@ -676,7 +695,7 @@
     // a scatter of little stars, kept off the words
     const sparkle = (cx, cy, r) => { x.beginPath(); x.moveTo(cx, cy - r); [[cx + r, cy], [cx, cy + r], [cx - r, cy], [cx, cy - r]].forEach(([a, b]) => x.quadraticCurveTo(cx, cy, a, b)); x.fill(); };
     for (let i = 0, n = 0; i < 400 && n < 46; i++) {
-      const sx = 92 + seeded(i + 4100) * (W - 184), sy = 92 + seeded(i + 4600) * (H - 184); if ((sy > 120 && sy < 440 && sx > 120 && sx < 960) || (sy > 1090 && sx > 180 && sx < 900)) continue; n++;
+      const sx = 92 + seeded(i + 4100) * (W - 184), sy = 92 + seeded(i + 4600) * (H - 184); if ((sy > 120 && sy < 580 && sx > 110 && sx < 970) || (sy > 1060 && sx > 150 && sx < 930)) continue; n++;
       x.fillStyle = seeded(i + 5100) < .6 ? "rgba(243,220,155,.8)" : "rgba(255,255,255,.7)"; sparkle(sx, sy, 3 + seeded(i + 5600) * 8);
     }
     // the ring of bulbs: 12 across, 15 down
@@ -688,18 +707,28 @@
     // the words, and the sky between them
     const shade = on => { x.shadowColor = on ? "rgba(0,0,0,.75)" : "transparent"; x.shadowBlur = on ? 10 : 0; x.shadowOffsetY = on ? 2 : 0; };
     const put = (t, font, col, y, gap) => { x.font = font + " Inter, Arial, sans-serif"; x.fillStyle = col; spaced(x, t, mid, y, gap); };
-    shade(true); put("NRM WINTER BALL \u00B7 2026", "400 32px", "#f6e7c4", 186, 6);
-    put("I LIT UP THE", "400 84px", "#f3cf74", 296, 5); put("WINTER BALL", "400 84px", "#f3cf74", 396, 5);
-    shade(false); x.strokeStyle = "rgba(243,214,140,.9)"; x.lineWidth = 2; x.beginPath(); x.moveTo(330, 456); x.lineTo(508, 456); x.moveTo(572, 456); x.lineTo(750, 456); x.stroke(); x.fillStyle = "#f3d68c"; sparkle(mid, 456, 15);
-    litSky(x, (W - 312 * 2.72) / 2 + 14, 498, 2.72);
-    shade(true); put("on Nebula 9", "300 56px", "#ffffff", 1166, 1); put("Get your plaque at nebularising.media", "500 30px", "#f3cf74", 1226, 1);
-    return picUrl = c.toDataURL("image/jpeg", .92);
+    shade(true); put("NOT RISING MAGAZINE \u00B7 WINTER BALL 2026", "400 26px", "#f6e7c4", 172, 4);
+    put("STAR CATCHER", "400 84px", "#f3cf74", 282, 5); put("AWARD", "400 84px", "#f3cf74", 380, 5);
+    shade(false); x.strokeStyle = "rgba(243,214,140,.9)"; x.lineWidth = 2; x.beginPath(); x.moveTo(330, 432); x.lineTo(508, 432); x.moveTo(572, 432); x.lineTo(750, 432); x.stroke(); x.fillStyle = "#f3d68c"; sparkle(mid, 432, 15);
+    // their name, in the italic of Nebula 9's name plates, as big as fits (or, on the card before they've written it, a faint "Your name")
+    const said = name || (faint ? "Your name" : "");
+    if (said) {
+      let fs = 82; const face = n => `italic 500 ${n}px "Cormorant Garamond", Georgia, serif`;
+      x.font = face(fs); while (x.measureText(said).width > 820 && fs > 40) { fs -= 2; x.font = face(fs); }
+      x.textAlign = "center"; x.fillStyle = name ? "#ffffff" : "rgba(255,255,255,.3)";
+      x.shadowColor = name ? "rgba(243,217,140,.55)" : "transparent"; x.shadowBlur = 18; x.fillText(said, mid, 526); x.textAlign = "start";
+    }
+    litSky(x, (W - 312 * 2.06) / 2 + 10, 578, 2.06);
+    shade(true); put("For finding the hidden stars", "300 46px", "#ffffff", 1100, 1); put("on Nebula 9.", "300 46px", "#ffffff", 1156, 1);
+    put("Get your plaque at nebularising.media", "500 30px", "#f3cf74", 1226, 1);
+    const url = c.toDataURL("image/jpeg", .92); pics.set(key, url); return url;
   }
+  const awardName = () => (M.name || "").trim();
   async function savePic() {
-    const url = await drawPic();
+    const url = await drawPic(awardName(), false);
     try {
       const f = new File([await (await fetch(url)).blob()], PIC_NAME, { type: "image/jpeg" });
-      if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: "I lit up the Winter Ball on Nebula 9. nebularising.media" }); return; }
+      if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: PIC_TEXT }); return; }
     } catch (e) { if (e && e.name === "AbortError") return; }
     const a = document.createElement("a"); a.href = url; a.download = PIC_NAME; document.body.appendChild(a); a.click(); a.remove();
   }
@@ -707,19 +736,34 @@
     let w = dlg.querySelector(".nr-map-win");
     if (!w) {
       const coarse = matchMedia("(pointer: coarse)").matches;
-      w = document.createElement("div"); w.className = "nr-map-win"; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "I lit up the Winter Ball on Nebula 9");
+      w = document.createElement("div"); w.className = "nr-map-win"; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "Your Star Catcher Award");
       w.innerHTML = `<div class="card"><p class="k">&#x2726;&#xFE0E; All ${STARS.length} stars lit &#x2726;&#xFE0E;</p>
-        <img alt="I lit up the Winter Ball on Nebula 9: the constellation Aquarius, every star lit gold. NOT RISING, Winter Ball 2026. nebularising.media">
+        <img alt="">
+        <label class="nm"><span>Write your name for your award</span><input type="text" maxlength="40" autocomplete="name" enterkeyhint="done" spellcheck="false" placeholder="Your name"></label>
         <div><button class="again" type="button" disabled>${coarse ? "Share" : "Save"} <span aria-hidden="true">${coarse ? "&#x2197;&#xFE0E;" : "&#x2193;&#xFE0E;"}</span></button>
         <button class="nr-map-tomap" type="button">Back to the map</button></div></div>`;
       dlg.insertBefore(w, dlg.querySelector(".nr-map-fairy"));          // (under the confetti)
       w.querySelector(".nr-map-tomap").addEventListener("click", () => { w.hidden = true; dlg.querySelector("h2").focus(); });
       w.addEventListener("click", e => { if (e.target === w) w.hidden = true; });
       w.querySelector(".again").addEventListener("click", savePic);
+      const box = w.querySelector(".nm input"); let t = 0;
+      box.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { M.name = box.value.trim().slice(0, 40); save(); paintAward(w); }, 220); });
+      box.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); box.blur(); } });
     }
     w.hidden = false;
-    drawPic().then(u => { w.querySelector("img").src = u; w.querySelector(".again").disabled = false; w.querySelector(".again").focus(); });
+    w.querySelector(".nm input").value = M.name || "";
+    paintAward(w, true);
   }
+  // the award on the card, with the name as it stands (a newer name typed while one is drawing wins)
+  async function paintAward(w, first) {
+    const n = awardName(), img = w.querySelector("img"), btn = w.querySelector(".again");
+    const u = await drawPic(n, true); if (awardName() !== n) return;
+    img.src = u;
+    img.alt = `Star Catcher Award${n ? ", " + n : ""}: NOT RISING Magazine, Winter Ball 2026. For finding the hidden stars on Nebula 9: the constellation Aquarius, every star lit gold. Get your plaque at nebularising.media`;
+    btn.disabled = false;
+    if (first) (n || matchMedia("(pointer: coarse)").matches ? btn : w.querySelector(".nm input")).focus();   // (a computer with no name yet: straight to the name box; a phone: no keyboard popping up)
+  }
+
 
   window.NRMap = {
     stamp, open, spot, tour, total: STARS.length, lit,
