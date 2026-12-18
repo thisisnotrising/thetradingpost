@@ -832,6 +832,16 @@ window.NRSF = {
       author: "Mat Bryant",
       cover: "come-here-little-lamb.jpg",
       link: "https://www.amazon.com/Come-Here-Little-Lamb-Horror-ebook/dp/B0HQ2DCM7X?ref_=ast_author_mpb"
+    },
+    // (Dec 18) Poetic Drift, the Best Storyteller before the Lamb: not in the window, but its poster opens on THE POST's
+    // Bookstand (tools/render-poster.js draws it from these words: BOOK="Poetic Drift")
+    {
+      kind: "bestseller",
+      rank: "#1",
+      book: "Poetic Drift",
+      author: "Joel Lymneos",
+      cover: "poetic-drift.jpg",
+      link: "https://www.amazon.com/dp/B0HMFJL61C"
     }
   ]
 };
