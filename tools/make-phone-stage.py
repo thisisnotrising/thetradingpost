@@ -4,7 +4,7 @@ MAKE THE WINTER PHONE STAGE              python3 tools/make-phone-stage.py
 
 Phones get their own winter picture: Kathi's tall snowy holiday picture of the shop with door 9
 (tools/ref/winter-phone-stage-ref.webp, 941 x 1672, Dec 8, 2026), made for a phone held upright. Bigger screens keep
-the wide one (tools/make-stage.py). This gets it ready the same way, and makes it match the wide picture, in nine steps:
+the wide one (tools/make-stage.py). This gets it ready the same way, and makes it match the wide picture, in twelve steps:
 
   1. The frozen flakes: the falling snow painted into the picture is painted out where it shows, so only the
      live snow (assets/snowfall.js) falls. tools/clean-stage.py finds them; ZONES and KEEP below say where to look.
@@ -20,8 +20,12 @@ the wide one (tools/make-stage.py). This gets it ready the same way, and makes i
   7. The RAMH Library A-frame (the phone picture has none; Kathi, Dec 8: bring it over): the wide picture's
      own A-frame, lifted out whole, stands on the wet pavement in front of the poster window, with a soft
      shadow at its feet and a faint reflection in the wet street.
-  8. The white brick: clean white, the same as the wide picture's (Kathi, Dec 17; tools/white-brick.py).
-  9. Saved as assets/img/storefront/winter-phone-stage.webp, 1080 pixels wide (a touch sharpened). The shop
+  8. The striped awning, from the wide picture (Kathi, Dec 17: the same awning on both), over the shop windows.
+  9. The old NOT RISING board and its bracket painted out, as on the wide picture: winter now hangs Kathi's own
+     laser-cut metal sign, live (Dec 17).
+  10. The warmth: the shopfront and the wet pavement cooled toward THE POST's twilight, as on the wide picture (Dec 17).
+  11. The white brick: clean white, the same as the wide picture's (Kathi, Dec 17; tools/white-brick.py).
+  12. Saved as assets/img/storefront/winter-phone-stage.webp, 1080 pixels wide (a touch sharpened). The shop
      already runs edge to edge (door 9's canopy at the left, door 10 and the lamp post at the right) and the
      picture starts at the snowy ivy, so nothing is cropped.
 
@@ -184,19 +188,67 @@ f[y0:FY, x0:x0 + aw] = f[y0:FY, x0:x0 + aw] * (1 - am) + af * am
 im = np.clip(f, 0, 255).astype(np.uint8)
 print("7. RAMH A-frame on the pavement:", dict(x=x0, y=y0, w=aw, h=ah))
 
-# 8. the white brick, clean white (tools/white-brick.py): the upstairs wall (the marquee's board with it) and the
-#    thin strips of white wall at either end of the shopfront; not the lit window, the NOT RISING sign, the
+# 8. the striped awning (Kathi, Dec 17: "awning on both"): the wide picture's black-and-white awning, lifted out whole
+#    (its snowy rail, the slanted stripes and the valance), its painted flakes taken off, and hung here the same way:
+#    from the fascia's ledge down to the bulbs over the shop windows, from the NR canopy to just short of the lamp post.
+#    It covers this picture's pine garland and its three bows, which the wide picture doesn't have either.
+WX0, WY0, WX1, WY1 = 300, 509, 1265, 642            # the awning on the wide picture
+aw = wide[WY0:WY1, WX0:WX1].copy()
+fm, _ = clean.find(aw, [(0, 0, WX1 - WX0, WY1 - WY0)], [])
+aw = cv2.inpaint(aw, fm, 3, cv2.INPAINT_TELEA)
+amask = np.ones(aw.shape[:2], np.float32)
+for y in range(aw.shape[0]):                        # its right end is slanted: wider at the valance than at the rail
+    yy = WY0 + y
+    right = 1170 + (1263 - 1170) * np.clip((yy - 515) / (610 - 515), 0, 1) if yy < 610 else 1263
+    amask[y, int(right) - WX0:] = 0
+amask[:, :6] *= np.linspace(0, 1, 6)[None, :]       # its left end tucks in behind the NR canopy's edge
+PX0, PX1, PY0 = 200, 885, 852                       # where it hangs here: left, right, top
+k = (PX1 - PX0) / (WX1 - WX0)
+aw_w, aw_h = PX1 - PX0, round((WY1 - WY0) * k)
+awr = cv2.resize(aw, (aw_w, aw_h), interpolation=cv2.INTER_AREA).astype(np.float32)
+amr = cv2.GaussianBlur(cv2.resize(amask, (aw_w, aw_h), interpolation=cv2.INTER_AREA), (0, 0), .8)[..., None]
+f = im.astype(np.float32)
+# first the garland's band is turned back into the shopfront's own dark face (the fascia's plain left end, x 60-330, tiled
+# and mirrored), so no snowy sprig or bow peeks out above the awning's rail or behind its slanted right end
+GY0, GY1, GX0, GX1 = 836, 948, 203, 886
+tex = f[800:836, 60:330]
+tex = np.concatenate([tex, tex[::-1]], 0); tex = np.concatenate([tex, tex[:, ::-1]], 1)
+tex = np.tile(tex, (int(np.ceil((GY1 - GY0) / tex.shape[0])), int(np.ceil((GX1 - GX0) / tex.shape[1])), 1))[:GY1 - GY0, :GX1 - GX0]
+gm = np.zeros(im.shape[:2], np.float32); gm[GY0:GY1, GX0:GX1] = 1
+gm[GY0:845, 360:680] = 0                            # (never over 777 DAYDREAM ST., just above)
+gm = cv2.GaussianBlur(gm, (0, 0), 1.5)[GY0:GY1, GX0:GX1, None]
+f[GY0:GY1, GX0:GX1] = f[GY0:GY1, GX0:GX1] * (1 - gm) + tex * gm
+# its shadow: a soft dark band just under the valance, on the bulbs and the tops of the shop windows
+sh = np.zeros(im.shape[:2], np.float32); sh[PY0 + aw_h - 2:PY0 + aw_h + 8, PX0:PX1 - 6] = 1
+sh = cv2.GaussianBlur(sh, (0, 0), 4)[..., None]
+f *= 1 - .35 * sh
+f[PY0:PY0 + aw_h, PX0:PX1] = f[PY0:PY0 + aw_h, PX0:PX1] * (1 - amr) + awr * amr
+im = np.clip(f, 0, 255).astype(np.uint8)
+print("8. the striped awning:", dict(x=PX0, y=PY0, w=aw_w, h=aw_h))
+
+# 9. the old NOT RISING board, its chains and its bracket, painted out (as on the wide picture: tools/white-brick.py, refill)
+brick = import_module("white-brick")
+im, _ = brick.refill(im, (674, 310, 808, 448), (0, 200, 941, 548))
+print("9. the old sign painted out")
+
+# 10. the warmth, toward THE POST's twilight (tools/white-brick.py, cool): from the fascia down, as on the wide picture
+im = brick.cool(im, top=738)
+print("10. the shopfront's warmth matched to THE POST")
+
+# 11. the white brick, clean white (tools/white-brick.py): the upstairs wall (the marquee's board with it) and the
+#    thin strips of white wall at either end of the shopfront; not the lit window, the
 #    marquee's bulbs (its frame: top, bottom, left, right) or the lamp
 whiten = import_module("white-brick").whiten
-im = whiten(im, walls=[(0, 0, 941, 738), (0, 738, 34, 1395), (898, 738, 941, 1395)],
-            keep=[(376, 276, 646, 545), (678, 320, 814, 450),
+im = whiten(im, walls=[(0, 0, 941, 738), (0, 738, 34, 1395), (898, 738, 941, 1395),
+                       (PX0, PY0 - 4, PX1, PY0 + aw_h)],   # (and the awning's white stripes: "as crisp white as the brick", Kathi, Dec 17)
+            keep=[(376, 276, 646, 545),
                   (190, 553, 806, 611), (190, 687, 806, 715), (190, 611, 236, 687), (760, 611, 806, 687),
                   (848, 515, 935, 630)])   # (the lamp: its lit glass only)
-print("8. white brick: clean white")
+print("11. white brick: clean white")
 
-# 9. save
+# 12. save
 pic = Image.fromarray(cv2.cvtColor(im, cv2.COLOR_BGR2RGB))
 if len(sys.argv) > 1: pic.save(sys.argv[1])
 phone = pic.resize((1080, round(H0 * 1080 / W0)), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1, 40, 2))
 phone.save(os.path.join(OUT, "winter-phone-stage.webp"), "WEBP", quality=80, method=6)
-print("9. winter-phone-stage.webp", phone.size, os.path.getsize(os.path.join(OUT, "winter-phone-stage.webp")) // 1024, "KB")
+print("12. winter-phone-stage.webp", phone.size, os.path.getsize(os.path.join(OUT, "winter-phone-stage.webp")) // 1024, "KB")

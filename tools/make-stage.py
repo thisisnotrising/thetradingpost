@@ -5,7 +5,7 @@ MAKE THE WINTER STAGE PICTURE          python3 tools/make-stage.py
 Kathi's snowy holiday picture of the shop with door 9 (tools/ref/winter-stage-ref.webp, 1312 x 1199, Dec 8, 2026)
 is the winter street. From left to right: white door 9 under the NR canopy (Nebula 9), the red Speakeasy door 9 3/4,
 the poster window, the Newsstand window, and black door 10 (THE POST).
-This gets it ready to be the stage, in seven steps:
+This gets it ready to be the stage, in nine steps:
 
   1. The frozen flakes: the picture has falling snow painted in. The live snow (assets/snowfall.js)
      falls over it, so painted flakes would hang frozen in the air. They're painted out on the dark
@@ -17,9 +17,13 @@ This gets it ready to be the stage, in seven steps:
   4. The poster window: the painted poster is painted out to its plain black board; the live
      Best Storyteller poster (POSTERS in data.js) hangs over it, so a new poster never shows the old one behind it.
   5. The Speakeasy sign: SPEAK is the clear, bright part; EASY stays visible, just faded (Kathi, Nov 22).
-  6. The white brick: clean white, like THE POST's white brick inside (Kathi, Dec 17): the pink and the grime
+  6. The old NOT RISING board and its bracket are painted out (the wall pieced back in from its own brick), because
+     winter now hangs Kathi's own laser-cut metal sign, the same as the fall street's, live (Dec 17, coherence check).
+  7. The warmth: the shopfront and the wet pavement cooled toward THE POST's twilight inside, the bulbs, lanterns
+     and snow left as warm as they are (Dec 17, coherence check; tools/white-brick.py, cool).
+  8. The white brick: clean white, like THE POST's white brick inside (Kathi, Dec 17): the pink and the grime
      taken out of the white walls, and the brick brought up a little (tools/white-brick.py says how).
-  7. Saved as assets/img/storefront/winter-desk-stage.webp (1.5 times the picture's size, sharpened
+  9. Saved as assets/img/storefront/winter-desk-stage.webp (1.5 times the picture's size, sharpened
      a little). Phones have their own tall picture, made by tools/make-phone-stage.py.
 
 All positions are in the reference picture's own pixels (1312 x 1199), the same numbers as the
@@ -144,19 +148,30 @@ f[SY0:SY1, SX0:SX1] = sign
 im = np.clip(f, 0, 255).astype(np.uint8)
 print("5. Speakeasy sign: SPEAK lit, EASY faded")
 
-# 6. the white brick, clean white (tools/white-brick.py): the upstairs wall (the marquee's board with it) and the
-#    strips of white wall at either end of the shopfront; not the lit window, the NOT RISING sign, the marquee's
+# 6. the old NOT RISING board, its chains and its bracket, painted out: the wall pieced back in from its own brick
+#    (tools/white-brick.py, refill). The live cut-metal sign hangs here instead (STAGES.winter.sign in storefront.js).
+brick = import_module("white-brick")
+im, _ = brick.refill(im, (864, 66, 1004, 200), (180, 20, 1200, 262))
+print("6. the old sign painted out")
+
+# 7. the warmth, toward THE POST's twilight (tools/white-brick.py, cool): from the fascia down
+im = brick.cool(im, top=428)
+print("7. the shopfront's warmth matched to THE POST")
+
+# 8. the white brick, clean white (tools/white-brick.py): the upstairs wall (the marquee's board with it) and the
+#    strips of white wall at either end of the shopfront; not the lit window, the marquee's
 #    bulbs (its frame: top, bottom, left, right) or the lamp
 whiten = import_module("white-brick").whiten
-im = whiten(im, walls=[(0, 0, 1312, 428), (0, 428, 62, 1075), (1262, 428, 1312, 1075)],
-            keep=[(540, 30, 832, 240), (866, 66, 1008, 196),
+im = whiten(im, walls=[(0, 0, 1312, 428), (0, 428, 62, 1075), (1262, 428, 1312, 1075),
+                       (290, 505, 1268, 645)],          # (and the awning's white stripes: "as crisp white as the brick", Kathi, Dec 17)
+            keep=[(540, 30, 832, 240),
                   (333, 262, 1015, 316), (333, 394, 1015, 412), (333, 316, 388, 394), (960, 316, 1015, 394),
                   (1210, 210, 1312, 335)])   # (the lamp: its lit glass only)
-print("6. white brick: clean white")
+print("8. white brick: clean white")
 
-# 7. save
+# 9. save
 pic = Image.fromarray(cv2.cvtColor(im, cv2.COLOR_BGR2RGB))
 if len(sys.argv) > 1: pic.save(sys.argv[1])    # (a full-size copy to check, if asked for)
 desk = pic.resize((round(W0 * 1.5), round(H0 * 1.5)), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.2, 45, 2))
 desk.save(os.path.join(OUT, "winter-desk-stage.webp"), "WEBP", quality=80, method=6)
-print("7. winter-desk-stage.webp", desk.size, os.path.getsize(os.path.join(OUT, "winter-desk-stage.webp")) // 1024, "KB")
+print("9. winter-desk-stage.webp", desk.size, os.path.getsize(os.path.join(OUT, "winter-desk-stage.webp")) // 1024, "KB")
