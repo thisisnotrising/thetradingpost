@@ -77,8 +77,9 @@
      building. Winter's stage is Kathi's snowy holiday picture, made ready by tools/make-stage.py and saved as
      assets/img/storefront/winter-desk-stage.webp (bigger screens) and winter-phone-stage.webp (phones).
      The picture is the set. Everything that does something sits on its own spot in the picture, see-through,
-     so clicking the picture's marquee opens the marquee, its doors open, and so on. Only three things are set
-     on top of it live: the marquee's words (SIGNS in data.js), the real covers in the Newsstand window, and the
+     so clicking the picture's marquee opens the marquee, its doors open, and so on. Only a few things are set
+     on top of it live: the marquee's words (SIGNS in data.js), the real covers in the Newsstand window, the poster,
+     the NOT RISING hanging sign (Dec 17: Kathi's laser-cut metal one, the same as the fall street's), and the
      falling snow (assets/snowfall.js). All numbers are the picture's own pixels (it is 1312 x 1199).
      A season without a stage here is painted as before, from the DESK and PHONE plans. */
   const STAGES = {
@@ -86,8 +87,8 @@
       // (Dec 8) Kathi's new picture with door 9: white door 9 under the NR canopy (Nebula 9), the red Speakeasy door,
       // the poster window, the Newsstand window and black door 10 (made ready by tools/make-stage.py)
       stage: "winter", ref: 1312, h: 1199, ground: 1078,      // ground: where the pavement starts (where far snowflakes land)
-      v: "20261217-white",                                    // the picture's version: change it whenever the picture file changes (Dec 17: clean white brick)
-      sign: { x: 872, y: 72, w: 130, h: 118 },                // the NOT RISING hanging sign
+      v: "20261217-coherent",                                 // the picture's version: change it whenever the picture file changes (Dec 17: clean white brick; the coherence fixes)
+      sign: { x: 866, y: 66, w: 128 },                        // the NOT RISING hanging sign: (Dec 17) Kathi's own laser-cut metal one, live, as on the fall street (the picture's old board is painted out)
       marquee: { x: 333, y: 262, w: 682, h: 150 }, pad: [54, 55, 18, 55],   // the marquee, frame and bulbs included; pad: frame to board (top, right, bottom, left)
       fascia: { x: 75, y: 420, w: 1140, h: 95 },              // THE POST (in the picture)
       neon: { x: 328, y: 672, w: 124, h: 76 }, num: { x: 1098, y: 700, w: 110, h: 48 },   // SPEAKEASY 9 3/4 and 10 (in the picture)
@@ -105,8 +106,8 @@
       // so the whole picture is used. Its numbers are the picture's own pixels (941 x 1672).
       phone: {
         stage: "winter", ref: 941, h: 1672, ground: 1395,
-        v: "20261217-white",                                    // the picture's version: change it whenever the picture file changes, so phones fetch the new one
-        sign: { x: 684, y: 326, w: 124, h: 118 },
+        v: "20261217-coherent",                                    // the picture's version: change it whenever the picture file changes, so phones fetch the new one
+        sign: { x: 681, y: 310, w: 118 },                      // (Dec 17) the live laser-cut metal sign, as on the wide picture
         marquee: { x: 190, y: 553, w: 616, h: 162 }, pad: [58, 46, 28, 46],   // pad: frame to board (top, right, bottom, left)
         fascia: { x: 48, y: 734, w: 807, h: 113 },
         neon: { x: 214, y: 968, w: 106, h: 68 }, num: { x: 790, y: 978, w: 96, h: 50 },
