@@ -86,7 +86,7 @@
       // (Dec 8) Kathi's new picture with door 9: white door 9 under the NR canopy (Nebula 9), the red Speakeasy door,
       // the poster window, the Newsstand window and black door 10 (made ready by tools/make-stage.py)
       stage: "winter", ref: 1312, h: 1199, ground: 1078,      // ground: where the pavement starts (where far snowflakes land)
-      v: "20261208-door9",                                    // the picture's version: change it whenever the picture file changes
+      v: "20261217-white",                                    // the picture's version: change it whenever the picture file changes (Dec 17: clean white brick)
       sign: { x: 872, y: 72, w: 130, h: 118 },                // the NOT RISING hanging sign
       marquee: { x: 333, y: 262, w: 682, h: 150 }, pad: [54, 55, 18, 55],   // the marquee, frame and bulbs included; pad: frame to board (top, right, bottom, left)
       fascia: { x: 75, y: 420, w: 1140, h: 95 },              // THE POST (in the picture)
@@ -105,7 +105,7 @@
       // so the whole picture is used. Its numbers are the picture's own pixels (941 x 1672).
       phone: {
         stage: "winter", ref: 941, h: 1672, ground: 1395,
-        v: "20261208-door9",                                    // the picture's version: change it whenever the picture file changes, so phones fetch the new one
+        v: "20261217-white",                                    // the picture's version: change it whenever the picture file changes, so phones fetch the new one
         sign: { x: 684, y: 326, w: 124, h: 118 },
         marquee: { x: 190, y: 553, w: 616, h: 162 }, pad: [58, 46, 28, 46],   // pad: frame to board (top, right, bottom, left)
         fascia: { x: 48, y: 734, w: 807, h: 113 },
