@@ -372,20 +372,18 @@ window.NR = {
        and its last page is the back cover (memoir03Back). Page 2 of the PDF is already dark (the copyright
        page), so it serves as the inside front cover: no extra one. One dark inside back cover is added so
        the closing photo faces it and the back cover sits alone, as in print. #212226 = the PDF's own dark. */
+    /* (Dec 17, Kathi: the Newsstand shows previews only, now that the prints go on sale) Season 1 PREVIEW, from her
+       latest print interior (TBH_S1_Interior.pdf, Dec 17; bleed trimmed off): its pages 2-11 are p01-p10 here
+       (copyright | title, contents | dedication, and all of Chapter 1), between the cover (memoir03) and the back
+       cover (memoir03Back). The full book's pictures (tbh-s1/) aren't used any more.
+       The contents page (p03): Chapter 1's row jumps to its opener (p05); the other chapters aren't in the preview,
+       so their rows aren't buttons. x, y, w, h = where the row is, in design pixels (816 x 1056 per page). */
     "tbh-s1": {
       kind: "pages", title: "To Be Human · Season 1 · Kathi Eric Dalguntas",
-      pageDir: "tbh-s1/", pageCount: 55, pageExt: "webp", back: "memoir03Back",
-      insideFront: false, insideBack: "#212226",
-      /* The contents page (p03) is clickable: each chapter's row jumps to its opener.
-         page = the picture the button sits on; to = the picture it jumps to (Chapter 1, printed page 4, is p05:
-         the printed page number + 1); x, y, w, h = where the row is, in design pixels (816 x 1056 per page). */
+      pageDir: "tbh-s1-preview/", pageCount: 10, pageExt: "webp", back: "memoir03Back",
+      insideFront: false, insideBack: false,
       links: [
-        { page: 3, to: 5,  label: "Chapter 1: What It Is To Be Human",              x: 283, y: 175, w: 461, h: 94 },
-        { page: 3, to: 11, label: "Chapter 2: To love is human; to grieve, divine.",  x: 283, y: 292, w: 461, h: 94 },
-        { page: 3, to: 17, label: "Chapter 3: To falter is human; to persevere, divine.", x: 283, y: 409, w: 461, h: 94 },
-        { page: 3, to: 25, label: "Chapter 4: To weep is human; to let yourself, divine.", x: 283, y: 526, w: 461, h: 94 },
-        { page: 3, to: 35, label: "Chapter 5: To break is human; to blaze, divine.",  x: 283, y: 643, w: 461, h: 94 },
-        { page: 3, to: 45, label: "Chapter 6: To be human is divine.",               x: 283, y: 760, w: 461, h: 94 }
+        { page: 3, to: 5, label: "Chapter 1: What It Is To Be Human", x: 283, y: 175, w: 461, h: 94 }
       ]
     },
     /* Season 3 (Nov 4), rebuilt as a 32-page magazine from Amanda's manuscript (the build kit is in tools/tbh-s3:
@@ -407,9 +405,13 @@ window.NR = {
         { page: 30, href: "https://substack.com/@ajlol", label: "Subscribe to Amanda Jane Lee on Substack (opens a new tab)", x: 72, y: 540, w: 391, h: 130 }
       ]
     },
+    /* (Dec 17) Season 2 PREVIEW, from the latest print interior (TBH_GarrettRees_Interior.pdf, Dec 17; bleed trimmed
+       off): its pages 2-9 are p01-p08 (copyright | title, contents | dedication, and all of Chapter 1), between the
+       cover (memoir01) and the back cover (memoir01Back). The full book's pictures (tbh-s2/) aren't used any more. */
     "tbh-s2": {
       kind: "pages", title: "To Be Human · Season 2 · Garrett Rees",
-      pageDir: "tbh-s2/", pageCount: 48, pageExt: "webp", back: "memoir01Back"
+      pageDir: "tbh-s2-preview/", pageCount: 8, pageExt: "webp", back: "memoir01Back",
+      insideFront: false, insideBack: false
     },
     /* insideFront / insideBack: the colour of the blank inside cover, or false for none.
        Choose them so chapter openers face their photos and the page count is even. */
@@ -439,11 +441,14 @@ window.NR = {
        opener (p05); Episodes 2-5 aren't in the teaser, so their rows aren't buttons. */
     "to-be-human-holiday-special": {
       kind: "pages", title: "To Be Human · Holiday Special · Kathi Eric Dalguntas",
-      pageDir: "tbh-holiday-teaser/", pageCount: 13, pageExt: "webp", back: "memoir02TeaserBack",
-      insideFront: false, insideBack: "#a70804",
+      /* (Dec 17) PREVIEW rebuilt from her latest ebook (TBH_HolidaySpecial_MAGAZINE_COLOR_eBook.pdf, Dec 17): its pages
+         2-13 are p01-p12 (copyright | title, contents | dedication, Episode 1's opener and the Prologue), then the
+         teaser's own two closing pages, THIS IS NOT HALLMARK. and PRINTS GO ON SALE (p13, p14). No inside covers. */
+      pageDir: "tbh-holiday-preview/", pageCount: 14, pageExt: "webp", back: "memoir02TeaserBack",
+      insideFront: false, insideBack: false,
       links: [
         { page: 3, to: 5, label: "Episode 1: Oh Shit.", x: 268, y: 166, w: 410, h: 138 },
-        { page: 13, href: "https://nebularising.media", label: "Get your copy at nebularising.media (opens a new tab)", x: 69, y: 920, w: 449, h: 42 }
+        { page: 14, href: "https://nebularising.media", label: "Get your copy at nebularising.media (opens a new tab)", x: 69, y: 920, w: 449, h: 42 }
       ]
     },
 
