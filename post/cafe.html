@@ -893,13 +893,18 @@ body.leaving::before { opacity: 1; }
     <div class="bt-shelf-in">
       <p class="bt-shelf-h">On the Bookstand</p>
       <a class="bt-credit" target="_blank" rel="noopener">Curated by Becky Hayward · Credibility &amp; Chaos</a>
+      <!-- (Dec 18, Kathi) the top shelf: the Best Storytellers alone, under their label -->
+      <div class="bt-shelf-best" id="bt-shelf-best">
+        <p class="bt-shelf-label" id="bt-shelf-label"><span>NOT RISING Magazine</span> <b>Best Storytellers</b></p>
+        <ul class="bt-shelf-books bt-shelf-top" id="bt-shelf-top" aria-labelledby="bt-shelf-label"></ul>
+      </div>
       <ul class="bt-shelf-books" id="bt-shelf-books"></ul>
       <button class="cta crystal" type="button" id="bt-shelf-back">← Back to the Bookstand</button>
     </div>
   </div>
   <div class="bt-card" id="bt-card" hidden>
     <div class="bt-card-in">
-      <img id="bt-card-img" alt="">
+      <span class="bt-card-cover" id="bt-card-cover"><img id="bt-card-img" alt=""><span class="bs-ribbon" aria-hidden="true"></span></span>
       <h3 id="bt-card-title"></h3>
       <p id="bt-card-author"></p>
       <div class="row">
@@ -1304,12 +1309,12 @@ if (window.NRP_ROOM === "-winter" && window.NRSnowfall) {
    picture, in the bulb map's half-size pixels, so the canopy lines up with its stencil) */
 if (window.NRP_ROOM === "-winter") {
   // the popups' look goes in after this page's own styles (so where both speak, as with the crystal glass, it has the last word)
-  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "../assets/post-popups.css?v=12"; document.head.appendChild(css);
+  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "../assets/post-popups.css?v=13"; document.head.appendChild(css);
   const load = src => new Promise(done => { const s = document.createElement("script"); s.src = src; s.onload = s.onerror = done; document.body.appendChild(s); });
   window.NRP_HOST = true;                    // (this page's own door opens the two popups: see openPop)
   // (?v=5 on these two: a new name for their new versions, so a browser that kept the old ones fetches these fresh.
   //  Bump the number each time post-popups.css or post-popups.js changes.)
-  load("../assets/post-popups.js?v=12");          // (the jukebox's coin, whir and crackle come from assets/sound.js, loaded below)
+  load("../assets/post-popups.js?v=13");          // (the jukebox's coin, whir and crackle come from assets/sound.js, loaded below)
   fetch("../assets/img/post/room2/post-lights.json").then(r => r.json())
     .then(d => { d.top = 530; window.NRP_LIGHTS = d; return load("../assets/post-lights.js"); }).catch(() => {});
 }
