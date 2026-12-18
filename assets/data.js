@@ -91,23 +91,25 @@ window.NR = {
      (each \n starts a new line; keep lines short so they fit on a phone; the board shows it in capitals).
      "read" = a web link; when it's there, the marquee gets a READ ONLINE button that opens it in a new tab.
      "url" = where the memoir lives online (Nov 20: each one's first episode on Substack); the open book's Online button opens it (same as the issues' "url").
+     "print" = (Dec 17) where to buy the paperback: the open book gets a PAPERBACK button that opens it in a new tab
+       (beside Online when there's room, else just above the page count). Leave it out for no button.
      "paper" = the colour of the copies stacked behind the cover, so they match the cover's own paper
      (leave it out and the copies stay black, like TBH S2).
      (The Holiday Special is back on the shelf as its teaser, "to-be-human-holiday-special" (Nov 10). Its full
      Episode 1 book, "tbh-holiday", is still kept in ISSUES below: to show it instead, change the
      line's issue to "tbh-holiday" and its cover to "memoir02".) */
   MEMOIRS: [
-    { name: "To Be Human: Season 1 · Kathi Eric Dalguntas", tag: "TBH · S1", cover: "memoir03", issue: "tbh-s1", url: "https://chiefabsurdistofficer.substack.com/p/what-it-is-to-be-human", paper: "#e3e2dc" },
-    { name: "To Be Human: Season 2 · Garrett Rees", tag: "TBH · S2", cover: "memoir01", issue: "tbh-s2", url: "https://chiefabsurdistofficer.substack.com/p/s2-e1-fear-and-loathing-in-lake-powell" },
+    { name: "To Be Human: Season 1 · Kathi Eric Dalguntas", tag: "TBH · S1", cover: "memoir03", issue: "tbh-s1", url: "https://chiefabsurdistofficer.substack.com/p/what-it-is-to-be-human", print: "https://svc.lulu.com/?items=605d845b-8ec7-479e-91a5-02b4a18feccf", paper: "#e3e2dc" },
+    { name: "To Be Human: Season 2 · Garrett Rees", tag: "TBH · S2", cover: "memoir01", issue: "tbh-s2", url: "https://chiefabsurdistofficer.substack.com/p/s2-e1-fear-and-loathing-in-lake-powell", print: "https://svc.lulu.com/?items=2dcefcf5-d0a1-4102-9bc3-8923965712ff" },
     { name: "To Be Human: Season 3 · Amanda Jane Lee", tag: "TBH · S3", cover: "memoir04", issue: "tbh-s3", url: "https://chiefabsurdistofficer.substack.com/p/s3-e1-shraddha", paper: "#fafbf8" },
-    { name: "To Be Human: Holiday Special · Kathi Eric Dalguntas", tag: "TBH · HOLIDAY", cover: "memoir02Teaser", issue: "to-be-human-holiday-special", url: "https://chiefabsurdistofficer.substack.com/p/episode-1-oh-shit", paper: "#a70804" }
+    { name: "To Be Human: Holiday Special · Kathi Eric Dalguntas", tag: "TBH · HOLIDAY", cover: "memoir02Teaser", issue: "to-be-human-holiday-special", url: "https://chiefabsurdistofficer.substack.com/p/episode-1-oh-shit", print: "https://svc.lulu.com/?items=7da75bcf-bc10-4fd1-9db7-b8cff3fa19d4", paper: "#a70804" }
   ],
 
   /* VOLUMES (Dec 16): the Volumes tab, right of Memoirs. Same fields as MEMOIRS. Vol. 1's book here is its PREVIEW
      ("vol-1" in ISSUES below): the opening pages and a few spreads from Issues 01-04, exactly as printed.
      Its direct link (used by Merch's Preview button in Nebula 9): https://nebularising.media/thetradingpost/newsstand/#vol-1 */
   VOLUMES: [
-    { name: "NOT RISING · Volume 1 · Preview", tag: "VOL. 1", cover: "vol1Cover", issue: "vol-1", paper: "#f4f3ef" }
+    { name: "NOT RISING · Volume 1 · Preview", tag: "VOL. 1", cover: "vol1Cover", issue: "vol-1", print: "https://svc.lulu.com/?items=2942866d-3ffd-4cc9-8037-d8f15714923e", paper: "#f4f3ef" }
   ],
 
   /* The masthead, shared by every issue. x and y place each group
@@ -435,7 +437,7 @@ window.NR = {
        same size and spot), and two closing pages from Kathi's holiday designs come after the last page of text:
        p12 THIS IS NOT HALLMARK. (it faces that last page) and p13, whose bottom line is a link. (Dec 15) p13 now reads
        PRINTS GO ON SALE EXCLUSIVELY AT THE TRADING POST ON DEC 20., and its bottom line GET YOUR COPY AT
-       NEBULARISING.MEDIA links to nebularising.media (was TEA TIME STARTS WED 11:11 AM SLC / READ ON SUBSTACK.). Her 1080 x 1350 designs are scaled to the page width with their
+       NEBULARISING.MEDIA links to its paperback on Lulu (Dec 17; before that nebularising.media; was TEA TIME STARTS WED 11:11 AM SLC / READ ON SUBSTACK.). Her 1080 x 1350 designs are scaled to the page width with their
        own background extended top and bottom. One inside back cover in the PDF's own red (#a70804) evens the page
        count, so TEA TIME faces red and the back cover sits alone. The contents row for Episode 1 (p03) jumps to its
        opener (p05); Episodes 2-5 aren't in the teaser, so their rows aren't buttons. */
@@ -448,7 +450,7 @@ window.NR = {
       insideFront: false, insideBack: false,
       links: [
         { page: 3, to: 5, label: "Episode 1: Oh Shit.", x: 268, y: 166, w: 410, h: 138 },
-        { page: 14, href: "https://nebularising.media", label: "Get your copy at nebularising.media (opens a new tab)", x: 69, y: 920, w: 449, h: 42 }
+        { page: 14, href: "https://svc.lulu.com/?items=7da75bcf-bc10-4fd1-9db7-b8cff3fa19d4", label: "Get your copy: the Holiday Special paperback (opens a new tab)", x: 69, y: 920, w: 449, h: 42 }
       ]
     },
 
@@ -820,8 +822,8 @@ window.NRSF = {
       author: "Kathi Eric Dalguntas",
       cover: "memoir02-teaser-cover.webp",
       coverWidth: 72,
-      button: "Read the preview",
-      link: "newsstand/#to-be-human-holiday-special"     // its flipbook on the Newsstand's Memoirs shelf
+      button: "Get the paperback",
+      link: "https://svc.lulu.com/?items=7da75bcf-bc10-4fd1-9db7-b8cff3fa19d4"   // (Dec 17, Kathi) its paperback on Lulu. (Was "Read the preview", newsstand/#to-be-human-holiday-special: its flipbook on the Newsstand)
     },
     {
       kind: "bestseller",

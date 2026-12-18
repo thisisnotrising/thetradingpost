@@ -875,7 +875,22 @@
       reader.classList.toggle("overlap", spread && gutter < 64);  // no room beside the spread for a 44 px button
       reader.classList.toggle("roomy", spread && gutter >= 190);  // room for the title as well
       reader.style.setProperty("--gutter", gutter + "px");
+      seatPrint();
       wake();
+    }
+
+    /* (Dec 17) PAPERBACK: in the top row beside Online when it fits there (an iPad, a computer, a phone on its side);
+       on a phone held upright the top row is full, so it sits just above the page count instead. */
+    const printBtn = document.getElementById("nrns-print");
+    const topRow = reader.querySelector(".r-tr"), topLeft = reader.querySelector(".r-tl"), countRow = reader.querySelector(".r-br");
+    function seatPrint() {
+      if (printBtn.hidden) return;
+      const online = document.getElementById("nrns-site-link"), had = online.hidden;
+      online.hidden = false;                                      // (measured as if Online were there too, so a screen always uses the same spot, whichever book is open)
+      topRow.appendChild(printBtn);                               // (the row runs right to left: the last one sits furthest left)
+      const fits = topRow.getBoundingClientRect().left >= topLeft.getBoundingClientRect().right + 12;
+      online.hidden = had;
+      if (!fits) countRow.prepend(printBtn);
     }
 
     function mountBook(startPage = 0) {
@@ -1002,6 +1017,8 @@
       const link = document.getElementById("nrns-site-link");
       link.hidden = !f.url;
       if (f.url) link.href = f.url;
+      printBtn.hidden = !f.print;                                  // (Dec 17) PAPERBACK: the book's own "print" link (data.js)
+      if (f.print) { printBtn.href = f.print; printBtn.setAttribute("aria-label", `Paperback: buy ${(is.title || f.name).replace(/ · Preview$/, "")} in print (opens a new tab)`); }
       built = await buildIssue(f);
 
       const from = btn.getBoundingClientRect();

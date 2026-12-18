@@ -459,7 +459,8 @@ body {
 
 /* ...and in rows on a tall screen: arrows and page count together at the bottom centre */
 .nrns .reader.single .r-tl { flex-direction: row; }
-.nrns .reader.single .r-br { right: auto; left: 50%; transform: translateX(-50%); }
+.nrns .reader.single .r-br { right: auto; left: 50%; transform: translateX(-50%); align-items: center; gap: 8px; }
+.nrns .r-br .r-print { height: 36px; padding: 0 14px; }   /* (Dec 17) PAPERBACK, when it sits above the page count (newsstand.js, seatPrint) */
 .nrns .reader.single .r-arrow { top: auto; bottom: var(--b); margin-top: 0; }
 .nrns .reader.single .r-prev { left: calc(50% - 104px); }
 .nrns .reader.single .r-next { right: calc(50% - 104px); }
