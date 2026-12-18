@@ -97,8 +97,8 @@ html.from-light body::after { content: ""; position: fixed; inset: 0; z-index: 2
       <a class="r-btn r-print" id="nrns-print" href="#" target="_blank" rel="noopener" hidden>Paperback ↗&#xFE0E;</a>
     </div>
     <!-- left and right: turn the page -->
-    <button class="r-btn r-round r-arrow r-prev" id="nrns-prev" type="button" aria-label="Previous page">←&#xFE0E;</button>
-    <button class="r-btn r-round r-arrow r-next" id="nrns-next" type="button" aria-label="Next page">→&#xFE0E;</button>
+    <button class="r-btn r-round r-arrow r-prev" id="nrns-prev" type="button" data-sound="none" aria-label="Previous page">←&#xFE0E;</button>
+    <button class="r-btn r-round r-arrow r-next" id="nrns-next" type="button" data-sound="none" aria-label="Next page">→&#xFE0E;</button>
     <!-- bottom left: zoom in to read (and back out) -->
     <div class="r-group r-bl">
       <button class="r-btn r-round" id="nrns-zoom" type="button" aria-label="Zoom in to read" title="Zoom in to read">
@@ -119,10 +119,11 @@ html.from-light body::after { content: ""; position: fixed; inset: 0; z-index: 2
 <script>window.NRNS_BASE = "../assets/img/";</script>
 <script src="../assets/data.js?v=2026-12-17-print"></script>
 <script src="../assets/vendor/page-flip.browser.js"></script>
-<script src="../assets/newsstand.js?v=2026-12-17-print"></script>
+<script src="../assets/newsstand.js?v=2026-12-18-page"></script>
 <!-- (Dec 14) SOUND & MUSIC: on its own, this page gets the two buttons (bottom right, see the top of the page), clicks,
-     and doors on its two signposts. Inside THE POST's popup it only clicks: THE POST around it has the buttons and the music. -->
-<script src="../assets/sound.js?v=7" defer></script>
+     and doors on its two signposts. Inside THE POST's popup it only clicks: THE POST around it has the buttons and the music.
+     (Dec 18) Both ways, the magazines' pages make a paper sound as they turn (THE PAGE SOUND in assets/newsstand.js). -->
+<script src="../assets/sound.js?v=8" defer></script>
 <script src="../assets/map.js?v=7" defer></script><!-- THE MAP OF NEBULA: the Winter Ball's star chart (assets/map.js) -->
 </body>
 </html>
