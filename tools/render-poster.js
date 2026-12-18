@@ -5,6 +5,10 @@
      assets/img/post/poster-to-be-human.webp        1728 x 2204, the popup up close
      assets/img/post/poster-to-be-human-wall.webp   864 x 1102, the one tools/post-poster.py hangs in the room's pictures
    A different poster: give it a name of its own, NAME=poster-whatever, and put that name in WALL_POSTER.
+   (Dec 18) THE BOOKSTAND'S BEST STORYTELLER POSTERS: a picked Best Storyteller opens its poster (poster: in BOOKSTAND, in
+   assets/post-popups.js). Draw one with BOOK set to its title in POSTERS, e.g.
+     BOOK="Poetic Drift" NAME=poster-poetic-drift COVER=assets/img/post/bookstand/cover-poetic-drift.webp node tools/render-poster.js
+   (only NAME.webp is used for it; NAME-wall.webp can go.)
 
    HOW IT WORKS
      1. THE BOOK COVER, SHARPENED. The cover photo (assets/img/poetic-drift.jpg) is only 420 pixels wide; blown up
@@ -39,7 +43,10 @@ const QUALITY = .88;   // WebP quality (0 to 1)
 
 // The poster's words, from the storefront's data (assets/data.js, POSTERS)
 global.window = {}; eval(fs.readFileSync(path.join(ROOT, 'assets', 'data.js'), 'utf8'));
-const best = window.NRSF.POSTERS.find(p => p.window) || window.NRSF.POSTERS.find(p => p.kind === 'bestseller');   // (the one in the storefront's window)
+// (Dec 18) BOOK="Poetic Drift" draws that book's poster instead (the Bookstand's Best Storyteller posters)
+const best = process.env.BOOK ? window.NRSF.POSTERS.find(p => p.book === process.env.BOOK)
+  : window.NRSF.POSTERS.find(p => p.window) || window.NRSF.POSTERS.find(p => p.kind === 'bestseller');   // (the one in the storefront's window)
+if (!best) { console.log(`No poster for "${process.env.BOOK}" in POSTERS (assets/data.js).`); process.exit(1); }
 const W = { l1: best.line1 || `${best.rank} NOT RISING MAGAZINE`, l2: best.line2 || 'BEST STORYTELLER', by: best.byline || 'NEW BOOK BY' };   // (as posterWords in storefront.js)
 const size = (words, most, room) => Math.min(most, room / (words.length * .74)).toFixed(2);                                                  // (as titleSize and bySize there)
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
