@@ -4,7 +4,7 @@ MAKE THE WINTER PHONE STAGE              python3 tools/make-phone-stage.py
 
 Phones get their own winter picture: Kathi's tall snowy holiday picture of the shop with door 9
 (tools/ref/winter-phone-stage-ref.webp, 941 x 1672, Dec 8, 2026), made for a phone held upright. Bigger screens keep
-the wide one (tools/make-stage.py). This gets it ready the same way, and makes it match the wide picture, in eight steps:
+the wide one (tools/make-stage.py). This gets it ready the same way, and makes it match the wide picture, in nine steps:
 
   1. The frozen flakes: the falling snow painted into the picture is painted out where it shows, so only the
      live snow (assets/snowfall.js) falls. tools/clean-stage.py finds them; ZONES and KEEP below say where to look.
@@ -20,7 +20,8 @@ the wide one (tools/make-stage.py). This gets it ready the same way, and makes i
   7. The RAMH Library A-frame (the phone picture has none; Kathi, Dec 8: bring it over): the wide picture's
      own A-frame, lifted out whole, stands on the wet pavement in front of the poster window, with a soft
      shadow at its feet and a faint reflection in the wet street.
-  8. Saved as assets/img/storefront/winter-phone-stage.webp, 1080 pixels wide (a touch sharpened). The shop
+  8. The white brick: clean white, the same as the wide picture's (Kathi, Dec 17; tools/white-brick.py).
+  9. Saved as assets/img/storefront/winter-phone-stage.webp, 1080 pixels wide (a touch sharpened). The shop
      already runs edge to edge (door 9's canopy at the left, door 10 and the lamp post at the right) and the
      picture starts at the snowy ivy, so nothing is cropped.
 
@@ -183,9 +184,19 @@ f[y0:FY, x0:x0 + aw] = f[y0:FY, x0:x0 + aw] * (1 - am) + af * am
 im = np.clip(f, 0, 255).astype(np.uint8)
 print("7. RAMH A-frame on the pavement:", dict(x=x0, y=y0, w=aw, h=ah))
 
-# 8. save
+# 8. the white brick, clean white (tools/white-brick.py): the upstairs wall (the marquee's board with it) and the
+#    thin strips of white wall at either end of the shopfront; not the lit window, the NOT RISING sign, the
+#    marquee's bulbs (its frame: top, bottom, left, right) or the lamp
+whiten = import_module("white-brick").whiten
+im = whiten(im, walls=[(0, 0, 941, 738), (0, 738, 34, 1395), (898, 738, 941, 1395)],
+            keep=[(376, 276, 646, 545), (678, 320, 814, 450),
+                  (190, 553, 806, 611), (190, 687, 806, 715), (190, 611, 236, 687), (760, 611, 806, 687),
+                  (848, 515, 935, 630)])   # (the lamp: its lit glass only)
+print("8. white brick: clean white")
+
+# 9. save
 pic = Image.fromarray(cv2.cvtColor(im, cv2.COLOR_BGR2RGB))
 if len(sys.argv) > 1: pic.save(sys.argv[1])
 phone = pic.resize((1080, round(H0 * 1080 / W0)), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1, 40, 2))
 phone.save(os.path.join(OUT, "winter-phone-stage.webp"), "WEBP", quality=80, method=6)
-print("8. winter-phone-stage.webp", phone.size, os.path.getsize(os.path.join(OUT, "winter-phone-stage.webp")) // 1024, "KB")
+print("9. winter-phone-stage.webp", phone.size, os.path.getsize(os.path.join(OUT, "winter-phone-stage.webp")) // 1024, "KB")
