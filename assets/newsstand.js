@@ -103,7 +103,7 @@
           ${heading(66, 40, "In this issue")}${arrow}
           ${is.toc.map(t => t.img
             ? img(t.img, "toc-img", "", `left:${P(t.x)};top:${P(t.y)};width:${P(t.w)};height:${P(t.h)}`)
-            : `<button class="toc-q" type="button" data-goto="q${t.q}" style="left:${P(t.x)};top:${P(t.y)};width:${P(t.w)}"><span class="toc-n">${two(t.q)}</span><span class="toc-t">${esc(q(t.q).q)}</span></button>`
+            : `<button class="toc-q" type="button" data-goto="q${t.q}" data-sound="none" style="left:${P(t.x)};top:${P(t.y)};width:${P(t.w)}"><span class="toc-n">${two(t.q)}</span><span class="toc-t">${esc(q(t.q).q)}</span></button>`
           ).join("")}
           ${footer("right", false)}`, { dark: true });
       },
@@ -404,7 +404,7 @@
           const spot = `aria-label="${esc(l.label)}" style="left:${P(l.x)};top:${P(l.y)};width:${P(l.w)};height:${P(l.h)}"`;
           if (l.href) return `<a class="hot" href="${esc(l.href)}" target="_blank" rel="noopener" ${spot}></a>`;   // a web link: opens in a new tab
           goto[`p${n}-${k}`] = at(l.to);
-          return `<button class="hot" type="button" data-goto="p${n}-${k}" ${spot}></button>`;
+          return `<button class="hot" type="button" data-goto="p${n}-${k}" data-sound="none" ${spot}></button>`;   // (data-sound="none": the turning page is its sound, see THE PAGE SOUND)
         }).join("");
         for (let n = 1; n <= is.pageCount; n++) {
           const url = fileSrc(`${is.pageDir}p${two(n)}.${is.pageExt || "jpg"}`), alt = esc(`${is.title}: page ${n}`);
@@ -846,6 +846,13 @@
     const touch = matchMedia("(pointer: coarse)").matches;      // a phone or tablet (fingers, not a mouse)
     let book = null, built = null, openBtn = null, mounted = "";
 
+    /* THE PAGE SOUND (Dec 18, Kathi): paper turning, every time a page turns, however the visitor turns it (a tap on
+       the page or an arrow, a swipe, the arrow keys, a contents line, or a corner dragged by hand). It plays through
+       assets/sound.js, so the Sound button switches it off with the clicks and doors. Anything that turns a page is
+       marked data-sound="none" (the arrows, the contents lines), so the page is the only sound, not a click on top.
+       Three recordings take turns (Kenney's book flips, CC0), like the three glass clicks. */
+    const pageSound = () => { if (window.NRSound) NRSound.play("page"); };
+
     /* HOW BIG CAN THE PAGES BE? (rebuilt Nov 4)
        Every page is 8.5 x 11 in, so a page is always 816/1056 as wide as it is tall (the "ratio").
        Two ways to show the magazine, and the script measures both:
@@ -909,6 +916,15 @@
       });
       book.loadFromHTML(el.querySelectorAll(".page"));
       book.on("flip", e => updateCounter(e.data));
+      /* The flipbook says what the page is doing: "read" (lying still), "fold_corner" (a corner lifting under the
+         mouse), "user_fold" (held and dragged by hand) or "flipping" (turning on its own). The sound plays when a
+         page is picked up by hand, or starts turning by itself, but not a second time when a dragged page is let
+         go (it's already rustling). A page that can't turn (the last one) never starts, so it stays silent. */
+      let was = "read";
+      book.on("changeState", e => {
+        if (e.data === "user_fold" || (e.data === "flipping" && was !== "user_fold")) pageSound();
+        was = e.data;
+      });
       updateCounter(startPage);
     }
 
@@ -962,6 +978,7 @@
       if (!go || !book || built.goto[go.dataset.goto] == null) return;
       book.turnToPage(built.goto[go.dataset.goto]);
       updateCounter(book.getCurrentPageIndex());
+      pageSound();
     });
     // while zoomed, the arrows turn the page at once (no flip to watch under the zoom box) and the box shows the new pages
     const turn = dir => {
@@ -971,6 +988,7 @@
         if (to < 0 || to >= book.getPageCount()) return;
         book.turnToPage(to);
         updateCounter(book.getCurrentPageIndex());
+        pageSound();
       } else if (dir > 0) book.flipNext(); else book.flipPrev();
     };
 

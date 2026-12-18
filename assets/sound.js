@@ -5,8 +5,8 @@
    HOW IT WORKS, IN PLAIN WORDS
    1. THE TWO BUTTONS are two light switches the browser remembers (in its "localStorage" notebook), so a choice made
       in one room holds in every room, and on the visitor's next visit. Kathi's choice (Dec 14): both start ON.
-   2. THE SOUNDS (the clicks and the door) are short recordings in the assets/sound/ folder, listed in
-      SOUNDS below. The browser's sound mixer ("Web Audio") plays them: it starts instantly and can play several at
+   2. THE SOUNDS (the clicks, the door, and the magazines' turning pages) are short recordings in the assets/sound/
+      folder, listed in SOUNDS below. The browser's sound mixer ("Web Audio") plays them: it starts instantly and can play several at
       once. The jukebox's coin, whir and crackle are still made by code (MADE below), exactly as before.
    3. CLICKS AND DOORS NEED NO WIRING. Every button and link in a room clicks by itself. Anything marked
       data-sound="door" plays the door instead, and if it leads to another page, that page opens a moment later so
@@ -76,8 +76,9 @@
   const HERE = new URL("sound/", (SCRIPT && SCRIPT.src) || location.href).href;
   const SOUNDS = {                                                   // name: its recordings (several take turns)
     click: ["glass-1.mp3", "glass-2.mp3", "glass-3.mp3"],            // Kenney "Interface Sounds" glass 1-3 (CC0)
-    door: ["door.mp3"]                                               // Pixabay: "Opening Door" by soundreality
-  };
+    door: ["door.mp3"],                                              // Pixabay: "Opening Door" by soundreality
+    page: ["page-1.mp3", "page-2.mp3", "page-3.mp3"]                 // Kenney "RPG Audio" book flips 1-3 (CC0): a page
+  };                                                                 // turning in the Newsstand's magazines (Dec 18; newsstand.js plays it)
   const MUSIC = window.NR_MUSIC || [                                 // the playlist (in assets/sound/playlist/), Kathi's
     { file: "playlist/here-comes-lofi-claus.mp3", title: "Here Comes Lofi Claus", artist: "Guustavv" },     // "Tuned" set
     { file: "playlist/santas-beard.mp3", title: "Santa's Beard", artist: "Frook" },                         // (Dec 15).
@@ -98,7 +99,7 @@
   /* ---------- 3. THE SOUND MIXER (clicks, the door, and the jukebox's made sounds) ---------- */
   let ctx = null, out = null, running = [];
   const raw = {}, decoded = {}, turn = {};
-  // the recordings are fetched as soon as the room has loaded (they're tiny: 70 KB together)...
+  // the recordings are fetched as soon as the room has loaded (they're tiny: 86 KB together)...
   let fetched = false;
   function fetchAll() { if (fetched) return; fetched = true; Object.keys(SOUNDS).forEach(n => { raw[n] = SOUNDS[n].map(f => fetch(HERE + f).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)); }); }
   function buffers(n) {                                              // the recordings of one sound, ready to play
