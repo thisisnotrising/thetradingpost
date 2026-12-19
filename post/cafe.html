@@ -833,7 +833,7 @@ body.leaving::before { opacity: 1; }
 <!-- THE HOLIDAY ROOM'S TWO POPUPS (Nov 28; winter only): the Jukebox and the Bookstand. Their look is
      assets/post-popups.css, their behaviour assets/post-popups.js (both loaded only in winter). -->
 <!-- THE JUKEBOX POPUP: walk up to the jukebox, drop a coin, pick a playlist, and its post opens in a new tab (Dec 1:
-     no card in between) while the record plays. Its words are in JUKEBOX (in assets/post-popups.js). -->
+     no card in between) while the record plays. Its playlists are in PLAYLISTS (in assets/post-popups.js). -->
 <dialog class="pop pop-juke" id="pop-juke" aria-label="The Trading Post Jukebox">
   <button class="close crystal" type="button" aria-label="Close">×</button>
   <div class="jb-room" id="jb-room">
@@ -1314,7 +1314,7 @@ if (window.NRP_ROOM === "-winter") {
   window.NRP_HOST = true;                    // (this page's own door opens the two popups: see openPop)
   // (?v=5 on these two: a new name for their new versions, so a browser that kept the old ones fetches these fresh.
   //  Bump the number each time post-popups.css or post-popups.js changes.)
-  load("../assets/post-popups.js?v=13");          // (the jukebox's coin, whir and crackle come from assets/sound.js, loaded below)
+  load("../assets/post-popups.js?v=14");          // (the jukebox's coin, whir and crackle come from assets/sound.js, loaded below)
   fetch("../assets/img/post/room2/post-lights.json").then(r => r.json())
     .then(d => { d.top = 530; window.NRP_LIGHTS = d; return load("../assets/post-lights.js"); }).catch(() => {});
 }
