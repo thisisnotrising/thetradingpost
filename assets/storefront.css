@@ -46,6 +46,9 @@
 .nrsf .nrsf-display > * { position: absolute; }
 .nrsf .nrsf-win-news { cursor: pointer; }
 .nrsf .nrsf-win-news:hover .nrsf-display, .nrsf .nrsf-win-news:focus-visible .nrsf-display { filter: brightness(1.15); }
+/* (Dec 19) the Newsstand window hanging a poster (POSTERS: newsWindow): the window itself isn't a link then, only its poster */
+.nrsf .nrsf-win-news.is-poster { cursor: default; }
+.nrsf .nrsf-win-news.is-poster:hover .nrsf-display { filter: none; }
 .nrsf .nrsf-win-news:focus-visible, .nrsf .nrsf-door:focus-visible, .nrsf .nrsf-poster:focus-visible { outline: calc(var(--u) * 3) solid #ffd79a; outline-offset: calc(var(--u) * 2); }
 
 /* wooden display bed at the bottom of each window */
@@ -323,8 +326,8 @@
 @media (max-width: 639px) { .nrsf .nrsf-teleport { background-image: url("img/storefront/fall-phone-bw.webp"); } }
 /* winter's own black-and-white street (index.html says data-season="winter" while winter is showing, so this one
    is the picture the browser fetches first) */
-.nrsf[data-season="winter"] .nrsf-teleport { background-image: url("img/storefront/winter-desk-bw.webp?v=20261217-coherent"); }
-@media (max-width: 639px) { .nrsf[data-season="winter"] .nrsf-teleport { background-image: url("img/storefront/winter-phone-bw.webp?v=20261217-coherent"); } }
+.nrsf[data-season="winter"] .nrsf-teleport { background-image: url("img/storefront/winter-desk-bw.webp?v=20261219-launch"); }
+@media (max-width: 639px) { .nrsf[data-season="winter"] .nrsf-teleport { background-image: url("img/storefront/winter-phone-bw.webp?v=20261219-launch"); } }
 .nrsf .nrsf-teleport.gone { opacity: 0; }
 .nrsf .nrsf-tp-sign { position: absolute; left: 50%; top: 17.5%; translate: -50% -50%; margin: 0; white-space: nowrap;   /* hung over the upstairs window (17.5% down the street on both plans) */
   display: flex; align-items: baseline;

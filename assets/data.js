@@ -722,7 +722,8 @@ window.NRSF = {
     tradingPost: "post/cafe", // right door, unit 10: opens into THE POST (the room inside); its directory leads on to the Newsstand
     speakeasy: "speakeasy/",        // left door, 9¾: THE SPEAK
     nebula9: "https://nebularising.media/",   // (Dec 9) white door 9 under the NR canopy, and its floating NEBULA 9 sign: Nebula 9, at the domain's own front page
-    newsstand: "newsstand/",        // the magazine window
+    newsstand: "newsstand/",        // the magazine window (while it hangs a poster, the poster's own link instead: POSTERS, newsWindow)
+    merch: "https://nebularising.media/?go=tree",   // (Dec 19) Merch in Nebula 9 (?go=tree opens its card; before Dec 20 it says Merch opens Dec 20)
     ramh: "https://robotsatemyhomework.com/ramh-library",  // the A-frame floor sign (opens in a new tab)
     marquee: "https://thisisnotrising.org/2026/11/22/machine-poet/",   // the button under the letter board up close: Issue 20 (Machine Poet) story on thisisnotrising.org ("" = no popup)
     magazine: "https://thisisnotrising.org/"                 // the button under the NOT RISING sign up close ("" = no popup)
@@ -810,8 +811,27 @@ window.NRSF = {
        line1, line2   the two lines at the top        (otherwise: #1 NOT RISING MAGAZINE / BEST STORYTELLER)
        byline         the words before the author     (otherwise: NEW BOOK BY)
        button         the button under it, up close   (otherwise: Buy it)
-       coverWidth     how much of the poster's width the cover takes, in hundredths (otherwise: 60) */
+       title          the bottom line, exactly as written (otherwise: the book's title, in capitals)
+       coverWidth     how much of the poster's width the cover takes, in hundredths (otherwise: 60)
+     THE NEWSSTAND WINDOW (Dec 19): the line with newsWindow: true hangs in the Newsstand window instead of the little
+     Newsstand (take it away and the little Newsstand comes back). Its words work the same way: line1 and line2 at the
+     top, then byline followed by "author" in bold, then the title (book). kind: "launch" means "author" isn't a
+     person (here it's the launch date), so it's left out of what screen readers say. */
   POSTERS: [
+    {
+      kind: "launch",
+      newsWindow: true,
+      line1: "NOT RISING MAGAZINE",
+      line2: "GLOBAL LAUNCH",
+      byline: "ON SALE",
+      author: "Dec 20, 2026",         // (the bold words after the byline)
+      book: "NOT RISING Vol. 1",      // (what screen readers call it)
+      title: "Exclusively at The Trading Post",   // (Kathi, Dec 19) the bottom line, under ON SALE DEC 20, 2026
+      cover: "vol1-cover.webp",
+      coverWidth: 72,                 // the same as the Holiday Special's next door
+      button: "Get Your Copy",
+      link: "merch"                   // LINKS.merch, above: Merch in Nebula 9
+    },
     {
       kind: "series",
       window: true,

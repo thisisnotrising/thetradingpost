@@ -87,7 +87,7 @@
       // (Dec 8) Kathi's new picture with door 9: white door 9 under the NR canopy (Nebula 9), the red Speakeasy door,
       // the poster window, the Newsstand window and black door 10 (made ready by tools/make-stage.py)
       stage: "winter", ref: 1312, h: 1199, ground: 1078,      // ground: where the pavement starts (where far snowflakes land)
-      v: "20261217-coherent",                                 // the picture's version: change it whenever the picture file changes (Dec 17: clean white brick; the coherence fixes)
+      v: "20261219-launch",                                   // the picture's version: change it whenever the picture file changes (Dec 19: THE NEWSSTAND lettering painted out for the launch poster)
       sign: { x: 866, y: 66, w: 128 },                        // the NOT RISING hanging sign: (Dec 17) Kathi's own laser-cut metal one, live, as on the fall street (the picture's old board is painted out)
       marquee: { x: 333, y: 262, w: 682, h: 150 }, pad: [54, 55, 18, 55],   // the marquee, frame and bulbs included; pad: frame to board (top, right, bottom, left)
       fascia: { x: 75, y: 420, w: 1140, h: 95 },              // THE POST (in the picture)
@@ -100,13 +100,16 @@
       poster: { x: 534, y: 686, w: 186 },                     // the Best Storyteller poster
       // the real covers, inside the Newsstand window (measured from the window's top left): all 20 of Vol. 1, 5 across and 4 high
       news: { x0: 12, x1: 232, y0: 56, cols: 5, coverW: 30, rowH: 51, tag: 3.5, tagGap: 3.2, ring: 0 },
+      // (Dec 19) when the Newsstand window shows a poster instead (POSTERS: newsWindow), it hangs here: the same size as
+      // the poster next door and level with it, centred in this wider window
+      newsPoster: { x: 801, y: 686, w: 186 },
       // PHONES (screens under 640 wide) get their own picture, made for a phone held upright: Kathi's tall winter
       // picture with door 9 (winter-phone-stage.webp, made ready by tools/make-phone-stage.py). The shop already runs
       // edge to edge (door 9's canopy at the left, door 10 and the lamp post at the right) and it starts at the snowy ivy,
       // so the whole picture is used. Its numbers are the picture's own pixels (941 x 1672).
       phone: {
         stage: "winter", ref: 941, h: 1672, ground: 1395,
-        v: "20261217-coherent",                                    // the picture's version: change it whenever the picture file changes, so phones fetch the new one
+        v: "20261219-launch",                                      // the picture's version: change it whenever the picture file changes, so phones fetch the new one
         sign: { x: 681, y: 310, w: 118 },                      // (Dec 17) the live laser-cut metal sign, as on the wide picture
         marquee: { x: 190, y: 553, w: 616, h: 162 }, pad: [58, 46, 28, 46],   // pad: frame to board (top, right, bottom, left)
         fascia: { x: 48, y: 734, w: 807, h: 113 },
@@ -117,7 +120,8 @@
         nebula: { x: 106, y: 952 },                             // the NEBULA 9 sign, on the canopy's bottom edge (kept inside the screen by layout())
         floorSign: { x: 419, y: 1260, w: 102, h: 174 },         // the RAMH A-frame, brought over from the wide picture (Dec 8)
         poster: { x: 352, y: 991, w: 177 },
-        news: { x0: 12, x1: 202, y0: 70, cols: 5, coverW: 27, rowH: 52, tag: 3.4, tagGap: 3, ring: 0 }
+        news: { x0: 12, x1: 202, y0: 70, cols: 5, coverW: 27, rowH: 52, tag: 3.4, tagGap: 3, ring: 0 },
+        newsPoster: { x: 560, y: 991, w: 177 }                // (Dec 19) the poster in the Newsstand window, matching the one next door
       }
     }
   };
@@ -340,6 +344,19 @@
     root.dataset.season = season;
     const ST = STAGES[season] || null;                 // this season's stage picture, if it has one
     root.classList.toggle("nrsf--stage", !!ST);
+
+    /* (Dec 19) THE NEWSSTAND WINDOW CAN HANG A POSTER: the line of POSTERS (data.js) with newsWindow: true hangs in the
+       Newsstand window instead of the little Newsstand (today: the Vol. 1 Global Launch poster). Then the window is no
+       longer a link to the Newsstand: like the poster next door, the poster opens up close, and its button is the way on.
+       (The Newsstand itself is still a door away: door 10, THE POST, its directory.) Take newsWindow away, or the line,
+       and the little Newsstand comes back by itself. (On the winter street, also bring back its lettering:
+       NEWS_LETTERING in tools/make-stage.py and tools/make-phone-stage.py.) */
+    const NEWS_POSTER = POSTERS.find(p => p.newsWindow) || null;
+    if (NEWS_POSTER) {
+      const win = $("nrsf-win-news");
+      ["data-link", "href", "aria-label"].forEach(a => win.removeAttribute(a));
+      win.classList.add("is-poster");
+    }
 
     /* (Dec 1) 20 DAYS OF NOT RISING: who is NOW SOARING. SOARING in data.js lists each day's featured writer. The newest
        entry whose day has come (from midnight, the visitor's own time, like the Newsstand) goes on the letter board's
@@ -1737,22 +1754,33 @@
     const bySize = words => Math.min(3.7, 88 / (words.length * .74)).toFixed(2);
     // What the poster says (Dec 16): its own words from POSTERS in data.js, or the bestseller's when it has none
     const posterWords = p => ({ l1: p.line1 || `${p.rank} NOT RISING MAGAZINE`, l2: p.line2 || "BEST STORYTELLER", by: p.byline || "NEW BOOK BY" });
-    function buildPosters(gl) {
-      const host = $("nrsf-posters"), best = POSTERS.find(p => p.window) || POSTERS.find(p => p.kind === "bestseller");
-      const W = best && posterWords(best), name = best && best.author.toUpperCase();
-      const bestHTML = (x, y, w) => best ? `<span class="nrsf-poster" style="${pos(x, y, w)}">
+    // One poster's artwork (a line of POSTERS in data.js), placed x, y from its window's top left, w wide (building units).
+    // Its bottom line is the book's title in capitals, or the poster's own "title" exactly as written (Dec 19).
+    // Both windows use it, so a poster in either one is laid out the same way.
+    const posterHTML = (p, x, y, w) => {
+      const W = posterWords(p), name = p.author.toUpperCase();
+      return `<span class="nrsf-poster" style="${pos(x, y, w)}">
           <span class="nrsf-p-best"><span class="l1">${esc(W.l1)}</span><span class="l2">${esc(W.l2)}</span>
-          <span class="book"${best.coverWidth ? ` style="width:${+best.coverWidth}%"` : ""}><img src="${img(best.cover)}" alt=""></span><span class="by" style="font-size:${bySize(W.by + " " + name)}cqw">${esc(W.by)} <b>${esc(name)}</b></span><span class="title" style="font-size:${titleSize(best.book)}cqw">${esc(best.book.toUpperCase())}</span></span></span>` : "";
-      // Same bulb sizes as the newsstand window next door, so the two match
-      const P = G.phone ? { ring: 7, gap: 22, r: 3.6, posterW: 64 } : { ring: 13, gap: 30, r: 6.2, posterW: 172 };
+          <span class="book"${p.coverWidth ? ` style="width:${+p.coverWidth}%"` : ""}><img src="${img(p.cover)}" alt=""></span><span class="by" style="font-size:${bySize(W.by + " " + name)}cqw">${esc(W.by)} <b>${esc(name)}</b></span><span class="title" style="font-size:${titleSize(p.title || p.book)}cqw">${esc(p.title || p.book.toUpperCase())}</span></span></span>`;
+    };
+    // Same bulb sizes as the newsstand window next door, so the two match (painted streets; a stage picture has its own bulbs)
+    const posterRing = () => G.phone ? { ring: 7, gap: 22, r: 3.6, posterW: 64 } : { ring: 13, gap: 30, r: 6.2, posterW: 172 };
+    // Hang poster p in a window: host = the window's display, gl = its glass, spot = its place on a stage picture
+    function hangPoster(host, gl, p, spot) {
+      const P = posterRing();
       const pw = P.posterW, ph = pw * 1102 / 864;               // the poster's height follows from its shape (864 wide : 1102 tall)
-      let html = bestHTML((gl.w - pw) / 2, (gl.h - ph) / 2, pw); // centred: half the leftover space on each side
-      html += bulbRing(gl, P);
-      if (G.stage) html = bestHTML(G.poster.x - gl.x, G.poster.y - gl.y, G.poster.w);   // a stage: on the picture's poster (see-through; the picture shows it)
+      let html = posterHTML(p, (gl.w - pw) / 2, (gl.h - ph) / 2, pw);   // centred: half the leftover space on each side
+      if (G.stage) { if (spot) html = posterHTML(p, spot.x - gl.x, spot.y - gl.y, spot.w); }   // a stage: on its own spot in the picture (its bulbs are in the picture)
+      else html += bulbRing(gl, P);                             // a painted street: ringed with bulbs
       host.innerHTML = html;
-      // Clicking the poster opens it up close first (with a BUY IT button), instead of going straight to the shop
-      const posterEl = host.querySelector(".nrsf-poster");
-      if (posterEl && best) upClose(posterEl, `${best.book} by ${best.author}: ${W.l1}, ${W.l2}. See the poster up close`, () => openPoster(best, posterEl));
+      // Clicking the poster opens it up close first (with its button), instead of going straight out
+      const el = host.querySelector(".nrsf-poster"), W = posterWords(p);
+      if (el) upClose(el, `${p.book}${p.kind === "launch" ? "" : ` by ${p.author}`}: ${W.l1}, ${W.l2}. See the poster up close`, () => openPoster(p, el));
+    }
+    function buildPosters(gl) {
+      const best = POSTERS.find(p => p.window) || POSTERS.find(p => p.kind === "bestseller");
+      if (best) hangPoster($("nrsf-posters"), gl, best, G.poster);
+      else $("nrsf-posters").innerHTML = G.stage ? "" : bulbRing(gl, posterRing());   // no poster: just the bulbs (a stage picture has its own)
     }
 
     /* ---------- Up close ----------
@@ -1764,7 +1792,7 @@
     addEventListener("keydown", () => (keyboardUser = true), true);           // remember whether the visitor is using keys or a mouse/finger,
     addEventListener("pointerdown", () => (keyboardUser = false), true);      // so focus only moves around for keyboard users
     function openPoster(best, from) {
-      openLb({ label: `${best.book} by ${best.author}`, art: from.innerHTML, button: best.button || "Buy it", href: LINKS[best.link] || best.link, from });
+      openLb({ label: best.kind === "launch" ? best.book : `${best.book} by ${best.author}`, art: from.innerHTML, button: best.button || "Buy it", href: LINKS[best.link] || best.link, from });
     }
     // label = read aloud; kind = an extra class for the picture's frame (sets its shape); art = what's shown big;
     // button + href = the button under it (opens in a new tab, so the shop stays open behind); from = what to go back to
@@ -1798,6 +1826,7 @@
     // clear glass shelves, a number tag under each, vanity globes all the way round.
     function buildNews(gl) {
       const host = $("nrsf-covers"), NR = window.NR;
+      if (NEWS_POSTER) { hangPoster(host, gl, NEWS_POSTER, G.newsPoster); return; }   // (Dec 19) a poster here instead (see NEWS_POSTER)
       const issues = NR ? NR.FEATURES.map((f, i) => ({ f, no: String(i + 1).padStart(2, "0") })).filter(o => o.f.cover) : [];
       const P = G.stage ? G.news                                                                                         // a stage: its own spot in the picture
         : G.phone
