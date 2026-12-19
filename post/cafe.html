@@ -916,7 +916,7 @@ body.leaving::before { opacity: 1; }
 </dialog>
 
 <!-- The words and photo lists (data.js), then PART 3 -->
-<script src="../assets/data.js?v=2026-12-17-print"></script>
+<script src="../assets/data.js?v=2026-12-19-hs"></script>
 <script src="../assets/snowfall.js"></script>
 <script>/* WINTER: snow outside the glass roof. Smaller and further away than on the street (no flakes close to you: you're
    indoors), and it settles on the glass all over the roof. On a phone the roof is the screen's width (400 units);
@@ -955,7 +955,8 @@ if (window.NRP_ROOM === "-winter" && window.NRSnowfall) {
   $("lb-poster").dataset.src = IMG + (WP.closeup || "post/poster-to-be-human.webp");
   $("lb-poster").alt = WP.alt || "";
   if (BEST) {
-    $("lb-buy").href = /^https?:/.test(BEST.link) ? BEST.link : "../" + BEST.link;   // (a link inside the Trading Post starts from its front door: one step up from here)
+    const go = ((window.NRSF || {}).LINKS || {})[BEST.link] || BEST.link;   // (Dec 19) a name in LINKS (data.js), as the storefront reads it, or a link
+    $("lb-buy").href = /^https?:/.test(go) ? go : "../" + go;   // (a link inside the Trading Post starts from its front door: one step up from here)
     $("lb-buy").firstChild.textContent = BEST.button || "Buy it";
     $("pop-poster").setAttribute("aria-label", BEST.book + " by " + BEST.author);
     room.querySelector(".s-poster").dataset.label = BEST.book;
