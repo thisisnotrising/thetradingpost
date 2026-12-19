@@ -725,6 +725,7 @@ window.NRSF = {
     newsstand: "newsstand/",        // the magazine window (while it hangs a poster, the poster's own link instead: POSTERS, newsWindow)
     merch: "https://nebularising.media/?go=tree",   // (Dec 19) Merch in Nebula 9 (?go=tree opens its card; before Dec 20 it says Merch opens Dec 20)
     vol1: "https://nebularising.media/?go=vol1",    // (Dec 19) Vol. 1's own card in Nebula 9's Merch (Preview, the paperback); before Dec 20, Merch opens Dec 20
+    hs: "https://nebularising.media/?go=hs",        // (Dec 19) To Be Human: Holiday Special's own card in Nebula 9's Merch (its description, then the paperback); before Dec 20, Merch opens Dec 20
     ramh: "https://robotsatemyhomework.com/ramh-library",  // the A-frame floor sign (opens in a new tab)
     marquee: "https://thisisnotrising.org/2026/11/22/machine-poet/",   // the button under the letter board up close: Issue 20 (Machine Poet) story on thisisnotrising.org ("" = no popup)
     magazine: "https://thisisnotrising.org/"                 // the button under the NOT RISING sign up close ("" = no popup)
@@ -844,7 +845,7 @@ window.NRSF = {
       cover: "memoir02-teaser-cover.webp",
       coverWidth: 72,
       button: "Get the paperback",
-      link: "https://svc.lulu.com/?items=7da75bcf-bc10-4fd1-9db7-b8cff3fa19d4"   // (Dec 17, Kathi) its paperback on Lulu. (Was "Read the preview", newsstand/#to-be-human-holiday-special: its flipbook on the Newsstand)
+      link: "hs"                      // (Kathi, Dec 19) LINKS.hs, above: its card in Nebula 9's Merch, so people read the description before ordering. (Dec 17: its paperback on Lulu; before that, its flipbook on the Newsstand)
     },
     {
       kind: "bestseller",
