@@ -724,6 +724,7 @@ window.NRSF = {
     nebula9: "https://nebularising.media/",   // (Dec 9) white door 9 under the NR canopy, and its floating NEBULA 9 sign: Nebula 9, at the domain's own front page
     newsstand: "newsstand/",        // the magazine window (while it hangs a poster, the poster's own link instead: POSTERS, newsWindow)
     merch: "https://nebularising.media/?go=tree",   // (Dec 19) Merch in Nebula 9 (?go=tree opens its card; before Dec 20 it says Merch opens Dec 20)
+    vol1: "https://nebularising.media/?go=vol1",    // (Dec 19) Vol. 1's own card in Nebula 9's Merch (Preview, the paperback); before Dec 20, Merch opens Dec 20
     ramh: "https://robotsatemyhomework.com/ramh-library",  // the A-frame floor sign (opens in a new tab)
     marquee: "https://thisisnotrising.org/2026/11/22/machine-poet/",   // the button under the letter board up close: Issue 20 (Machine Poet) story on thisisnotrising.org ("" = no popup)
     magazine: "https://thisisnotrising.org/"                 // the button under the NOT RISING sign up close ("" = no popup)
@@ -830,7 +831,7 @@ window.NRSF = {
       cover: "vol1-cover.webp",
       coverWidth: 72,                 // the same as the Holiday Special's next door
       button: "Get Your Copy",
-      link: "merch"                   // LINKS.merch, above: Merch in Nebula 9
+      link: "vol1"                    // (Kathi, Dec 19) LINKS.vol1, above: Vol. 1's card in Nebula 9 (was "merch", the whole Merch shelf)
     },
     {
       kind: "series",
