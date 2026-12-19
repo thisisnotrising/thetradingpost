@@ -1,3 +1,13 @@
+# The Jukebox's second playlist: John A. Nieves's "Winter" goes on top (Dec 19)
+
+THE POST, commit messages: "THE POST: Jukebox playlist 2, Winter, on top (1/3: code)", "(2/3: page, ?v=14)", "(3/3: notes)"
+- Kathi: John A. Nieves's Trading Post Jukebox 2: Winter (published Dec 18) is a new playlist on the Jukebox, at the top
+  of the title strips (A1); his first, Reading and Sipping, moves to second (A2). Picking a strip opens that playlist's
+  own post in a new tab; a third, blank strip still says "More playlists soon".
+- Code: the single JUKEBOX block in assets/post-popups.js becomes PLAYLISTS, a list read top to bottom (title, artist,
+  url, and optionally opens/soon to hold one back until a set time). To add the next playlist, add a line at the top.
+  The unused per-song strips (songs: []) came out. post/cafe.html loads post-popups.js as ?v=14.
+
 # The launch poster's button opens Vol. 1's own card (Dec 19)
 
 Storefront, commit messages: "Storefront: launch poster opens Vol. 1's card in Nebula 9 (1/2: data)", "(2/2: page and notes)"
