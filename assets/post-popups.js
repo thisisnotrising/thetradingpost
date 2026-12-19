@@ -13,18 +13,18 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- THE WORDS: change these, nothing else ---------- */
-  const JUKEBOX = {
-    title: "Reading and Sipping",                            // the playlist, on its title strip (A1),
-    artist: "a playlist by John A. Nieves",                  //   and who made it, under it
-    songs: [],                                               // the song list, when it arrives: ["Song · Artist", ...]
-    // John's post (published Dec 1, 2026): picking his playlist on the title strips opens it, in a new tab
-    url: "https://johnanieves.substack.com/p/trading-post-jukebox-1-reading-and",
-    // (Dec 1, Kathi: switched on early, at 9:30 AM Mountain = 16:30 UTC, instead of 11:11; from then on, A1 plays and
-    //  opens John's post. The "Coming" line below only shows before this moment.)
-    opens: Date.UTC(2026, 11, 1, 16, 30),                    // when the playlist goes live (in UTC)
-    soon: "Coming Dec 1 · 11:11 AM MT",                      // what A1 says on the title strips until then
-    staging: false                                           // false on the real site (true shows it live now, for staging previews)
-  };
+  // THE JUKEBOX'S PLAYLISTS, top to bottom on its title strips (numbered A1, A2, ... in this order). (Dec 19, Kathi:
+  // the newest goes on top.) For each one: title = what its strip says; artist = the small line under it; url = its
+  // post, which opens in a new tab when someone picks the strip. Optional: opens = when it goes live (in UTC), and
+  // soon = what its strip says until then (it can't be picked before). To add the next playlist, add a line at the top.
+  const PLAYLISTS = [
+    { title: "Winter", artist: "a playlist by John A. Nieves",                 // Trading Post Jukebox 2 (published Dec 18, 2026)
+      url: "https://johnanieves.substack.com/p/trading-post-jukebox-2-winter" },
+    { title: "Reading and Sipping", artist: "a playlist by John A. Nieves",    // Trading Post Jukebox 1 (published Dec 1, 2026;
+      url: "https://johnanieves.substack.com/p/trading-post-jukebox-1-reading-and",  //  switched on at 9:30 AM MT, not 11:11)
+      opens: Date.UTC(2026, 11, 1, 16, 30), soon: "Coming Dec 1 · 11:11 AM MT" }
+  ];
+  const STAGING = false;                                     // false on the real site (true shows every playlist live now, for staging previews)
   // The Bookstand's books, curated by Becky Hayward of Credibility & Chaos (Nov 30; the To Be Human seasons came off).
   // cover: its picture (AVIF and WebP); shape: width / height, if not the magazines' .773; cta: the button's word.
   // best: true = a NOT RISING Best Storyteller (Dec 18, Kathi): it wears the gold ribbon on its cover, everywhere, and
@@ -315,27 +315,28 @@
   // the sounds come from the site-wide sound feature (assets/sound.js): one switch for the whole tiny world
   const Sound = { play: n => window.NRSound && NRSound.play(n), stop: () => window.NRSound && NRSound.stop() };
 
-  // the playlists on the title strips: A1 is John's; each of its songs (when they come) gets its own strip (picking
-  // one opens John's post too), and the next jukebox playlists get the blank strips
-  const TITLES = [{ no: "A1", title: JUKEBOX.title, sub: JUKEBOX.artist }]
-    .concat(JUKEBOX.songs.map((s, i) => ({ no: "B" + (i + 1), title: s, sub: "from " + JUKEBOX.title })));
-  const list = $("jb-titles"), isLive = () => JUKEBOX.staging || Date.now() >= JUKEBOX.opens;
-  let a1 = null;
-  TITLES.concat(TITLES.length < 3 ? [{ no: "B1" }, { no: "C1" }].slice(0, 3 - TITLES.length) : []).forEach((t, i) => {
+  // the title strips: one per playlist (A1 at the top), then blank "More playlists soon" strips so there are always at
+  // least three
+  const list = $("jb-titles"), isLive = p => STAGING || !p.opens || Date.now() >= p.opens;
+  const strips = PLAYLISTS.map((p, i) => ({ no: "A" + (i + 1), p }));
+  while (strips.length < 3) strips.push({ no: "A" + (strips.length + 1) });
+  strips.forEach(t => {
     const li = document.createElement("li"), b = document.createElement("button"); b.type = "button";
     const no = document.createElement("span"); no.className = "no"; no.textContent = t.no;
-    const words = document.createElement("span"); words.textContent = t.title || "More playlists soon";
-    if (t.sub) { const sm = document.createElement("small"); sm.textContent = t.sub; words.appendChild(sm); }
-    b.append(no, words); if (!t.title) b.disabled = true; else b.addEventListener("click", () => { if (isLive()) play(); });
-    if (i === 0) { a1 = b; const soon = document.createElement("em"); soon.className = "soon"; soon.textContent = JUKEBOX.soon; words.appendChild(soon); }
-    li.appendChild(b); list.appendChild(li);
+    const words = document.createElement("span"); words.textContent = t.p ? t.p.title : "More playlists soon";
+    if (t.p) {
+      const sm = document.createElement("small"); sm.textContent = t.p.artist; words.appendChild(sm);
+      if (t.p.soon) { const soon = document.createElement("em"); soon.className = "soon"; soon.textContent = t.p.soon; words.appendChild(soon); }
+      b.addEventListener("click", () => { if (isLive(t.p)) play(t.p); });
+    } else b.disabled = true;
+    b.append(no, words); t.b = b; li.appendChild(b); list.appendChild(li);
   });
 
-  /* BEFORE IT OPENS (Kathi, Nov 28): the coin and the title strips work any day, so the ritual is there to try; until
-     Dec 1 at 11:11 AM MT, playlist A1 on the strips says "Coming Dec 1" and can't be played yet. Checked each time the
-     popup opens, so a page left open past the hour opens it then. */
+  /* BEFORE A PLAYLIST OPENS (Kathi, Nov 28): the coin and the title strips work any day, so the ritual is there to try;
+     a playlist with an "opens" time shows its "soon" line on its strip and can't be picked until then. Checked each time
+     the popup opens, so a page left open past the hour opens it then. */
   function setLive() {
-    const on = isLive(); a1.disabled = !on; a1.classList.toggle("is-soon", !on);
+    strips.forEach(t => { if (!t.p) return; const on = isLive(t.p); t.b.disabled = !on; t.b.classList.toggle("is-soon", !on); });
   }
   let state = "idle", timers = [];
   const later = (ms, f) => timers.push(setTimeout(f, ms));
@@ -361,13 +362,13 @@
   });
   picker.addEventListener("click", e => { if (e.target === picker) picker.hidden = true; });
   const px = $("jb-picker-x"); if (px) px.addEventListener("click", () => { picker.hidden = true; stripsBtn.focus(); });
-  /* 3. THE PICK (Dec 1, Kathi): picking the playlist opens John's post straight away, in a new tab: drop a coin, pick
+  /* 3. THE PICK (Dec 1, Kathi): picking a playlist opens its post straight away, in a new tab: drop a coin, pick
      a playlist, read (the "Now playing" card that used to rise here is gone). The post has to open in the tap itself,
      first thing: a phone only lets a page open a new tab while it is answering a tap, not a moment later.
      Back on this tab, the jukebox is playing it (the record spins, the jewel glows), and once it's going the coin slot
      is ready again for another play. */
-  function play() {
-    window.open(JUKEBOX.url, "_blank", "noopener");
+  function play(p) {
+    window.open(p.url, "_blank", "noopener");
     picker.hidden = true; state = "playing";
     stripsBtn.classList.remove("next"); stripsBtn.disabled = true; hint.textContent = "";
     bar.classList.remove("flash"); void bar.offsetWidth; bar.classList.add("flash");
