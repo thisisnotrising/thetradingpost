@@ -1,3 +1,23 @@
+# The Newsstand window becomes the Vol. 1 Global Launch poster (Dec 19)
+
+Storefront, commit messages: "Storefront: Vol. 1 Global Launch poster in the Newsstand window (1/4: pictures)",
+"(2/4: code)", "(3/4: page and notes, ?v=20261219-launch)", "(4/4: tools)"
+- Kathi: the storefront's Newsstand window is replaced by a poster for the Global Launch of Vol. 1, linking to Merch.
+- The poster is the same kind as the To Be Human poster next door, the same size and level with it: NOT RISING MAGAZINE /
+  GLOBAL LAUNCH, the Vol. 1 cover, ON SALE DEC 20, 2026, Exclusively at The Trading Post (Kathi's words). Its words are
+  a line in POSTERS (data.js), marked newsWindow: true; its bottom line is the new "title" field, shown exactly as written. Take that line away and the little Newsstand comes back by itself.
+- Tapping it opens it up close, like every sign on the street, with a GET YOUR COPY button to LINKS.merch:
+  https://nebularising.media/?go=tree, which opens Merch's card in Nebula 9 (before Dec 20, Nebula 9 shows its
+  "Merch opens Dec 20" card instead). The window itself is no longer a link to the Newsstand; the Newsstand is still
+  through door 10 (THE POST's directory) and the NOW SOARING sign.
+- Pictures: THE NEWSSTAND's gilt lettering is painted out of both winter street pictures (new step 3b in
+  tools/make-stage.py and tools/make-phone-stage.py, NEWS_LETTERING = False; both tools reproduce the old pictures
+  exactly without it, so only the lettering changed). The black-and-white Teleporting pictures get the same empty window
+  (tools/teleport-news-window.py). Picture versions are 20261219-launch.
+- Code: storefront.js, both windows now hang a poster the same way (hangPoster); index.html loads storefront.css,
+  data.js and storefront.js as ?v=20261219-launch.
+- Browsers can hold the old pictures for a few minutes; a hard refresh (Ctrl/Cmd+Shift+R) shows the new ones.
+
 # To Be Human covers: the same labels on all three books (Dec 17)
 
 Memoirs shelf and THE POST, commit messages: "Memoirs shelf: To Be Human covers with matching labels (A MICRO MEMOIR /

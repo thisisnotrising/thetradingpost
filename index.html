@@ -32,7 +32,7 @@ body { margin: 0; font: 14px -apple-system, BlinkMacSystemFont, sans-serif; }
 img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
-<link rel="stylesheet" href="assets/storefront.css?v=20261217-coherent">
+<link rel="stylesheet" href="assets/storefront.css?v=20261219-launch">
 <script src="assets/season.js"></script><!-- the weather dial: the one word that picks the season -->
 </head>
 <body>
@@ -76,7 +76,9 @@ document.getElementById("nrsf").dataset.season = String(window.NR_SEASON || "fal
       <div class="nrsf-display" id="nrsf-posters"></div>
       <span class="nrsf-glass" aria-hidden="true"></span>
     </div>
-    <!-- Window 2: a little copy of the Newsstand: every issue on glass shelves, ringed with bulbs -->
+    <!-- Window 2: a little copy of the Newsstand: every issue on glass shelves, ringed with bulbs.
+         (Dec 19) Or a poster, when a line of POSTERS in data.js has newsWindow: true (today: the Vol. 1 Global Launch
+         poster); then the script takes this window's link away and only the poster opens, up close. -->
     <a class="nrsf-win nrsf-win-news nrsf-reflective" id="nrsf-win-news" data-link="newsstand" href="#" aria-label="Visit the Newsstand">
       <canvas class="nrsf-interior" aria-hidden="true"></canvas>
       <span class="nrsf-display" id="nrsf-covers"></span>
@@ -119,9 +121,9 @@ document.getElementById("nrsf").dataset.season = String(window.NR_SEASON || "fal
      uses it (for the wood grain), and a stylesheet reads short addresses
      from its own folder, not from this page. -->
 <script>window.NRSF_BASE = new URL("assets/img/", location.href).href; window.NRNS_BASE = "assets/img/";</script>
-<script src="assets/data.js?v=20261217-print"></script>
+<script src="assets/data.js?v=20261219-launch"></script>
 <script src="assets/snowfall.js?v=20261122d"></script><!-- the falling snow (winter) -->
-<script src="assets/storefront.js?v=20261217-coherent"></script>
+<script src="assets/storefront.js?v=20261219-launch"></script>
 <script src="assets/sound.js?v=7" defer></script><!-- the Music and Sound buttons, clicks and doors (backstage only until LIVE in sound.js) -->
 <script src="assets/map.js?v=7" defer></script><!-- THE MAP OF NEBULA: the Winter Ball's star chart, shared by every room (from Dec 20) -->
 </body>
