@@ -1,3 +1,11 @@
+# The launch poster's button opens Vol. 1's own card (Dec 19)
+
+Storefront, commit messages: "Storefront: launch poster opens Vol. 1's card in Nebula 9 (1/2: data)", "(2/2: page and notes)"
+- Kathi: GET YOUR COPY on the Vol. 1 Global Launch poster now opens Vol. 1's own card in Nebula 9's Merch (its Preview and
+  paperback buttons), https://nebularising.media/?go=vol1, instead of the whole Merch shelf. LINKS.vol1 in data.js; the
+  poster's link is "vol1". (Before Dec 20, Nebula 9 still shows its "Merch opens Dec 20" card.)
+- index.html loads data.js as ?v=20261219-vol1.
+
 # The Newsstand window becomes the Vol. 1 Global Launch poster (Dec 19)
 
 Storefront, commit messages: "Storefront: Vol. 1 Global Launch poster in the Newsstand window (1/4: pictures)",
