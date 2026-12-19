@@ -102,7 +102,7 @@ window.NR = {
     { name: "To Be Human: Season 1 · Kathi Eric Dalguntas", tag: "TBH · S1", cover: "memoir03", issue: "tbh-s1", url: "https://chiefabsurdistofficer.substack.com/p/what-it-is-to-be-human", print: "https://svc.lulu.com/?items=605d845b-8ec7-479e-91a5-02b4a18feccf", paper: "#e3e2dc" },
     { name: "To Be Human: Season 2 · Garrett Rees", tag: "TBH · S2", cover: "memoir01", issue: "tbh-s2", url: "https://chiefabsurdistofficer.substack.com/p/s2-e1-fear-and-loathing-in-lake-powell", print: "https://svc.lulu.com/?items=2dcefcf5-d0a1-4102-9bc3-8923965712ff" },
     { name: "To Be Human: Season 3 · Amanda Jane Lee", tag: "TBH · S3", cover: "memoir04", issue: "tbh-s3", url: "https://chiefabsurdistofficer.substack.com/p/s3-e1-shraddha", paper: "#fafbf8" },
-    { name: "To Be Human: Holiday Special · Kathi Eric Dalguntas", tag: "TBH · HOLIDAY", cover: "memoir02Teaser", issue: "to-be-human-holiday-special", url: "https://chiefabsurdistofficer.substack.com/p/episode-1-oh-shit", print: "https://svc.lulu.com/?items=7da75bcf-bc10-4fd1-9db7-b8cff3fa19d4", paper: "#a70804" }
+    { name: "To Be Human: Holiday Special · Kathi Eric Dalguntas", tag: "TBH · HOLIDAY", cover: "memoir02Teaser", issue: "to-be-human-holiday-special", url: "https://chiefabsurdistofficer.substack.com/p/episode-1-oh-shit", print: "https://nebularising.media/?go=hs", paper: "#a70804" }   // (Kathi, Dec 19) print: its card in Nebula 9's Merch, the description first (was its paperback on Lulu)
   ],
 
   /* VOLUMES (Dec 16): the Volumes tab, right of Memoirs. Same fields as MEMOIRS. Vol. 1's book here is its PREVIEW
@@ -450,7 +450,7 @@ window.NR = {
       insideFront: false, insideBack: false,
       links: [
         { page: 3, to: 5, label: "Episode 1: Oh Shit.", x: 268, y: 166, w: 410, h: 138 },
-        { page: 14, href: "https://svc.lulu.com/?items=7da75bcf-bc10-4fd1-9db7-b8cff3fa19d4", label: "Get your copy: the Holiday Special paperback (opens a new tab)", x: 69, y: 920, w: 449, h: 42 }
+        { page: 14, href: "https://nebularising.media/?go=hs", label: "Get your copy: the Holiday Special in Merch at Nebula 9 (opens a new tab)", x: 69, y: 920, w: 449, h: 42 }   // (Kathi, Dec 19) its card in Merch (was its paperback on Lulu)
       ]
     },
 
