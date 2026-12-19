@@ -101,6 +101,24 @@ feather = np.clip(np.minimum.reduce([xx / 5, (w - 1 - xx) / 5, yy / 8, (h - 1 - 
 im[NY0:NY1, NX0:NX1] = np.clip(im[NY0:NY1, NX0:NX1] * (1 - feather) + shop * feather, 0, 255).astype(np.uint8)
 print("3. Newsstand window cleared for the real covers")
 
+# 3b. (Dec 19) THE NEWSSTAND's arched gilt lettering, painted out while the window shows a poster, as on the wide
+#     picture (tools/make-stage.py, step 3b, says how). NEWS_LETTERING = True brings it back.
+NEWS_LETTERING = False
+LETTERS = (555, 972, 744, 1016)               # x0, y0, x1, y1: around THE NEWSSTAND
+if not NEWS_LETTERING:
+    x0, y0, x1, y1 = LETTERS
+    part = im[y0:y1, x0:x1].astype(np.int16)
+    b_, g_, r_ = part[..., 0], part[..., 1], part[..., 2]
+    gilt = ((r_ > 85) & (g_ > 60) & (r_ - b_ > 25)).astype(np.uint8)
+    gilt = cv2.dilate(gilt, np.ones((5, 5), np.uint8))
+    mask = np.zeros(im.shape[:2], np.uint8); mask[y0:y1, x0:x1] = gilt * 255
+    im = cv2.inpaint(im, mask, 5, cv2.INPAINT_TELEA)
+    f = im.astype(np.float32)
+    soft = cv2.GaussianBlur(mask.astype(np.float32) / 255, (0, 0), 1.5)[..., None]
+    f += soft * np.random.default_rng(19).normal(0, 1.4, (im.shape[0], im.shape[1], 1))
+    im = np.clip(f, 0, 255).astype(np.uint8)
+    print("3b. THE NEWSSTAND lettering painted out (the window shows a poster)")
+
 # 4. the poster window: back to its plain black board
 PX0, PY0, PX1, PY1 = 350, 968, 531, 1245
 f = im.astype(np.float32)

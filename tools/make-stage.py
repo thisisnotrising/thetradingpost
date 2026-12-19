@@ -110,6 +110,27 @@ part = im[NY0:NY1, NX0:NX1].astype(np.float32)
 im[NY0:NY1, NX0:NX1] = np.clip(part * (1 - feather) + shop * feather, 0, 255).astype(np.uint8)
 print("3. Newsstand window cleared for the real covers")
 
+# 3b. (Dec 19) THE NEWSSTAND's arched gilt lettering: while the window shows a poster (POSTERS in data.js, the line
+#     with newsWindow: true, today the Vol. 1 Global Launch poster), the lettering is painted out, so the window reads
+#     as a poster window. The gilt letters are found by their colour (bright and warm against the dark glass) inside
+#     LETTERS, widened a little to take their dark outline too, and filled in from the glass around them.
+#     To bring the lettering back with the little Newsstand: NEWS_LETTERING = True, then run this again.
+NEWS_LETTERING = False
+LETTERS = (790, 686, 995, 723)                # x0, y0, x1, y1: around THE NEWSSTAND (its arch rises to y 690 in the middle)
+if not NEWS_LETTERING:
+    x0, y0, x1, y1 = LETTERS
+    part = im[y0:y1, x0:x1].astype(np.int16)
+    b_, g_, r_ = part[..., 0], part[..., 1], part[..., 2]
+    gilt = ((r_ > 85) & (g_ > 60) & (r_ - b_ > 25)).astype(np.uint8)
+    gilt = cv2.dilate(gilt, np.ones((5, 5), np.uint8))
+    mask = np.zeros(im.shape[:2], np.uint8); mask[y0:y1, x0:x1] = gilt * 255
+    im = cv2.inpaint(im, mask, 5, cv2.INPAINT_TELEA)
+    f = im.astype(np.float32)
+    soft = cv2.GaussianBlur(mask.astype(np.float32) / 255, (0, 0), 1.5)[..., None]
+    f += soft * np.random.default_rng(19).normal(0, 1.4, (im.shape[0], im.shape[1], 1))   # the glass's fine grain, so the patch isn't too smooth
+    im = np.clip(f, 0, 255).astype(np.uint8)
+    print("3b. THE NEWSSTAND lettering painted out (the window shows a poster)")
+
 # 4. the poster window: the painted poster (its words and the book) goes back to the plain black board.
 #    The board's own colour is taken from its edges, with a soft lift toward the bulbs at either side.
 PX0, PY0, PX1, PY1 = 539, 684, 716, 927
