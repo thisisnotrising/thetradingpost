@@ -756,7 +756,8 @@ window.NRSF = {
     { from: "2026-12-17", name: "Marlana", link: "newsstand/#marlana", button: "Read Issue 17" },
     { from: "2026-12-18", name: "Pragya", link: "newsstand/#pragya", button: "Read Issue 18" },
     { from: "2026-12-19", name: "Dan Korus", link: "newsstand/#dan-korus", button: "Read Issue 19" },
-    { from: "2026-12-20", name: "Machine Poet", link: "newsstand/#machine-poet", button: "Read Issue 20" }
+    { from: "2026-12-20", name: "Machine Poet", link: "newsstand/#machine-poet", button: "Read Issue 20" },
+    { from: "2026-12-21", name: "NRM Future 20", marquee: "NRM FUTURE 20", link: "vol1", button: "Get your print copy" }   // (Dec 21) the board and its sign open Vol. 1's card in Nebula 9 (LINKS.vol1)
   ],
 
   /* The words on the building */
