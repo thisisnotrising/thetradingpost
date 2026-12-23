@@ -1315,7 +1315,7 @@ if (window.NRP_ROOM === "-winter") {
   window.NRP_HOST = true;                    // (this page's own door opens the two popups: see openPop)
   // (?v=5 on these two: a new name for their new versions, so a browser that kept the old ones fetches these fresh.
   //  Bump the number each time post-popups.css or post-popups.js changes.)
-  load("../assets/post-popups.js?v=14");          // (the jukebox's coin, whir and crackle come from assets/sound.js, loaded below)
+  load("../assets/post-popups.js?v=15");          // (the jukebox's coin, whir and crackle come from assets/sound.js, loaded below)
   fetch("../assets/img/post/room2/post-lights.json").then(r => r.json())
     .then(d => { d.top = 530; window.NRP_LIGHTS = d; return load("../assets/post-lights.js"); }).catch(() => {});
 }
