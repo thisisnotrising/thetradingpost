@@ -1,3 +1,17 @@
+# FUTURE 20, the Vol 1 poster, Get a Print Copy, To Be Human on the Bookstand, the sign's cover (Dec 23)
+
+- Kathi: the letter board reads NOW SOARING / FUTURE 20 (was NRM FUTURE 20). SOARING in data.js.
+- Kathi: the Vol. 1 poster reads NOT RISING Magazine / Vol 1 / the cover / Available Worldwide / Exclusively at The
+  Trading Post, in her capitals. POSTERS in data.js.
+- Kathi: every open issue on the Newsstand has a GET A PRINT COPY button to Vol. 1's card in Nebula 9's Merch
+  (https://nebularising.media/?go=vol1). Its words and which issues are in which volume: PRINT_BUTTON and PRINT_VOLUMES
+  in data.js. Vol. 1's own preview has the same words (still straight to its paperback). The memoirs keep PAPERBACK.
+- Kathi: To Be Human Season 1, Season 2 and the Holiday Special are on the Bookstand, with the Memoirs shelf's own cover
+  pictures; Buy it opens each one's card in Merch (?go=s1, ?go=s2, ?go=hs). BOOKSTAND and FACES in post-popups.js.
+- Kathi: the NOT RISING sign always shows the cover that's on thisisnotrising.org. storefront.js reads the site's Tagline
+  ("VOL. 1 | ISSUES 1-20 | 2026") and shows the cover it names; MAGAZINE_COVER in data.js.
+- New versions, so browsers fetch the new files: index.html, newsstand/index.html, post/cafe.html.
+
 # The Jukebox's second playlist: John A. Nieves's "Winter" goes on top (Dec 19)
 
 THE POST, commit messages: "THE POST: Jukebox playlist 2, Winter, on top (1/3: code)", "(2/3: page, ?v=14)", "(3/3: notes)"
