@@ -453,17 +453,34 @@
     }
 
     // The NOT RISING hanging sign: clicking it shows the current issue's cover up close, with a button that
-    // opens the magazine (LINKS.magazine). "Current" = the newest issue in FEATURES (data.js) that has a url,
-    // the same issue the Newsstand is showing. So when the next issue gets its url, the sign follows by itself.
+    // opens the magazine (LINKS.magazine). (Dec 23, Kathi) "Current" = the cover on thisisnotrising.org right now: the
+    // line under its masthead (WordPress's Tagline) says which one, "VOL. 1 | ..." or "ISSUE 20 | ...". See
+    // MAGAZINE_COVER in data.js. (Before, it was always the newest issue in FEATURES, so it missed the Vol. 1 cover.)
     {
-      const sg = $("nrsf-sign"), NR = window.NR;
-      const live = NR ? NR.FEATURES.filter(f => f.url && f.cover) : [], cur = live[live.length - 1];
+      const sg = $("nrsf-sign"), NR = window.NR, MC = D.MAGAZINE_COVER || {};
+      // from that line to a cover: a volume's, else an issue's; null when the line names no cover we have
+      const coverFor = line => {
+        const v = /\bVOL(?:UME)?\.?\s*0*(\d+)/i.exec(line || ""), i = /\bISSUE\s*0*(\d+)/i.exec(line || "");
+        const f = v ? (NR.VOLUMES || [])[v[1] - 1] : i ? NR.FEATURES[i[1] - 1] : null;
+        return f && f.cover ? { src: img(NR.IMAGES[f.cover], NS_BASE), what: v ? `volume ${+v[1]}` : `issue ${+i[1]}: ${f.name}` } : null;
+      };
+      // to start with: the line in data.js, else the newest issue on the Newsstand
+      const newest = NR ? NR.FEATURES.reduce((n, f, k) => f.url && f.cover ? k + 1 : n, 0) : 0;
+      let cur = NR ? coverFor(MC.line) || coverFor(`ISSUE ${newest}`) : null;
       if (LINKS.magazine && cur) {
-        const no = NR.FEATURES.indexOf(cur) + 1;
+        const art = () => `<img src="${cur.src}" alt="The cover of NOT RISING magazine, ${esc(cur.what)}">`;
         upClose(sg, `${SIGNS.hanging}: see the magazine up close`, () =>
-          openLb({ label: `${SIGNS.hanging} magazine, issue ${no}: ${cur.name}`, kind: "is-cover",
-            art: `<img src="${img(NR.IMAGES[cur.cover], NS_BASE)}" alt="NOT RISING issue ${no} cover: ${esc(cur.name)}">`,
+          openLb({ label: `${SIGNS.hanging} magazine, ${cur.what}`, kind: "is-cover", art: art(),
             button: "Read the magazine", href: LINKS.magazine, from: sg }));
+        // then ask WordPress, once the street has loaded. A different answer changes the cover, even if it's already open.
+        const ask = () => fetch(MC.ask, { credentials: "omit" }).then(r => r.ok ? r.json() : {}).then(d => {
+          const now = coverFor(d.description);
+          if (!now || now.src === cur.src) return;
+          cur = now;
+          const open = lb && !lb.hidden && lb.querySelector(".is-cover");
+          if (open) { open.innerHTML = art(); lb.setAttribute("aria-label", `${SIGNS.hanging} magazine, ${cur.what}`); }
+        }).catch(() => {});                                     // (offline, or WordPress is down: the line in data.js stands)
+        if (MC.ask) document.readyState === "complete" ? ask() : addEventListener("load", ask, { once: true });
       }
     }
 
