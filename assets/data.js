@@ -112,6 +112,15 @@ window.NR = {
     { name: "NOT RISING · Volume 1 · Preview", tag: "VOL. 1", cover: "vol1Cover", issue: "vol-1", print: "https://svc.lulu.com/?items=2942866d-3ffd-4cc9-8037-d8f15714923e", paper: "#f4f3ef" }
   ],
 
+  /* GET A PRINT COPY (Kathi, Dec 23): the button on every open issue, and on Vol. 1's own preview. PRINT_BUTTON = its
+     words. PRINT_VOLUMES = which printed volume each issue is in, and where the button goes: Issues 1 to 20 are in
+     Vol. 1, so all twenty open Vol. 1's card in Nebula 9's Merch, in a new tab. When Vol. 2 is printed, add a line like
+     { issues: [21, 40], ... }. (The memoirs keep their own PAPERBACK button, "print" in MEMOIRS above.) */
+  PRINT_BUTTON: "Get a Print Copy",
+  PRINT_VOLUMES: [
+    { issues: [1, 20], name: "NOT RISING Vol. 1", url: "https://nebularising.media/?go=vol1" }
+  ],
+
   /* The masthead, shared by every issue. x and y place each group
      on the page in design pixels (Canva pixel x 0.528). */
   MASTHEAD: [
@@ -731,6 +740,17 @@ window.NRSF = {
     magazine: "https://thisisnotrising.org/"                 // the button under the NOT RISING sign up close ("" = no popup)
   },
 
+  /* THE COVER ON THE NOT RISING SIGN (Kathi, Dec 23): always the cover that's on thisisnotrising.org. The storefront asks
+     WordPress for the line under the masthead there (the site's Tagline) and shows the cover it names:
+       "VOL. 1 | ISSUES 1-20 | 2026"  -> Vol. 1's cover   (the 1st line of VOLUMES, Part 1)
+       "ISSUE 20 | NOVEMBER 2026"     -> Issue 20's cover (the 20th line of FEATURES, Part 1)
+     So changing that line on WordPress changes the sign too. "ask" = where it asks. "line" = the line it goes by until
+     WordPress answers (about a second), or if it can't be reached: keep it the same as the real one. */
+  MAGAZINE_COVER: {
+    ask: "https://thisisnotrising.org/wp-json/?_fields=description",
+    line: "VOL. 1 | ISSUES 1-20 | 2026"
+  },
+
   /* (Dec 1) 20 DAYS OF NOT RISING: NOW SOARING on the letter board, day by day. Each day from "from" (midnight, the
      visitor's own time) the board's second line shows that day's featured writer ("marquee" = a shorter name for the
      board, else the name in capitals), tapping the board goes straight to the issue ("link"), and the floating crystal
@@ -757,7 +777,7 @@ window.NRSF = {
     { from: "2026-12-18", name: "Pragya", link: "newsstand/#pragya", button: "Read Issue 18" },
     { from: "2026-12-19", name: "Dan Korus", link: "newsstand/#dan-korus", button: "Read Issue 19" },
     { from: "2026-12-20", name: "Machine Poet", link: "newsstand/#machine-poet", button: "Read Issue 20" },
-    { from: "2026-12-21", name: "NRM Future 20", marquee: "NRM FUTURE 20", link: "vol1", button: "Get your print copy" }   // (Dec 21) the board and its sign open Vol. 1's card in Nebula 9 (LINKS.vol1)
+    { from: "2026-12-21", name: "Future 20", marquee: "FUTURE 20", link: "vol1", button: "Get your print copy" }   // (Dec 23: was NRM FUTURE 20) the board and its sign open Vol. 1's card in Nebula 9 (LINKS.vol1)
   ],
 
   /* The words on the building */
@@ -819,17 +839,17 @@ window.NRSF = {
      THE NEWSSTAND WINDOW (Dec 19): the line with newsWindow: true hangs in the Newsstand window instead of the little
      Newsstand (take it away and the little Newsstand comes back). Its words work the same way: line1 and line2 at the
      top, then byline followed by "author" in bold, then the title (book). kind: "launch" means "author" isn't a
-     person (here it's the launch date), so it's left out of what screen readers say. */
+     person (it was the launch date), so it's left out of what screen readers say. */
   POSTERS: [
     {
       kind: "launch",
       newsWindow: true,
-      line1: "NOT RISING MAGAZINE",
-      line2: "GLOBAL LAUNCH",
-      byline: "ON SALE",
-      author: "Dec 20, 2026",         // (the bold words after the byline)
+      line1: "NOT RISING Magazine",   // (Kathi, Dec 23) her words and her capitals, top to bottom: NOT RISING Magazine /
+      line2: "Vol 1",                 //   Vol 1 / the cover / Available Worldwide / Exclusively at The Trading Post
+      byline: "Available Worldwide",
+      author: "",                     // (bold words after the byline; none now. It was ON SALE + DEC 20, 2026)
       book: "NOT RISING Vol. 1",      // (what screen readers call it)
-      title: "Exclusively at The Trading Post",   // (Kathi, Dec 19) the bottom line, under ON SALE DEC 20, 2026
+      title: "Exclusively at The Trading Post",   // (Kathi, Dec 19) the bottom line
       cover: "vol1-cover.webp",
       coverWidth: 72,                 // the same as the Holiday Special's next door
       button: "Get Your Copy",
