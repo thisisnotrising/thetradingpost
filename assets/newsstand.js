@@ -658,7 +658,8 @@
     const tabsEl = document.getElementById("nrns-tabs");
     const pocketsEl = document.getElementById("nrns-pockets");
     const monthYear = iso => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "long", year: "numeric" });
-    const { MEMOIRS = [], VOLUMES = [], UPCOMING_NOTE = "Coming soon", RELEASE_MONTH = "December", READ_ONLINE = "" } = window.NR;
+    const { MEMOIRS = [], VOLUMES = [], UPCOMING_NOTE = "Coming soon", RELEASE_MONTH = "December", READ_ONLINE = "",
+      PRINT_BUTTON = "Get a Print Copy", PRINT_VOLUMES = [] } = window.NR;
     const noteEl = document.getElementById("nrns-note");
 
     // Tabs: every range that holds an issue, plus the next empty range (so readers
@@ -1035,8 +1036,17 @@
       const link = document.getElementById("nrns-site-link");
       link.hidden = !f.url;
       if (f.url) link.href = f.url;
-      printBtn.hidden = !f.print;                                  // (Dec 17) PAPERBACK: the book's own "print" link (data.js)
-      if (f.print) { printBtn.href = f.print; printBtn.setAttribute("aria-label", `Paperback: buy ${(is.title || f.name).replace(/ · Preview$/, "")} in print (opens a new tab)`); }
+      // THE PRINT BUTTON. A memoir's own paperback: PAPERBACK (Dec 17, its "print" link in data.js). (Dec 23, Kathi) An
+      // issue, or a volume's preview: GET A PRINT COPY. An issue's goes to the printed volume it's in (PRINT_VOLUMES).
+      const no = FEATURES.findIndex(x => x.issue === f.issue || x.teaser === f.issue) + 1;             // its issue number, or 0
+      const vol = no ? PRINT_VOLUMES.find(v => no >= v.issues[0] && no <= v.issues[1]) : null;
+      const buy = f.print || (vol ? vol.url : ""), what = vol ? vol.name : (is.title || f.name).replace(/ · Preview$/, "");
+      const words = vol || VOLUMES.includes(f) ? PRINT_BUTTON : "Paperback";
+      printBtn.hidden = !buy;
+      if (buy) {
+        printBtn.href = buy; printBtn.textContent = words + " \u2197\uFE0E";
+        printBtn.setAttribute("aria-label", `${words}: ${what} (opens a new tab)`);
+      }
       built = await buildIssue(f);
 
       const from = btn.getBoundingClientRect();
