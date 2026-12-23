@@ -158,7 +158,9 @@ The issue appears on the rack and in the storefront window together, and the "Co
 | Where each door goes | `LINKS` (Part 2) | `""` means "opens soon" |
 | Words on the building | `SIGNS` (Part 2) | `marquee: "GRAND OPENING"` |
 | The letter board up close | `LINKS` → `marquee` and `SIGNS` → `marqueeButton` (Part 2) | clicking the board shows it up close with a button: `marqueeButton: "Read Press Release"` opens the press release link. `""` link = no popup |
-| The NOT RISING sign up close | `LINKS` → `magazine` (Part 2) | `"https://thisisnotrising.org/"`. Clicking the sign shows the newest issue in `FEATURES` that has a `url` (so it follows the Newsstand by itself), with a READ THE MAGAZINE button |
+| The NOT RISING sign up close | `LINKS` → `magazine` (Part 2) | `"https://thisisnotrising.org/"`. Clicking the sign shows the cover that's on thisisnotrising.org, with a READ THE MAGAZINE button |
+| Which cover the sign shows | the site's Tagline on WordPress (the line under NOT RISING) | "VOL. 1 ..." shows Vol. 1's cover, "ISSUE 20 ..." shows Issue 20's. Keep `MAGAZINE_COVER` → `line` (Part 2) the same: it's what shows until WordPress answers |
+| The GET A PRINT COPY button on the issues | `PRINT_BUTTON` and `PRINT_VOLUMES` (Part 1) | `{ issues: [1, 20], name: "NOT RISING Vol. 1", url: "..." }` |
 
 **Signs never leave the street by themselves.** The letter board, the NOT RISING sign, the A-frame sign and the poster in the window only open their popup. The button in the popup is the one way out, and it opens in a new tab, so the street stays open behind it.
 | Which season shows | `assets/season.js` (not data.js) | `window.NR_SEASON = "winter";` change the word, commit; the street and THE POST both follow it |
